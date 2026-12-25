@@ -97,10 +97,10 @@ export default function GardenScene({ habits = [], growthPoints = 0, statusMessa
               <p className="text-xs text-[var(--sq-text-muted)]">{selected.target} · {selected.completionCount || 0} recorded waterings · {selected.completed ? 'Watered today' : 'Waiting for today’s care'}</p>
             </div>
           </div>
-          <button type="button" disabled={busy} onClick={() => onToggleHabit?.(selected.id)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--sq-burgundy)] px-5 py-3 text-sm font-bold text-[var(--sq-ivory)] transition hover:bg-[var(--sq-dark-wine)] disabled:cursor-wait disabled:opacity-55">
+          {onToggleHabit ? <button type="button" disabled={busy} onClick={() => onToggleHabit(selected.id)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--sq-burgundy)] px-5 py-3 text-sm font-bold text-[var(--sq-ivory)] transition hover:bg-[var(--sq-dark-wine)] disabled:cursor-wait disabled:opacity-55">
             {selected.completed ? <Undo2 size={16} /> : <Droplets size={16} />}
             {busy ? 'Tending…' : selected.completed ? 'Undo today’s watering' : 'Water with today’s habit'}
-          </button>
+          </button> : <p className="text-xs font-medium text-[var(--sq-text-muted)]">Your first day in the grove is just ahead.</p>}
         </div>
       )}
       {!selected && <div className="border-t border-[var(--sq-border)] px-6 py-8 text-center text-sm text-[var(--sq-text-muted)]"><Leaf className="mx-auto mb-2" />Your first seed is waiting to be planted.</div>}
