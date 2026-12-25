@@ -127,3 +127,16 @@ export const authApi = {
     });
   },
 };
+
+export const profileApi = {
+  getProfile() {
+    return apiRequest('/profile', { method: 'GET' });
+  },
+  updateProfile(updates) {
+    return apiRequest('/profile', {
+      method: 'PATCH',
+      body: updates,
+      requiresCsrf: true,
+    });
+  },
+};

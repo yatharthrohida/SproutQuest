@@ -109,6 +109,8 @@ export default function Onboarding() {
   const [habitError, setHabitError] = useState('');
 
   const [customHabitTitle, setCustomHabitTitle] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
   const toggleSuggestedHabit = (item) => {
     setHabitError('');
@@ -185,21 +187,29 @@ export default function Onboarding() {
     if (step > 1) setStep((prev) => prev - 1);
   };
 
-  const handleFinish = () => {
-    const formattedHabits = selectedHabits.map((h, idx) => ({
-      id: `habit-${h.id}-${idx}`,
-      title: h.title,
-      target: h.target.trim() || 'Daily',
-      icon: h.icon,
-      growthPoints: 10,
-      completed: false,
-    }));
+  const handleFinish = async () => {
+    setSaveError('');
+    setIsSaving(true);
+    try {
+      const formattedHabits = selectedHabits.map((h, idx) => ({
+        id: `habit-${h.id}-${idx}`,
+        title: h.title,
+        target: h.target.trim() || 'Daily',
+        icon: h.icon,
+        growthPoints: 10,
+        completed: false,
+      }));
 
-    completeOnboarding({
-      name: name.trim(),
-      habits: formattedHabits,
-    });
-    navigate('/');
+      await completeOnboarding({
+        name: name.trim(),
+        habits: formattedHabits,
+      });
+      navigate('/', { replace: true });
+    } catch (err) {
+      setSaveError(err.message || 'Could not save your profile. Please try again.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const previewHabits = selectedHabits.map((h) => ({
@@ -550,13 +560,20 @@ export default function Onboarding() {
             )}
           </AnimatePresence>
 
+          {saveError && (
+            <p className="mt-4 text-xs sm:text-sm font-medium text-[var(--sq-error)]" role="alert">
+              {saveError}
+            </p>
+          )}
+
           {/* Footer Navigation Controls */}
           <div className="mt-8 pt-5 border-t border-[var(--sq-border)] flex items-center justify-between gap-3">
             {step > 1 ? (
               <button
                 type="button"
                 onClick={handleBack}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-[var(--sq-beige)]/70 hover:bg-[var(--sq-beige)] text-[var(--sq-burgundy)] font-semibold text-sm transition-colors cursor-pointer"
+                disabled={isSaving}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-[var(--sq-beige)]/70 hover:bg-[var(--sq-beige)] disabled:opacity-60 text-[var(--sq-burgundy)] font-semibold text-sm transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Back</span>
@@ -578,10 +595,11 @@ export default function Onboarding() {
               <button
                 type="button"
                 onClick={handleFinish}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[var(--sq-burgundy)] hover:bg-[var(--sq-dark-wine)] text-[var(--sq-ivory)] font-semibold text-sm sm:text-base transition-colors shadow-sm cursor-pointer"
+                disabled={isSaving}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[var(--sq-burgundy)] hover:bg-[var(--sq-dark-wine)] disabled:opacity-65 disabled:cursor-not-allowed text-[var(--sq-ivory)] font-semibold text-sm sm:text-base transition-colors shadow-sm cursor-pointer"
               >
-                <span>Enter My Garden</span>
-                <Sparkles className="w-4 h-4 text-[var(--sq-gold)]" />
+                <span>{isSaving ? 'Saving your garden...' : 'Enter My Garden'}</span>
+                {!isSaving && <Sparkles className="w-4 h-4 text-[var(--sq-gold)]" />}
               </button>
             )}
           </div>

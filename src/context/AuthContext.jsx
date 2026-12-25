@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AuthContext } from './authContextValue';
 import { INITIAL_HABITS } from '../data/mockData';
-import { authApi } from '../services/api';
+import { authApi, profileApi } from '../services/api';
 
 const EMPTY_USER = {
   id: null,
@@ -22,48 +22,44 @@ function getInitials(name) {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-function getOnboardingKey(userId) {
-  return `sproutquest_onboarding_${userId}`;
+function getHabitsCacheKey(userId) {
+  return `sproutquest_habits_temp_${userId}`;
 }
 
 /**
- * Temporary per-user onboarding/habits persistence until Phase 4 habit APIs arrive.
- * Never stores authentication status, session tokens, or passwords.
+ * Temporary per-user habits cache until Phase 3D-B adds PostgreSQL habit APIs.
+ * Profile name and onboarding completion are persisted in PostgreSQL via /api/profile.
  */
-function readLocalOnboarding(userId) {
+function readCachedHabits(userId) {
   if (!userId) return null;
   try {
-    const raw = localStorage.getItem(getOnboardingKey(userId));
+    const raw = localStorage.getItem(getHabitsCacheKey(userId));
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    return {
-      completed: Boolean(parsed.completed),
-      displayName: typeof parsed.displayName === 'string' ? parsed.displayName : '',
-      habits: Array.isArray(parsed.habits) ? parsed.habits : null,
-    };
+    return Array.isArray(parsed) ? parsed : null;
   } catch {
     return null;
   }
 }
 
-function saveLocalOnboarding(userId, data) {
-  if (!userId) return;
+function saveCachedHabits(userId, habits) {
+  if (!userId || !Array.isArray(habits)) return;
   try {
-    localStorage.setItem(getOnboardingKey(userId), JSON.stringify(data));
+    localStorage.setItem(getHabitsCacheKey(userId), JSON.stringify(habits));
   } catch {
     // Ignore storage errors
   }
 }
 
-function buildUserState(apiUser, { hasOnboarded, displayName }) {
-  const finalName = displayName || apiUser.name || 'Gardener';
+function buildUserState(profile) {
+  const finalName = profile.name || 'Gardener';
   return {
-    id: apiUser.id,
+    id: profile.id,
     name: finalName,
-    email: apiUser.email,
+    email: profile.email,
     initials: getInitials(finalName),
     isAuthenticated: true,
-    hasOnboarded,
+    hasOnboarded: Boolean(profile.onboardingCompleted),
   };
 }
 
@@ -73,28 +69,20 @@ export function AuthProvider({ children }) {
   const [isLoading, setIsLoading] = useState(true);
   const [authError, setAuthError] = useState('');
 
-  // Restore real authenticated session from backend HttpOnly cookie on load/refresh
+  // Restore authenticated session & load persisted profile from PostgreSQL
   useEffect(() => {
     let active = true;
 
     async function hydrateSession() {
       try {
-        const data = await authApi.getMe();
-        if (!active || !data?.user) return;
+        const data = await profileApi.getProfile();
+        if (!active || !data?.profile) return;
 
-        const saved = readLocalOnboarding(data.user.id);
-        const hasOnboarded = saved ? saved.completed : true;
         setAuthError('');
-        setUser(
-          buildUserState(data.user, {
-            hasOnboarded,
-            displayName: saved?.displayName,
-          })
-        );
-        setOnboardedHabits(saved?.habits || INITIAL_HABITS);
+        setUser(buildUserState(data.profile));
+        setOnboardedHabits(readCachedHabits(data.profile.id) || INITIAL_HABITS);
       } catch (err) {
         if (!active) return;
-        // Treat HTTP 401 as unauthenticated; surface network/server failures separately
         if (err?.status !== 401) {
           setAuthError(
             err?.message || 'Unable to verify your session right now.'
@@ -116,65 +104,50 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = async ({ email, password }) => {
-    const data = await authApi.login({ email: email.trim(), password });
-    const apiUser = data.user;
-    const saved = readLocalOnboarding(apiUser.id);
-    const hasOnboarded = saved ? saved.completed : true;
+    await authApi.login({ email: email.trim(), password });
+    const data = await profileApi.getProfile();
+    const nextUser = buildUserState(data.profile);
 
-    const nextUser = buildUserState(apiUser, {
-      hasOnboarded,
-      displayName: saved?.displayName,
-    });
-    const nextHabits = saved?.habits || INITIAL_HABITS;
-
+    setAuthError('');
     setUser(nextUser);
-    setOnboardedHabits(nextHabits);
+    setOnboardedHabits(readCachedHabits(data.profile.id) || INITIAL_HABITS);
     return nextUser;
   };
 
   const register = async ({ fullName, email, password }) => {
-    const data = await authApi.register({
+    await authApi.register({
       name: fullName.trim(),
       email: email.trim(),
       password,
     });
-    const apiUser = data.user;
+    const data = await profileApi.getProfile();
+    const nextUser = buildUserState(data.profile);
 
-    // Newly registered users always go through onboarding first
-    saveLocalOnboarding(apiUser.id, {
-      completed: false,
-      displayName: apiUser.name,
-      habits: null,
-    });
-
-    const nextUser = buildUserState(apiUser, {
-      hasOnboarded: false,
-      displayName: apiUser.name,
-    });
-
+    setAuthError('');
     setUser(nextUser);
     setOnboardedHabits(null);
     return nextUser;
   };
 
-  const completeOnboarding = ({ name, habits }) => {
+  const updateProfile = async (updates) => {
+    const data = await profileApi.updateProfile(updates);
+    const nextUser = buildUserState(data.profile);
+    setUser(nextUser);
+    return nextUser;
+  };
+
+  const completeOnboarding = async ({ name, habits }) => {
     const cleanName = name.trim() || user.name;
     const nextHabits = habits && habits.length > 0 ? habits : INITIAL_HABITS;
 
-    saveLocalOnboarding(user.id, {
-      completed: true,
-      displayName: cleanName,
-      habits: nextHabits,
+    const nextUser = await updateProfile({
+      name: cleanName,
+      onboardingCompleted: true,
     });
 
-    setUser((prev) => ({
-      ...prev,
-      name: cleanName,
-      initials: getInitials(cleanName),
-      isAuthenticated: true,
-      hasOnboarded: true,
-    }));
+    saveCachedHabits(nextUser.id, nextHabits);
     setOnboardedHabits(nextHabits);
+    return nextUser;
   };
 
   const logout = async () => {
@@ -184,7 +157,7 @@ export function AuthProvider({ children }) {
     } finally {
       if (prevUserId) {
         try {
-          localStorage.removeItem(getOnboardingKey(prevUserId));
+          localStorage.removeItem(getHabitsCacheKey(prevUserId));
         } catch {
           // Ignore storage errors
         }
@@ -205,6 +178,7 @@ export function AuthProvider({ children }) {
         authError,
         login,
         register,
+        updateProfile,
         completeOnboarding,
         logout,
       }}
