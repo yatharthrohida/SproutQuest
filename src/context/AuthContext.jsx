@@ -151,17 +151,9 @@ export function AuthProvider({ children }) {
   };
 
   const logout = async () => {
-    const prevUserId = user.id;
     try {
       await authApi.logout();
     } finally {
-      if (prevUserId) {
-        try {
-          localStorage.removeItem(getHabitsCacheKey(prevUserId));
-        } catch {
-          // Ignore storage errors
-        }
-      }
       setAuthError('');
       setUser(EMPTY_USER);
       setOnboardedHabits(null);
