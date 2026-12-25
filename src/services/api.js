@@ -1,0 +1,129 @@
+const RAW_API_URL = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+const API_BASE = RAW_API_URL
+  ? RAW_API_URL.endsWith('/api')
+    ? RAW_API_URL
+    : `${RAW_API_URL}/api`
+  : '/api';
+
+export class ApiError extends Error {
+  constructor(message, { status = 0, code = 'NETWORK_ERROR', errors = null } = {}) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+    this.errors = errors;
+  }
+}
+
+async function parseJsonSafe(response) {
+  try {
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Fetches a fresh CSRF token from GET /api/auth/csrf.
+ * The backend also sets the matching `sq_csrf` cookie.
+ */
+export async function fetchCsrfToken() {
+  let response;
+  try {
+    response = await fetch(`${API_BASE}/auth/csrf`, {
+      method: 'GET',
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+    });
+  } catch {
+    throw new ApiError(
+      'Unable to reach the SproutQuest server. Make sure the backend is running.',
+      { status: 0, code: 'NETWORK_ERROR' }
+    );
+  }
+
+  const data = await parseJsonSafe(response);
+  if (!response.ok || !data?.csrfToken) {
+    throw new ApiError(
+      data?.message || 'Could not obtain security token. Please try again.',
+      { status: response.status, code: data?.code || 'CSRF_FETCH_FAILED' }
+    );
+  }
+
+  return data.csrfToken;
+}
+
+/**
+ * Sends a credentialed JSON request to the SproutQuest backend API.
+ * Automatically obtains and sends X-CSRF-Token when `requiresCsrf` is true.
+ */
+export async function apiRequest(
+  path,
+  { method = 'GET', body, requiresCsrf = false } = {}
+) {
+  const headers = {
+    Accept: 'application/json',
+  };
+
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+  }
+
+  if (requiresCsrf) {
+    const csrfToken = await fetchCsrfToken();
+    headers['X-CSRF-Token'] = csrfToken;
+  }
+
+  let response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      method,
+      credentials: 'include',
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new ApiError(
+      'Unable to reach the SproutQuest server. Make sure the backend is running.',
+      { status: 0, code: 'NETWORK_ERROR' }
+    );
+  }
+
+  const data = await parseJsonSafe(response);
+
+  if (!response.ok) {
+    throw new ApiError(data?.message || 'Request failed. Please try again.', {
+      status: response.status,
+      code: data?.code || 'REQUEST_FAILED',
+      errors: data?.errors || null,
+    });
+  }
+
+  return data;
+}
+
+export const authApi = {
+  getMe() {
+    return apiRequest('/auth/me', { method: 'GET' });
+  },
+  register({ name, email, password }) {
+    return apiRequest('/auth/register', {
+      method: 'POST',
+      body: { name, email, password },
+      requiresCsrf: true,
+    });
+  },
+  login({ email, password }) {
+    return apiRequest('/auth/login', {
+      method: 'POST',
+      body: { email, password },
+      requiresCsrf: true,
+    });
+  },
+  logout() {
+    return apiRequest('/auth/logout', {
+      method: 'POST',
+      requiresCsrf: true,
+    });
+  },
+};

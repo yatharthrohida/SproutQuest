@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Mail, ArrowRight, Info } from 'lucide-react';
+import { Mail, ArrowRight, Info, AlertCircle } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
 import PasswordInput from '../components/PasswordInput';
 import { useAuth } from '../context/useAuth';
@@ -9,12 +9,13 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function Login() {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, authError } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(true);
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [forgotNotice, setForgotNotice] = useState(false);
 
   const validate = () => {
@@ -27,20 +28,29 @@ export default function Login() {
 
     if (!password) {
       nextErrors.password = 'Please enter your password.';
-    } else if (password.length < 6) {
-      nextErrors.password = 'Password must be at least 6 characters.';
     }
 
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitError('');
     if (!validate()) return;
 
-    login({ email: email.trim(), rememberMe });
-    navigate('/');
+    setIsSubmitting(true);
+    try {
+      const nextUser = await login({ email: email.trim(), password });
+      navigate(nextUser.hasOnboarded ? '/' : '/onboarding', { replace: true });
+    } catch (err) {
+      if (err.errors) {
+        setErrors(err.errors);
+      }
+      setSubmitError(err.message || 'Unable to log in. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -51,6 +61,16 @@ export default function Login() {
       asideBody="Pick up your streak right where you left off. Check off today's quests and watch your floating island bloom."
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        {(submitError || authError) && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 p-3 rounded-2xl bg-[var(--sq-blush)]/45 border border-[var(--sq-error)]/45 text-xs sm:text-sm text-[var(--sq-error)] font-medium"
+          >
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{submitError || authError}</span>
+          </div>
+        )}
+
         {/* Email */}
         <div>
           <label
@@ -70,6 +90,7 @@ export default function Login() {
               onChange={(e) => {
                 setEmail(e.target.value);
                 if (errors.email) setErrors((prev) => ({ ...prev, email: '' }));
+                if (submitError) setSubmitError('');
               }}
               placeholder="alex@sproutquest.app"
               autoComplete="email"
@@ -96,22 +117,17 @@ export default function Login() {
           onChange={(e) => {
             setPassword(e.target.value);
             if (errors.password) setErrors((prev) => ({ ...prev, password: '' }));
+            if (submitError) setSubmitError('');
           }}
           autoComplete="current-password"
           error={errors.password}
         />
 
-        {/* Remember me + Forgot password */}
+        {/* Session note + Forgot password */}
         <div className="flex items-center justify-between gap-2 pt-0.5">
-          <label className="inline-flex items-center gap-2 text-sm text-[var(--sq-text-muted)] font-medium cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={rememberMe}
-              onChange={(e) => setRememberMe(e.target.checked)}
-              className="w-4 h-4 rounded border-[var(--sq-border-strong)] accent-[var(--sq-burgundy)] cursor-pointer"
-            />
-            <span>Remember me</span>
-          </label>
+          <span className="text-xs text-[var(--sq-text-muted)] font-medium">
+            Secured with HttpOnly session cookie
+          </span>
 
           <button
             type="button"
@@ -126,8 +142,8 @@ export default function Login() {
           <div className="flex items-start gap-2 p-3 rounded-2xl bg-[var(--sq-gold-soft)] border border-[var(--sq-gold)]/55 text-xs text-[var(--sq-burgundy)] font-medium">
             <Info className="w-4 h-4 shrink-0 mt-0.5 text-[var(--sq-gold)]" />
             <span>
-              Password reset emails will arrive once backend auth is connected.
-              For this UI preview, enter any valid email and 6+ character password.
+              Password reset emails are coming in a future phase. For now, use
+              the account you registered.
             </span>
           </div>
         )}
@@ -135,10 +151,11 @@ export default function Login() {
         {/* Submit */}
         <button
           type="submit"
-          className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-[var(--sq-burgundy)] hover:bg-[var(--sq-dark-wine)] text-[var(--sq-ivory)] font-semibold text-sm sm:text-base transition-colors shadow-sm cursor-pointer"
+          disabled={isSubmitting}
+          className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-[var(--sq-burgundy)] hover:bg-[var(--sq-dark-wine)] disabled:opacity-65 disabled:cursor-not-allowed text-[var(--sq-ivory)] font-semibold text-sm sm:text-base transition-colors shadow-sm cursor-pointer"
         >
-          <span>Enter My Garden</span>
-          <ArrowRight className="w-4 h-4" />
+          <span>{isSubmitting ? 'Signing in...' : 'Enter My Garden'}</span>
+          {!isSubmitting && <ArrowRight className="w-4 h-4" />}
         </button>
       </form>
 

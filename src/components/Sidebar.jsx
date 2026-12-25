@@ -27,8 +27,8 @@ export default function Sidebar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     navigate('/login', { replace: true });
   };
 
@@ -97,7 +97,10 @@ export default function Sidebar() {
 
         {/* Profile Section at Bottom */}
         <div className="pt-4 border-t border-[var(--sq-wine)]/70">
-          <div className="flex items-center justify-center lg:justify-between gap-2 px-2.5 py-2.5 rounded-2xl bg-[var(--sq-dark-wine)]/55 border border-[var(--sq-wine)]">
+          <div
+            className="flex items-center justify-center lg:justify-between gap-2 px-2.5 py-2.5 rounded-2xl bg-[var(--sq-dark-wine)]/55 border border-[var(--sq-wine)]"
+            title={user.email ? `${user.name} (${user.email})` : user.name}
+          >
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-9 h-9 rounded-full bg-[var(--sq-blush)] border-2 border-[var(--sq-gold)]/70 flex items-center justify-center font-display font-bold text-xs text-[var(--sq-burgundy)] shrink-0">
                 {user.initials}

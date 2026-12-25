@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Mail, User, ArrowRight } from 'lucide-react';
+import { Mail, User, ArrowRight, AlertCircle } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
 import PasswordInput from '../components/PasswordInput';
 import { useAuth } from '../context/useAuth';
@@ -16,6 +16,8 @@ export default function Register() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const validate = () => {
     const nextErrors = {};
@@ -34,8 +36,10 @@ export default function Register() {
 
     if (!password) {
       nextErrors.password = 'Create a password to protect your garden.';
-    } else if (password.length < 6) {
-      nextErrors.password = 'Use at least 6 characters.';
+    } else if (password.length < 8) {
+      nextErrors.password = 'Use at least 8 characters.';
+    } else if (new TextEncoder().encode(password).length > 72) {
+      nextErrors.password = 'Password must not exceed 72 bytes.';
     }
 
     if (!confirmPassword) {
@@ -48,12 +52,27 @@ export default function Register() {
     return Object.keys(nextErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitError('');
     if (!validate()) return;
 
-    register({ fullName, email });
-    navigate('/onboarding');
+    setIsSubmitting(true);
+    try {
+      await register({ fullName, email, password });
+      navigate('/onboarding', { replace: true });
+    } catch (err) {
+      if (err.errors) {
+        setErrors({
+          fullName: err.errors.name || '',
+          email: err.errors.email || '',
+          password: err.errors.password || '',
+        });
+      }
+      setSubmitError(err.message || 'Unable to create account. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -64,6 +83,16 @@ export default function Register() {
       asideBody="Build a cozy routine that actually sticks. Pick your daily quests, grow rare plants, and level up your floating garden."
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        {submitError && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 p-3 rounded-2xl bg-[var(--sq-blush)]/45 border border-[var(--sq-error)]/45 text-xs sm:text-sm text-[var(--sq-error)] font-medium"
+          >
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{submitError}</span>
+          </div>
+        )}
+
         {/* Full Name */}
         <div>
           <label
@@ -83,6 +112,7 @@ export default function Register() {
               onChange={(e) => {
                 setFullName(e.target.value);
                 if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: '' }));
+                if (submitError) setSubmitError('');
               }}
               placeholder="Alex Rivera"
               autoComplete="name"
@@ -120,6 +150,7 @@ export default function Register() {
               onChange={(e) => {
                 setEmail(e.target.value);
                 if (errors.email) setErrors((prev) => ({ ...prev, email: '' }));
+                if (submitError) setSubmitError('');
               }}
               placeholder="alex@sproutquest.app"
               autoComplete="email"
@@ -146,8 +177,9 @@ export default function Register() {
           onChange={(e) => {
             setPassword(e.target.value);
             if (errors.password) setErrors((prev) => ({ ...prev, password: '' }));
+            if (submitError) setSubmitError('');
           }}
-          placeholder="At least 6 characters"
+          placeholder="At least 8 characters"
           autoComplete="new-password"
           error={errors.password}
         />
@@ -171,10 +203,11 @@ export default function Register() {
         {/* Submit */}
         <button
           type="submit"
-          className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-[var(--sq-burgundy)] hover:bg-[var(--sq-dark-wine)] text-[var(--sq-ivory)] font-semibold text-sm sm:text-base transition-colors shadow-sm cursor-pointer mt-2"
+          disabled={isSubmitting}
+          className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-[var(--sq-burgundy)] hover:bg-[var(--sq-dark-wine)] disabled:opacity-65 disabled:cursor-not-allowed text-[var(--sq-ivory)] font-semibold text-sm sm:text-base transition-colors shadow-sm cursor-pointer mt-2"
         >
-          <span>Create Account &amp; Grow</span>
-          <ArrowRight className="w-4 h-4" />
+          <span>{isSubmitting ? 'Creating account...' : 'Create Account & Grow'}</span>
+          {!isSubmitting && <ArrowRight className="w-4 h-4" />}
         </button>
       </form>
 

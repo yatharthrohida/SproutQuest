@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AuthContext } from './authContextValue';
 import { INITIAL_HABITS } from '../data/mockData';
-
-const STORAGE_KEY = 'sproutquest_temp_session';
+import { authApi } from '../services/api';
 
 const EMPTY_USER = {
+  id: null,
   name: '',
   email: '',
   initials: '',
@@ -22,138 +22,187 @@ function getInitials(name) {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-function loadSavedSession() {
+function getOnboardingKey(userId) {
+  return `sproutquest_onboarding_${userId}`;
+}
+
+/**
+ * Temporary per-user onboarding/habits persistence until Phase 4 habit APIs arrive.
+ * Never stores authentication status, session tokens, or passwords.
+ */
+function readLocalOnboarding(userId) {
+  if (!userId) return null;
   try {
-    const raw =
-      localStorage.getItem(STORAGE_KEY) || sessionStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(getOnboardingKey(userId));
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    if (!parsed?.user?.isAuthenticated) return null;
     return {
-      user: {
-        name: String(parsed.user.name || ''),
-        email: String(parsed.user.email || ''),
-        initials: getInitials(parsed.user.name),
-        isAuthenticated: Boolean(parsed.user.isAuthenticated),
-        hasOnboarded: Boolean(parsed.user.hasOnboarded),
-      },
-      onboardedHabits: Array.isArray(parsed.onboardedHabits)
-        ? parsed.onboardedHabits
-        : null,
-      remembered: Boolean(localStorage.getItem(STORAGE_KEY)),
+      completed: Boolean(parsed.completed),
+      displayName: typeof parsed.displayName === 'string' ? parsed.displayName : '',
+      habits: Array.isArray(parsed.habits) ? parsed.habits : null,
     };
   } catch {
     return null;
   }
 }
 
-/**
- * Temporary client-side session persistence.
- * Stores only non-sensitive profile/onboarding state (never passwords).
- */
-function saveTempSession(payload, persistent) {
+function saveLocalOnboarding(userId, data) {
+  if (!userId) return;
   try {
-    localStorage.removeItem(STORAGE_KEY);
-    sessionStorage.removeItem(STORAGE_KEY);
-    const storage = persistent ? localStorage : sessionStorage;
-    storage.setItem(STORAGE_KEY, JSON.stringify(payload));
-  } catch {
-    // Ignore storage quota/privacy mode errors in simulated auth
-  }
-}
-
-function clearTempSession() {
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-    sessionStorage.removeItem(STORAGE_KEY);
+    localStorage.setItem(getOnboardingKey(userId), JSON.stringify(data));
   } catch {
     // Ignore storage errors
   }
 }
 
+function buildUserState(apiUser, { hasOnboarded, displayName }) {
+  const finalName = displayName || apiUser.name || 'Gardener';
+  return {
+    id: apiUser.id,
+    name: finalName,
+    email: apiUser.email,
+    initials: getInitials(finalName),
+    isAuthenticated: true,
+    hasOnboarded,
+  };
+}
+
 export function AuthProvider({ children }) {
-  const [initialSession] = useState(() => loadSavedSession());
+  const [user, setUser] = useState(EMPTY_USER);
+  const [onboardedHabits, setOnboardedHabits] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [authError, setAuthError] = useState('');
 
-  const [user, setUser] = useState(
-    () => initialSession?.user || EMPTY_USER
-  );
-  const [onboardedHabits, setOnboardedHabits] = useState(
-    () => initialSession?.onboardedHabits || null
-  );
-  const [isPersistent, setIsPersistent] = useState(
-    () => initialSession?.remembered ?? true
-  );
+  // Restore real authenticated session from backend HttpOnly cookie on load/refresh
+  useEffect(() => {
+    let active = true;
 
-  const login = ({ email, rememberMe = true }) => {
-    const cleanEmail = email.trim();
-    const derivedName = cleanEmail.split('@')[0] || 'Gardener';
-    const cleanName =
-      derivedName.charAt(0).toUpperCase() + derivedName.slice(1);
+    async function hydrateSession() {
+      try {
+        const data = await authApi.getMe();
+        if (!active || !data?.user) return;
 
-    const nextUser = {
-      name: user.email === cleanEmail && user.name ? user.name : cleanName,
-      email: cleanEmail,
-      initials: getInitials(
-        user.email === cleanEmail && user.name ? user.name : cleanName
-      ),
-      isAuthenticated: true,
-      hasOnboarded: true,
+        const saved = readLocalOnboarding(data.user.id);
+        const hasOnboarded = saved ? saved.completed : true;
+        setAuthError('');
+        setUser(
+          buildUserState(data.user, {
+            hasOnboarded,
+            displayName: saved?.displayName,
+          })
+        );
+        setOnboardedHabits(saved?.habits || INITIAL_HABITS);
+      } catch (err) {
+        if (!active) return;
+        // Treat HTTP 401 as unauthenticated; surface network/server failures separately
+        if (err?.status !== 401) {
+          setAuthError(
+            err?.message || 'Unable to verify your session right now.'
+          );
+        } else {
+          setAuthError('');
+        }
+        setUser(EMPTY_USER);
+        setOnboardedHabits(null);
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    }
+
+    hydrateSession();
+    return () => {
+      active = false;
     };
+  }, []);
 
-    const nextHabits = onboardedHabits || INITIAL_HABITS;
-    setIsPersistent(rememberMe);
+  const login = async ({ email, password }) => {
+    const data = await authApi.login({ email: email.trim(), password });
+    const apiUser = data.user;
+    const saved = readLocalOnboarding(apiUser.id);
+    const hasOnboarded = saved ? saved.completed : true;
+
+    const nextUser = buildUserState(apiUser, {
+      hasOnboarded,
+      displayName: saved?.displayName,
+    });
+    const nextHabits = saved?.habits || INITIAL_HABITS;
+
     setUser(nextUser);
     setOnboardedHabits(nextHabits);
-    saveTempSession({ user: nextUser, onboardedHabits: nextHabits }, rememberMe);
+    return nextUser;
   };
 
-  const register = ({ fullName, email }) => {
-    const cleanName = fullName.trim();
-    const nextUser = {
-      name: cleanName,
+  const register = async ({ fullName, email, password }) => {
+    const data = await authApi.register({
+      name: fullName.trim(),
       email: email.trim(),
-      initials: getInitials(cleanName),
-      isAuthenticated: true,
-      hasOnboarded: false,
-    };
+      password,
+    });
+    const apiUser = data.user;
 
-    setIsPersistent(true);
+    // Newly registered users always go through onboarding first
+    saveLocalOnboarding(apiUser.id, {
+      completed: false,
+      displayName: apiUser.name,
+      habits: null,
+    });
+
+    const nextUser = buildUserState(apiUser, {
+      hasOnboarded: false,
+      displayName: apiUser.name,
+    });
+
     setUser(nextUser);
     setOnboardedHabits(null);
-    saveTempSession({ user: nextUser, onboardedHabits: null }, true);
+    return nextUser;
   };
 
   const completeOnboarding = ({ name, habits }) => {
     const cleanName = name.trim() || user.name;
-    const nextUser = {
-      ...user,
+    const nextHabits = habits && habits.length > 0 ? habits : INITIAL_HABITS;
+
+    saveLocalOnboarding(user.id, {
+      completed: true,
+      displayName: cleanName,
+      habits: nextHabits,
+    });
+
+    setUser((prev) => ({
+      ...prev,
       name: cleanName,
       initials: getInitials(cleanName),
       isAuthenticated: true,
       hasOnboarded: true,
-    };
-    const nextHabits =
-      habits && habits.length > 0 ? habits : INITIAL_HABITS;
-
-    setUser(nextUser);
+    }));
     setOnboardedHabits(nextHabits);
-    saveTempSession(
-      { user: nextUser, onboardedHabits: nextHabits },
-      isPersistent
-    );
   };
 
-  const logout = () => {
-    clearTempSession();
-    setUser(EMPTY_USER);
-    setOnboardedHabits(null);
+  const logout = async () => {
+    const prevUserId = user.id;
+    try {
+      await authApi.logout();
+    } finally {
+      if (prevUserId) {
+        try {
+          localStorage.removeItem(getOnboardingKey(prevUserId));
+        } catch {
+          // Ignore storage errors
+        }
+      }
+      setAuthError('');
+      setUser(EMPTY_USER);
+      setOnboardedHabits(null);
+    }
   };
 
   return (
     <AuthContext.Provider
       value={{
         user,
+        isAuthenticated: user.isAuthenticated,
         onboardedHabits,
+        isLoading,
+        authError,
         login,
         register,
         completeOnboarding,

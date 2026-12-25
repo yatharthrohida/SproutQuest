@@ -55,8 +55,8 @@ export default function DashboardHeader({ greeting, streakDays }) {
 
         <button
           type="button"
-          onClick={() => {
-            logout();
+          onClick={async () => {
+            await logout();
             navigate('/login', { replace: true });
           }}
           title="Log out"
