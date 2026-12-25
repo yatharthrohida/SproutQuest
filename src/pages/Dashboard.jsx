@@ -89,10 +89,10 @@ export default function Dashboard() {
   }, []);
 
   return (
-    <div className="min-h-screen flex bg-[#F6F3E8] text-[#2B3A30]">
+    <div className="min-h-screen flex bg-[#F6F3E8] text-[#2B3A30] overflow-x-hidden">
       <Sidebar />
 
-      <main className="flex-1 min-w-0 px-4 py-5 sm:px-6 lg:px-8 lg:py-6 pb-24 md:pb-8">
+      <main className="flex-1 min-w-0 px-4 py-5 sm:px-6 lg:px-8 lg:py-6 pb-24 md:pb-8 overflow-x-hidden">
         <div className="max-w-[1320px] mx-auto">
           <DashboardHeader
             greeting={greeting}

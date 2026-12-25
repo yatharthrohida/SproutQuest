@@ -46,13 +46,14 @@ function BabySprout({ x, y }) {
 
 function BloomedPlant({ type, x, y, reducedMotion }) {
   return (
-    <motion.g
-      initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.4, y: 8 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      transition={{ type: 'spring', stiffness: 260, damping: 16 }}
-      style={{ transformOrigin: `${x}px ${y}px` }}
-    >
-      <g transform={`translate(${x}, ${y})`} className="sq-sway">
+    <g transform={`translate(${x}, ${y})`}>
+      <motion.g
+        initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.4, y: 8 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ type: 'spring', stiffness: 260, damping: 16 }}
+        style={{ transformOrigin: '0px 0px' }}
+      >
+        <g className="sq-sway">
         {/* Soft ground shadow */}
         <ellipse cx="0" cy="5" rx="16" ry="7" fill="#466A43" opacity="0.28" />
 
@@ -162,8 +163,9 @@ function BloomedPlant({ type, x, y, reducedMotion }) {
             <circle cx="0" cy="-4" r="3" fill="#E9BD69" />
           </g>
         )}
-      </g>
-    </motion.g>
+        </g>
+      </motion.g>
+    </g>
   );
 }
 
@@ -477,24 +479,28 @@ export default function GardenScene({
             })}
 
             {/* Butterflies */}
-            <g transform="translate(310, 152)" className="sq-butterfly-a">
-              <g className="sq-wing-flap">
-                <ellipse cx="-4" cy="-2" rx="4.5" ry="3" fill="#E9BD69" transform="rotate(-25 -4 -2)" />
-                <ellipse cx="4" cy="-2" rx="4.5" ry="3" fill="#F3D08A" transform="rotate(25 4 -2)" />
-                <ellipse cx="-3" cy="2.5" rx="3" ry="2.2" fill="#E9BD69" transform="rotate(20 -3 2.5)" />
-                <ellipse cx="3" cy="2.5" rx="3" ry="2.2" fill="#F3D08A" transform="rotate(-20 3 2.5)" />
+            <g transform="translate(310, 152)">
+              <g className="sq-butterfly-a">
+                <g className="sq-wing-flap">
+                  <ellipse cx="-4" cy="-2" rx="4.5" ry="3" fill="#E9BD69" transform="rotate(-25 -4 -2)" />
+                  <ellipse cx="4" cy="-2" rx="4.5" ry="3" fill="#F3D08A" transform="rotate(25 4 -2)" />
+                  <ellipse cx="-3" cy="2.5" rx="3" ry="2.2" fill="#E9BD69" transform="rotate(20 -3 2.5)" />
+                  <ellipse cx="3" cy="2.5" rx="3" ry="2.2" fill="#F3D08A" transform="rotate(-20 3 2.5)" />
+                </g>
+                <line x1="0" y1="-3" x2="0" y2="4" stroke="#5E4632" strokeWidth="1.4" strokeLinecap="round" />
               </g>
-              <line x1="0" y1="-3" x2="0" y2="4" stroke="#5E4632" strokeWidth="1.4" strokeLinecap="round" />
             </g>
 
-            <g transform="translate(448, 198)" className="sq-butterfly-b">
-              <g className="sq-wing-flap">
-                <ellipse cx="-4" cy="-2" rx="4.2" ry="2.8" fill="#E8B4B8" transform="rotate(-25 -4 -2)" />
-                <ellipse cx="4" cy="-2" rx="4.2" ry="2.8" fill="#F4CDD0" transform="rotate(25 4 -2)" />
-                <ellipse cx="-3" cy="2.2" rx="2.8" ry="2" fill="#E8B4B8" transform="rotate(20 -3 2.2)" />
-                <ellipse cx="3" cy="2.2" rx="2.8" ry="2" fill="#F4CDD0" transform="rotate(-20 3 2.2)" />
+            <g transform="translate(448, 198)">
+              <g className="sq-butterfly-b">
+                <g className="sq-wing-flap">
+                  <ellipse cx="-4" cy="-2" rx="4.2" ry="2.8" fill="#E8B4B8" transform="rotate(-25 -4 -2)" />
+                  <ellipse cx="4" cy="-2" rx="4.2" ry="2.8" fill="#F4CDD0" transform="rotate(25 4 -2)" />
+                  <ellipse cx="-3" cy="2.2" rx="2.8" ry="2" fill="#E8B4B8" transform="rotate(20 -3 2.2)" />
+                  <ellipse cx="3" cy="2.2" rx="2.8" ry="2" fill="#F4CDD0" transform="rotate(-20 3 2.2)" />
+                </g>
+                <line x1="0" y1="-3" x2="0" y2="4" stroke="#5E4632" strokeWidth="1.4" strokeLinecap="round" />
               </g>
-              <line x1="0" y1="-3" x2="0" y2="4" stroke="#5E4632" strokeWidth="1.4" strokeLinecap="round" />
             </g>
           </g>
         </svg>

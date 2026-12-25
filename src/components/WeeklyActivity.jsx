@@ -38,7 +38,7 @@ export default function WeeklyActivity() {
       </div>
 
       {/* 7-Day Botanical Bar Grid */}
-      <div className="grid grid-cols-7 gap-2 sm:gap-3">
+      <div className="grid grid-cols-7 gap-1 sm:gap-3">
         {WEEKLY_ACTIVITY.map((entry) => {
           const ratio = entry.total > 0 ? entry.completed / entry.total : 0;
           const heightPct = Math.max(14, Math.round(ratio * 100));
@@ -47,7 +47,7 @@ export default function WeeklyActivity() {
           return (
             <div
               key={entry.day}
-              className={`flex flex-col items-center gap-1.5 p-2 rounded-2xl border transition-colors ${
+              className={`flex flex-col items-center gap-1.5 py-2 px-1 sm:p-2 rounded-xl sm:rounded-2xl border transition-colors min-w-0 ${
                 entry.isToday
                   ? 'bg-[#EEF5EC] border-[#86A789]'
                   : 'bg-[#F6F3E8]/60 border-transparent'
