@@ -15,7 +15,8 @@ export default function Settings() {
   const [name, setName] = useState(user.name || '');
   const [email, setEmail] = useState(user.email || '');
   const [theme, setTheme] = useState('botanical');
-  const [reduceMotion, setReduceMotion] = useState(false);\n  const [startPage, setStartPage] = useState('dashboard');
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const [startPage, setStartPage] = useState('dashboard');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
