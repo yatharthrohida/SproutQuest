@@ -25,6 +25,16 @@ function ProtectedDashboardRoute({ children }) {
   if (!user.hasOnboarded) return <Navigate to="/onboarding" replace />;
   return children;
 }
+function HomeRoute() {
+  const { user, isLoading } = useAuth();
+  if (isLoading) return <SessionLoadingScreen />;
+  if (!user.isAuthenticated) return <Navigate to="/login" replace />;
+  if (!user.hasOnboarded) return <Navigate to="/onboarding" replace />;
+  let startPage = 'dashboard';
+  try { startPage = localStorage.getItem('sproutquest_start_page') || 'dashboard'; } catch { /* Use dashboard by default. */ }
+  if (startPage === 'garden') return <Navigate to="/garden" replace />;
+  return <Dashboard />;
+}
 function OnboardingRoute({ children }) {
   const { user, isLoading } = useAuth();
   if (isLoading) return <SessionLoadingScreen />;
@@ -47,7 +57,7 @@ export default function App() {
   }, []);
 
   return <AuthProvider><BrowserRouter><StoryIntroGate><Routes>
-    <Route path="/" element={<ProtectedDashboardRoute><Dashboard /></ProtectedDashboardRoute>} />
+    <Route path="/" element={<HomeRoute />} />
     <Route path="/garden" element={<ProtectedDashboardRoute><Garden /></ProtectedDashboardRoute>} />
     <Route path="/habits" element={<ProtectedDashboardRoute><Habits /></ProtectedDashboardRoute>} />
     <Route path="/collection" element={<ProtectedDashboardRoute><Collection /></ProtectedDashboardRoute>} />

@@ -15,7 +15,7 @@ export default function Settings() {
   const [name, setName] = useState(user.name || '');
   const [email, setEmail] = useState(user.email || '');
   const [theme, setTheme] = useState('botanical');
-  const [reduceMotion, setReduceMotion] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);\n  const [startPage, setStartPage] = useState('dashboard');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
@@ -24,9 +24,9 @@ export default function Settings() {
   useEffect(() => {
     try {
       const savedTheme = localStorage.getItem('sproutquest_theme') || 'botanical';
-      const savedMotion = localStorage.getItem('sproutquest_reduce_motion') === 'true';
+      const savedMotion = localStorage.getItem('sproutquest_reduce_motion') === 'true';\n      const savedStartPage = localStorage.getItem('sproutquest_start_page') || 'dashboard';
       setTheme(savedTheme);
-      setReduceMotion(savedMotion);
+      setReduceMotion(savedMotion);\n      setStartPage(savedStartPage);
       document.documentElement.dataset.theme = savedTheme;
       document.documentElement.classList.toggle('sq-reduce-motion', savedMotion);
     } catch { /* Keep the default appearance if storage is unavailable. */ }
@@ -50,7 +50,7 @@ export default function Settings() {
     try { localStorage.setItem('sproutquest_theme', nextTheme); } catch { /* Local preference only. */ }
   };
 
-  const applyMotion = (enabled) => {
+  const applyStartPage = (page) => {\n    setStartPage(page);\n    try { localStorage.setItem('sproutquest_start_page', page); } catch { /* Local preference only. */ }\n  };\n\n  const applyMotion = (enabled) => {
     setReduceMotion(enabled);
     document.documentElement.classList.toggle('sq-reduce-motion', enabled);
     try { localStorage.setItem('sproutquest_reduce_motion', String(enabled)); } catch { /* Local preference only. */ }
@@ -89,6 +89,12 @@ export default function Settings() {
               <span><span className="block text-sm font-bold text-[var(--sq-burgundy)]">Reduce motion</span><span className="mt-0.5 block text-xs text-[var(--sq-text-muted)]">Tone down movement and transitions.</span></span>
               <input type="checkbox" checked={reduceMotion} onChange={(event) => applyMotion(event.target.checked)} className="h-4 w-4 accent-[var(--sq-burgundy)]" />
             </label>
+            <div className="mt-5">
+              <p className="mb-2 text-sm font-bold text-[var(--sq-burgundy)]">Open SproutQuest on</p>
+              <div className="grid grid-cols-2 gap-2">
+                {[{ id: 'dashboard', label: 'Dashboard', detail: 'Your daily overview' }, { id: 'garden', label: 'My Garden', detail: 'Go straight to the grove' }].map((option) => <button key={option.id} type="button" onClick={() => applyStartPage(option.id)} aria-pressed={startPage === option.id} className={`rounded-xl border p-3 text-left transition ${startPage === option.id ? 'border-[var(--sq-gold)] bg-[var(--sq-gold-soft)]' : 'border-[var(--sq-border)] bg-[var(--sq-cream)]'}`}><span className="block text-xs font-bold text-[var(--sq-burgundy)]">{option.label}</span><span className="mt-1 block text-[10px] text-[var(--sq-text-muted)]">{option.detail}</span></button>)}
+              </div>
+            </div>
           </section>
 
           <section>
@@ -107,7 +113,7 @@ export default function Settings() {
           <div className="mb-4 flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-2xl bg-[var(--sq-gold-soft)] text-[var(--sq-gold)]"><BookOpen size={18} /></div><div><h2 className="font-display text-xl font-semibold text-[var(--sq-burgundy)]">The Chronicles</h2><p className="text-xs text-[var(--sq-text-muted)]">The story behind your garden.</p></div></div>
           <p className="text-sm leading-6 text-[var(--sq-text-muted)]">The valley has a history, and your habits are writing its next chapter. You can revisit the prologue whenever you like.</p>
           <button type="button" onClick={() => window.dispatchEvent(new Event('sproutquest:replay-story'))} className="mt-5 inline-flex items-center gap-2 rounded-full border border-[var(--sq-border)] px-4 py-2.5 text-xs font-bold text-[var(--sq-burgundy)] transition hover:border-[var(--sq-gold)] hover:bg-[var(--sq-gold-soft)]"><WandSparkles size={14} /> Replay the story</button>
-          <div className="mt-7 border-t border-[var(--sq-border)] pt-5"><p className="text-[10px] font-bold tracking-[.16em] text-[var(--sq-text-muted)]">LOCAL PREFERENCES</p><p className="mt-2 text-xs leading-5 text-[var(--sq-text-muted)]">Theme and motion choices are saved in this browser. Your profile name is saved to your SproutQuest account.</p></div>
+          <div className="mt-7 border-t border-[var(--sq-border)] pt-5"><p className="text-[10px] font-bold tracking-[.16em] text-[var(--sq-text-muted)]">LOCAL PREFERENCES</p><p className="mt-2 text-xs leading-5 text-[var(--sq-text-muted)]">Theme, motion and start-page choices are saved in this browser. Your profile name is saved to your SproutQuest account.</p></div>
         </aside>
       </section>
     </PageLayout>
