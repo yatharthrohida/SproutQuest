@@ -25,9 +25,11 @@ export default function Settings() {
   useEffect(() => {
     try {
       const savedTheme = localStorage.getItem('sproutquest_theme') || 'botanical';
-      const savedMotion = localStorage.getItem('sproutquest_reduce_motion') === 'true';\n      const savedStartPage = localStorage.getItem('sproutquest_start_page') || 'dashboard';
+      const savedMotion = localStorage.getItem('sproutquest_reduce_motion') === 'true';
+      const savedStartPage = localStorage.getItem('sproutquest_start_page') || 'dashboard';
       setTheme(savedTheme);
-      setReduceMotion(savedMotion);\n      setStartPage(savedStartPage);
+      setReduceMotion(savedMotion);
+      setStartPage(savedStartPage);
       document.documentElement.dataset.theme = savedTheme;
       document.documentElement.classList.toggle('sq-reduce-motion', savedMotion);
     } catch { /* Keep the default appearance if storage is unavailable. */ }
@@ -51,7 +53,12 @@ export default function Settings() {
     try { localStorage.setItem('sproutquest_theme', nextTheme); } catch { /* Local preference only. */ }
   };
 
-  const applyStartPage = (page) => {\n    setStartPage(page);\n    try { localStorage.setItem('sproutquest_start_page', page); } catch { /* Local preference only. */ }\n  };\n\n  const applyMotion = (enabled) => {
+  const applyStartPage = (page) => {
+    setStartPage(page);
+    try { localStorage.setItem('sproutquest_start_page', page); } catch { /* Local preference only. */ }
+  };
+
+  const applyMotion = (enabled) => {
     setReduceMotion(enabled);
     document.documentElement.classList.toggle('sq-reduce-motion', enabled);
     try { localStorage.setItem('sproutquest_reduce_motion', String(enabled)); } catch { /* Local preference only. */ }
