@@ -151,12 +151,34 @@ export function isValidIsoDate(value) {
   );
 }
 
-export function getTodayIsoDate() {
-  const now = new Date();
-  const y = now.getUTCFullYear();
-  const m = String(now.getUTCMonth() + 1).padStart(2, '0');
-  const d = String(now.getUTCDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+export function isValidTimeZone(timeZone) {
+  if (typeof timeZone !== 'string' || !timeZone.trim()) return false;
+  try {
+    Intl.DateTimeFormat(undefined, { timeZone: timeZone.trim() });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Returns today's calendar date (YYYY-MM-DD) in the requested IANA timezone.
+ * Falls back safely to 'UTC' when the timezone is missing or invalid.
+ */
+export function getTodayIsoDate(timeZone, now = new Date()) {
+  const resolvedTimeZone = isValidTimeZone(timeZone) ? timeZone.trim() : 'UTC';
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: resolvedTimeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now);
+
+  const year = parts.find((p) => p.type === 'year')?.value;
+  const month = parts.find((p) => p.type === 'month')?.value;
+  const day = parts.find((p) => p.type === 'day')?.value;
+
+  return `${year}-${month}-${day}`;
 }
 
 export function validateCreateHabitInput(body = {}) {

@@ -25,7 +25,7 @@ app.use(
       return callback(null, false);
     },
     credentials: true,
-    allowedHeaders: ['Content-Type', 'X-CSRF-Token'],
+    allowedHeaders: ['Content-Type', 'X-CSRF-Token', 'X-Time-Zone'],
   })
 );
 

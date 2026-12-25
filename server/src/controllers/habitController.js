@@ -18,8 +18,10 @@ import {
   validateUpdateHabitInput,
 } from '../utils/validation.js';
 
-function resolveDate(rawDate) {
-  if (!rawDate) return getTodayIsoDate();
+function resolveDate(rawDate, req) {
+  if (!rawDate) {
+    return getTodayIsoDate(req?.get('X-Time-Zone'));
+  }
   if (!isValidIsoDate(rawDate)) {
     throw new AppError(
       'Invalid date format. Expected YYYY-MM-DD.',
@@ -37,7 +39,7 @@ function assertValidHabitId(habitId) {
 }
 
 export const getHabits = asyncHandler(async (req, res) => {
-  const dateStr = resolveDate(req.query.date);
+  const dateStr = resolveDate(req.query.date, req);
   const habits = await listHabitsForUser(req.userId, dateStr);
   res.status(200).json({
     status: 'ok',
@@ -47,7 +49,7 @@ export const getHabits = asyncHandler(async (req, res) => {
 });
 
 export const getProgress = asyncHandler(async (req, res) => {
-  const dateStr = resolveDate(req.query.date);
+  const dateStr = resolveDate(req.query.date, req);
   const progress = await getHabitsProgress(req.userId, dateStr);
   res.status(200).json({
     status: 'ok',
@@ -139,7 +141,7 @@ export const removeHabit = asyncHandler(async (req, res) => {
 
 export const markHabitComplete = asyncHandler(async (req, res) => {
   assertValidHabitId(req.params.id);
-  const dateStr = resolveDate(req.body?.date);
+  const dateStr = resolveDate(req.body?.date, req);
   const result = await completeHabit(req.userId, req.params.id, dateStr);
 
   res.status(result.alreadyCompleted ? 200 : 201).json({
@@ -150,7 +152,7 @@ export const markHabitComplete = asyncHandler(async (req, res) => {
 
 export const removeHabitCompletion = asyncHandler(async (req, res) => {
   assertValidHabitId(req.params.id);
-  const dateStr = resolveDate(req.params.date);
+  const dateStr = resolveDate(req.params.date, req);
   const result = await undoHabitCompletion(req.userId, req.params.id, dateStr);
 
   res.status(200).json({

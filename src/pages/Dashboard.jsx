@@ -21,6 +21,9 @@ const REWARD_POSITIONS = [
   { x: 42, y: 48 },
 ];
 
+const REFRESH_AFTER_MUTATION_ERROR =
+  'Your change was saved, but the dashboard could not refresh. Please reload.';
+
 function getLegacyHabitsForUser(userId) {
   if (!userId) return [];
   try {
@@ -61,7 +64,6 @@ export default function Dashboard() {
   }, []);
 
   const refreshDashboard = useCallback(async () => {
-    setError('');
     try {
       const [habitsRes, progressRes] = await Promise.all([
         habitsApi.list(todayDate),
@@ -75,8 +77,10 @@ export default function Dashboard() {
           weeklyActivity: progressRes.progress.weeklyActivity || [],
         });
       }
+      setError('');
+      return { ok: true };
     } catch (err) {
-      setError(err.message || 'Could not load your habits from the server.');
+      return { ok: false, error: err };
     } finally {
       setIsLoading(false);
     }
@@ -134,10 +138,13 @@ export default function Dashboard() {
           growthPoints: 10,
         }))
       );
-      await refreshDashboard();
       setLegacyImportMsg(
         `Imported ${result.created.length} saved habit(s) into your account.`
       );
+      const refreshResult = await refreshDashboard();
+      if (!refreshResult.ok) {
+        setError(REFRESH_AFTER_MUTATION_ERROR);
+      }
     } catch (err) {
       setError(err.message || 'Could not import saved habits.');
     } finally {
@@ -164,18 +171,29 @@ export default function Dashboard() {
 
       setBusyHabitId(habitId);
       setError('');
+      let mutated = false;
       try {
         if (!target.completed) {
           const result = await habitsApi.complete(habitId, todayDate);
+          mutated = true;
           if (!result.alreadyCompleted && result.growthPointsAwarded > 0) {
             triggerRewardAnimation(habitId, result.growthPointsAwarded, targetIndex);
           }
         } else {
           await habitsApi.undoCompletion(habitId, todayDate);
+          mutated = true;
         }
-        await refreshDashboard();
       } catch (err) {
         setError(err.message || 'Could not update habit completion.');
+      }
+
+      try {
+        if (mutated) {
+          const refreshResult = await refreshDashboard();
+          if (!refreshResult.ok) {
+            setError(REFRESH_AFTER_MUTATION_ERROR);
+          }
+        }
       } finally {
         setBusyHabitId(null);
       }
@@ -186,14 +204,24 @@ export default function Dashboard() {
   const handleAddHabit = useCallback(
     async ({ title, target }) => {
       setError('');
-      await habitsApi.create({
-        title,
-        target,
-        icon: 'sprout',
-        frequency: 'daily',
-        growthPoints: 10,
-      });
-      await refreshDashboard();
+      try {
+        await habitsApi.create({
+          title,
+          target,
+          icon: 'sprout',
+          frequency: 'daily',
+          growthPoints: 10,
+        });
+      } catch (err) {
+        const message = err.message || 'Could not create habit.';
+        setError(message);
+        throw err;
+      }
+
+      const refreshResult = await refreshDashboard();
+      if (!refreshResult.ok) {
+        setError(REFRESH_AFTER_MUTATION_ERROR);
+      }
     },
     [refreshDashboard]
   );
@@ -203,8 +231,18 @@ export default function Dashboard() {
       setBusyHabitId(habitId);
       setError('');
       try {
-        await habitsApi.update(habitId, updates);
-        await refreshDashboard();
+        try {
+          await habitsApi.update(habitId, updates);
+        } catch (err) {
+          const message = err.message || 'Could not update habit.';
+          setError(message);
+          throw err;
+        }
+
+        const refreshResult = await refreshDashboard();
+        if (!refreshResult.ok) {
+          setError(REFRESH_AFTER_MUTATION_ERROR);
+        }
       } finally {
         setBusyHabitId(null);
       }
@@ -216,11 +254,21 @@ export default function Dashboard() {
     async (habitId) => {
       setBusyHabitId(habitId);
       setError('');
+      let mutated = false;
       try {
         await habitsApi.remove(habitId);
-        await refreshDashboard();
+        mutated = true;
       } catch (err) {
         setError(err.message || 'Could not delete habit.');
+      }
+
+      try {
+        if (mutated) {
+          const refreshResult = await refreshDashboard();
+          if (!refreshResult.ok) {
+            setError(REFRESH_AFTER_MUTATION_ERROR);
+          }
+        }
       } finally {
         setBusyHabitId(null);
       }

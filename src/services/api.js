@@ -53,6 +53,14 @@ export async function fetchCsrfToken() {
   return data.csrfToken;
 }
 
+export function getBrowserTimeZone() {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  } catch {
+    return '';
+  }
+}
+
 /**
  * Sends a credentialed JSON request to the SproutQuest backend API.
  * Automatically obtains and sends X-CSRF-Token when `requiresCsrf` is true.
@@ -64,6 +72,11 @@ export async function apiRequest(
   const headers = {
     Accept: 'application/json',
   };
+
+  const timeZone = getBrowserTimeZone();
+  if (timeZone) {
+    headers['X-Time-Zone'] = timeZone;
+  }
 
   if (body !== undefined) {
     headers['Content-Type'] = 'application/json';
