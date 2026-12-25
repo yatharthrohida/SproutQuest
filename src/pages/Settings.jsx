@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Monitor, MoonStar, Palette, Save, Sparkles, Sun, UserRound, BookOpen, WandSparkles } from 'lucide-react';
+import { Check, MoonStar, Palette, Save, Sun, UserRound, BookOpen, WandSparkles } from 'lucide-react';
 import PageLayout from '../components/PageLayout';
 import { profileApi } from '../services/api';
 import { useAuth } from '../context/useAuth';

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { useAuth } from './context/useAuth';
@@ -38,6 +39,13 @@ function PublicAuthRoute({ children }) {
   return children;
 }
 export default function App() {
+  useEffect(() => {
+    try {
+      document.documentElement.dataset.theme = localStorage.getItem('sproutquest_theme') || 'botanical';
+      document.documentElement.classList.toggle('sq-reduce-motion', localStorage.getItem('sproutquest_reduce_motion') === 'true');
+    } catch { /* Use the default theme when browser storage is unavailable. */ }
+  }, []);
+
   return <AuthProvider><BrowserRouter><StoryIntroGate><Routes>
     <Route path="/" element={<ProtectedDashboardRoute><Dashboard /></ProtectedDashboardRoute>} />
     <Route path="/garden" element={<ProtectedDashboardRoute><Garden /></ProtectedDashboardRoute>} />

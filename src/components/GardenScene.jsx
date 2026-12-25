@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Droplets, Flower2, Leaf, Sparkles, Sun, Undo2 } from 'lucide-react';
+import { Droplets, Flower2, Leaf, Sparkles, Undo2 } from 'lucide-react';
 
 const SPECIES = [
   { name: 'Dawnbell', petals: 6, petal: '#D99BA8', center: '#D4AD65', leaf: '#7E9270' },
@@ -30,7 +30,7 @@ function FlowerArt({ species, stage }) {
       {stage === 1 && <g><path d="M50 51C38 46 34 34 43 34C49 35 51 42 50 51Z" fill={species.leaf} /><path d="M50 48C62 36 71 40 66 49C62 54 55 53 50 48Z" fill={species.leaf} /></g>}
       {stage === 2 && <g><path d="M50 52C39 44 41 29 50 25C59 30 61 44 50 52Z" fill={species.petal} /><path d="M50 47V29" stroke="#F5E8D4" strokeWidth="1.5" opacity=".7" /></g>}
       {stage >= 3 && <g transform="translate(50 34)">
-        {petals.map((petal) => <ellipse key={petal} cx="0" cy="-13" rx={species.petals > 9 ? 4 : 5.2} ry="13" fill={species.petal} stroke="#FFFFFF" strokeOpacity=".22" strokeWidth="1" transform={`rotate(${petal * 360 / species.petals})`} />)}
+        {petals.map((petal) => <ellipse key={petal} cx="0" cy="-13" rx={species.petals > 9 ? 4 : 5.2} ry="13" fill={species.petal} stroke="#FFFFFF" strokeOpacity=".22" strokeWidth="1" transform={`rotate(${petal * 360 / species.petals} 0 0)`} />)}
         <circle r="7.5" fill={species.center} />
         <circle cx="-2" cy="-2" r="2" fill="#FFF4D7" opacity=".75" />
         {stage >= 4 && <circle r="21" fill="none" stroke={species.petal} strokeOpacity=".3" strokeDasharray="2 5" />}
