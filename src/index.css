@@ -1,0 +1,227 @@
+@import "tailwindcss";
+
+:root {
+  /* Core Brand Palette */
+  --sq-bg: #F6F3E8;
+  --sq-card: #FFFCF5;
+  --sq-card-hover: #FFF9EB;
+  --sq-sidebar: #E3EBE0;
+  --sq-sidebar-active: #355E46;
+
+  --sq-forest: #355E46;
+  --sq-forest-dark: #264533;
+  --sq-sage: #86A789;
+  --sq-sage-soft: #DCE7DA;
+  --sq-pink: #E8B4B8;
+  --sq-pink-soft: #F9E6E8;
+  --sq-brown: #AD8968;
+  --sq-brown-dark: #7A5C41;
+  --sq-gold: #E9BD69;
+  --sq-gold-soft: #FDF3DC;
+
+  /* Text & Borders */
+  --sq-text: #2B3A30;
+  --sq-text-muted: #69786B;
+  --sq-border: #E5DEC9;
+  --sq-border-strong: #D4CBB0;
+
+  /* Typography */
+  --sq-font-display: 'Nunito', system-ui, -apple-system, sans-serif;
+  --sq-font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+  /* Radii & Shadows */
+  --sq-radius-sm: 10px;
+  --sq-radius-md: 16px;
+  --sq-radius-lg: 22px;
+  --sq-radius-xl: 28px;
+  --sq-shadow-card: 0 4px 18px -4px rgba(53, 94, 70, 0.08), 0 2px 6px -2px rgba(173, 137, 104, 0.06);
+  --sq-shadow-soft: 0 2px 10px -2px rgba(53, 94, 70, 0.06);
+}
+
+@theme {
+  --color-cream: #F6F3E8;
+  --color-card: #FFFCF5;
+  --color-forest: #355E46;
+  --color-sage: #86A789;
+  --color-blossom: #E8B4B8;
+  --color-earth: #AD8968;
+  --color-gold: #E9BD69;
+  --font-display: 'Nunito', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--sq-bg);
+  color: var(--sq-text);
+  font-family: var(--sq-font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--sq-font-display);
+}
+
+/* Custom cozy scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--sq-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C9D3C5;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--sq-sage);
+}
+
+/* Lightweight ambient garden keyframes */
+@keyframes sq-sway {
+  0%, 100% {
+    transform: rotate(-1.6deg);
+  }
+  50% {
+    transform: rotate(1.8deg);
+  }
+}
+
+@keyframes sq-float-slow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes sq-ripple {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes sq-butterfly-a {
+  0%, 100% {
+    transform: translate(0px, 0px) rotate(-4deg);
+  }
+  25% {
+    transform: translate(16px, -12px) rotate(6deg);
+  }
+  50% {
+    transform: translate(28px, 4px) rotate(-2deg);
+  }
+  75% {
+    transform: translate(10px, 10px) rotate(5deg);
+  }
+}
+
+@keyframes sq-butterfly-b {
+  0%, 100% {
+    transform: translate(0px, 0px) rotate(4deg);
+  }
+  33% {
+    transform: translate(-18px, -10px) rotate(-6deg);
+  }
+  66% {
+    transform: translate(-8px, 9px) rotate(3deg);
+  }
+}
+
+@keyframes sq-wing-flap {
+  0%, 100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.45);
+  }
+}
+
+@keyframes sq-particle {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(-10px) translateX(4px);
+    opacity: 0.85;
+  }
+}
+
+.sq-sway {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: sq-sway 4.8s ease-in-out infinite;
+}
+
+.sq-sway-delayed {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: sq-sway 5.6s ease-in-out infinite 1.2s;
+}
+
+.sq-float-slow {
+  animation: sq-float-slow 5s ease-in-out infinite;
+}
+
+.sq-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sq-ripple 3.6s ease-out infinite;
+}
+
+.sq-ripple-delayed {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sq-ripple 3.6s ease-out infinite 1.8s;
+}
+
+.sq-butterfly-a {
+  animation: sq-butterfly-a 9s ease-in-out infinite;
+}
+
+.sq-butterfly-b {
+  animation: sq-butterfly-b 7.5s ease-in-out infinite;
+}
+
+.sq-wing-flap {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sq-wing-flap 0.36s ease-in-out infinite;
+}
+
+.sq-particle {
+  animation: sq-particle 4.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sq-sway,
+  .sq-sway-delayed,
+  .sq-float-slow,
+  .sq-ripple,
+  .sq-ripple-delayed,
+  .sq-butterfly-a,
+  .sq-butterfly-b,
+  .sq-wing-flap,
+  .sq-particle {
+    animation: none !important;
+  }
+}
