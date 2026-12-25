@@ -1,23 +1,28 @@
 import { motion, useReducedMotion } from 'motion/react';
 
 const VARIANT_CLASSES = {
-  forest: 'bg-[#355E46]',
-  sage: 'bg-[#86A789]',
-  gold: 'bg-[#E9BD69]',
-  blossom: 'bg-[#E8B4B8]',
+  burgundy: 'bg-[var(--sq-burgundy)]',
+  rose: 'bg-[var(--sq-dusty-rose)]',
+  gold: 'bg-[var(--sq-gold)]',
+  sage: 'bg-[var(--sq-sage)]',
+  // Aliases kept for backwards compatibility
+  forest: 'bg-[var(--sq-dusty-rose)]',
+  blossom: 'bg-[var(--sq-dusty-rose)]',
 };
 
 const TRACK_CLASSES = {
-  forest: 'bg-[#DCE7DA]',
-  sage: 'bg-[#E3EBE0]',
-  gold: 'bg-[#F5E6C4]',
-  blossom: 'bg-[#F5DCE0]',
+  burgundy: 'bg-[var(--sq-beige)]',
+  rose: 'bg-[var(--sq-beige)]',
+  gold: 'bg-[var(--sq-gold-soft)]',
+  sage: 'bg-[var(--sq-sage-soft)]',
+  forest: 'bg-[var(--sq-beige)]',
+  blossom: 'bg-[var(--sq-blush)]/45',
 };
 
 export default function ProgressBar({
   value = 0,
   max = 100,
-  variant = 'forest',
+  variant = 'rose',
   height = 'md',
   label = 'Progress',
 }) {
@@ -26,8 +31,8 @@ export default function ProgressBar({
   const percentage = Math.min(100, Math.max(0, Math.round((value / safeMax) * 100)));
 
   const heightClass = height === 'sm' ? 'h-2' : 'h-3';
-  const fillClass = VARIANT_CLASSES[variant] || VARIANT_CLASSES.forest;
-  const trackClass = TRACK_CLASSES[variant] || TRACK_CLASSES.forest;
+  const fillClass = VARIANT_CLASSES[variant] || VARIANT_CLASSES.rose;
+  const trackClass = TRACK_CLASSES[variant] || TRACK_CLASSES.rose;
 
   return (
     <div

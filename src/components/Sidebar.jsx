@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Flower2,
@@ -8,7 +8,7 @@ import {
   Trophy,
   Settings,
   Sprout,
-  LogIn,
+  LogOut,
 } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
 import { NAV_ITEMS, USER_PROFILE } from '../data/mockData';
@@ -24,26 +24,32 @@ const ICON_MAP = {
 };
 
 export default function Sidebar() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login', { replace: true });
+  };
 
   return (
     <>
       {/* Desktop & Tablet Persistent Sidebar */}
       <aside
         aria-label="Primary Navigation"
-        className="hidden md:flex md:w-20 lg:w-64 shrink-0 flex-col justify-between bg-[#E3EBE0] border-r border-[#CFDCCA] min-h-screen sticky top-0 py-6 px-3 lg:px-5 transition-all"
+        className="hidden md:flex md:w-20 lg:w-64 shrink-0 flex-col justify-between bg-[var(--sq-burgundy)] border-r border-[var(--sq-dark-wine)] min-h-screen sticky top-0 py-6 px-3 lg:px-5 transition-all"
       >
         <div>
           {/* Brand Logo */}
           <div className="flex items-center gap-3 px-2 lg:px-2 mb-8">
-            <div className="w-10 h-10 rounded-2xl bg-[#355E46] flex items-center justify-center shadow-sm shrink-0">
-              <Sprout className="w-5 h-5 text-[#F6F3E8]" />
+            <div className="w-10 h-10 rounded-2xl bg-[var(--sq-wine)] border border-[var(--sq-gold)]/40 flex items-center justify-center shadow-sm shrink-0">
+              <Sprout className="w-5 h-5 text-[var(--sq-gold)]" />
             </div>
             <div className="hidden lg:block min-w-0">
-              <span className="font-display font-black text-xl tracking-tight text-[#2B3A30] block leading-none">
+              <span className="font-display font-bold text-xl tracking-tight text-[var(--sq-ivory)] block leading-none">
                 SproutQuest
               </span>
-              <span className="text-[11px] font-medium text-[#5A6D5E] mt-1 block">
+              <span className="text-[11px] font-medium text-[var(--sq-text-on-dark-muted)] mt-1 block">
                 Small habits. Big blooms.
               </span>
             </div>
@@ -60,10 +66,10 @@ export default function Sidebar() {
                   <div
                     key={item.id}
                     aria-current="page"
-                    className="flex items-center justify-center lg:justify-start gap-3 px-3 py-2.5 rounded-2xl bg-[#355E46] text-[#FFFCF5] font-display font-bold text-sm shadow-sm cursor-default"
+                    className="flex items-center justify-center lg:justify-start gap-3 px-3 py-2.5 rounded-2xl bg-[var(--sq-dusty-rose)]/25 border border-[var(--sq-dusty-rose)]/45 text-[var(--sq-ivory)] font-semibold text-sm shadow-sm cursor-default"
                     title={item.label}
                   >
-                    <Icon className="w-5 h-5 shrink-0" />
+                    <Icon className="w-5 h-5 shrink-0 text-[var(--sq-gold)]" />
                     <span className="hidden lg:inline truncate">{item.label}</span>
                   </div>
                 );
@@ -74,13 +80,13 @@ export default function Sidebar() {
                   key={item.id}
                   aria-disabled="true"
                   title={`${item.label} — Coming soon`}
-                  className="flex items-center justify-center lg:justify-between gap-2 px-3 py-2.5 rounded-2xl text-[#5E7062]/80 font-display font-semibold text-sm select-none cursor-not-allowed hover:bg-[#D7E2D4]/50 transition-colors"
+                  className="flex items-center justify-center lg:justify-between gap-2 px-3 py-2.5 rounded-2xl text-[var(--sq-text-on-dark-muted)]/75 font-medium text-sm select-none cursor-not-allowed hover:bg-[var(--sq-wine)]/40 transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <Icon className="w-5 h-5 shrink-0 opacity-75" />
                     <span className="hidden lg:inline truncate">{item.label}</span>
                   </div>
-                  <span className="hidden lg:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#D4E0D0] text-[#4C6352]">
+                  <span className="hidden lg:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[var(--sq-dark-wine)]/70 text-[var(--sq-blush)]">
                     Soon
                   </span>
                 </div>
@@ -90,34 +96,38 @@ export default function Sidebar() {
         </div>
 
         {/* Profile Section at Bottom */}
-        <div className="pt-4 border-t border-[#CFDCCA]">
-          <Link
-            to="/login"
-            title={user.isAuthenticated ? 'Switch account' : 'Log in or register'}
-            className="flex items-center justify-center lg:justify-between gap-2 px-2 py-2 rounded-2xl bg-[#FFFCF5]/75 hover:bg-[#FFFCF5] border border-[#D4E0D0] transition-colors group"
-          >
+        <div className="pt-4 border-t border-[var(--sq-wine)]/70">
+          <div className="flex items-center justify-center lg:justify-between gap-2 px-2.5 py-2.5 rounded-2xl bg-[var(--sq-dark-wine)]/55 border border-[var(--sq-wine)]">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-full bg-[#E8B4B8] border-2 border-[#FFFCF5] flex items-center justify-center font-display font-extrabold text-xs text-[#4A2E31] shrink-0">
+              <div className="w-9 h-9 rounded-full bg-[var(--sq-blush)] border-2 border-[var(--sq-gold)]/70 flex items-center justify-center font-display font-bold text-xs text-[var(--sq-burgundy)] shrink-0">
                 {user.initials}
               </div>
               <div className="hidden lg:block min-w-0">
-                <p className="font-display font-bold text-sm text-[#2B3A30] truncate leading-tight">
+                <p className="font-semibold text-sm text-[var(--sq-ivory)] truncate leading-tight">
                   {user.name}
                 </p>
-                <p className="text-xs text-[#69786B] truncate">
-                  {user.isAuthenticated ? USER_PROFILE.title : 'Sign in / Register'}
+                <p className="text-xs text-[var(--sq-text-on-dark-muted)] truncate">
+                  {USER_PROFILE.title}
                 </p>
               </div>
             </div>
-            <LogIn className="hidden lg:block w-4 h-4 text-[#69786B] group-hover:text-[#355E46] shrink-0" />
-          </Link>
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Log out"
+              aria-label="Log out"
+              className="hidden lg:flex p-1.5 rounded-xl text-[var(--sq-text-on-dark-muted)] hover:text-[var(--sq-ivory)] hover:bg-[var(--sq-wine)] transition-colors cursor-pointer shrink-0"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </aside>
 
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile Navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#FFFCF5]/95 backdrop-blur-xs border-t border-[#E5DEC9] px-3 py-2 flex items-center justify-around shadow-lg"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--sq-cream)]/95 backdrop-blur-xs border-t border-[var(--sq-border)] px-3 py-2 flex items-center justify-around shadow-lg"
       >
         {NAV_ITEMS.slice(0, 4).map((item) => {
           const Icon = ICON_MAP[item.id] || Sprout;
@@ -127,10 +137,10 @@ export default function Sidebar() {
               key={item.id}
               aria-current={isActive ? 'page' : undefined}
               aria-disabled={!isActive}
-              className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-display font-bold ${
+              className={`flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-semibold ${
                 isActive
-                  ? 'text-[#355E46] bg-[#E3EBE0]'
-                  : 'text-[#69786B]/65'
+                  ? 'text-[var(--sq-burgundy)] bg-[var(--sq-blush)]/45'
+                  : 'text-[var(--sq-text-muted)]/65'
               }`}
             >
               <Icon className="w-4 h-4" />

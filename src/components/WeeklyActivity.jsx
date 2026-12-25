@@ -10,28 +10,28 @@ export default function WeeklyActivity() {
   return (
     <section
       aria-label="Weekly Activity"
-      className="bg-[#FFFCF5] rounded-[24px] border border-[#E5DEC9] p-4 sm:p-5 shadow-[var(--sq-shadow-card)]"
+      className="bg-[var(--sq-cream)] rounded-[24px] border border-[var(--sq-border)] p-4 sm:p-5 shadow-[var(--sq-shadow-card)]"
     >
       <div className="flex items-center justify-between gap-2 mb-4">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-[#E3EBE0] flex items-center justify-center text-[#355E46]">
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-xl bg-[var(--sq-blush)]/45 flex items-center justify-center text-[var(--sq-burgundy)]">
             <CalendarDays className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="font-display font-extrabold text-base sm:text-lg text-[#2B3A30] leading-tight">
+            <h2 className="font-display font-bold text-base sm:text-lg text-[var(--sq-burgundy)] leading-tight">
               Weekly Activity
             </h2>
-            <p className="text-xs text-[#69786B] font-medium">
+            <p className="text-xs text-[var(--sq-text-muted)] font-medium">
               Consistency waters the roots
             </p>
           </div>
         </div>
 
         <div className="text-right">
-          <span className="font-display font-black text-lg sm:text-xl text-[#355E46]">
+          <span className="font-display font-bold text-lg sm:text-xl text-[var(--sq-burgundy)]">
             {weeklyPercent}%
           </span>
-          <span className="block text-[11px] text-[#69786B] font-medium">
+          <span className="block text-[11px] text-[var(--sq-text-muted)] font-medium">
             This week
           </span>
         </div>
@@ -49,8 +49,8 @@ export default function WeeklyActivity() {
               key={entry.day}
               className={`flex flex-col items-center gap-1.5 py-2 px-1 sm:p-2 rounded-xl sm:rounded-2xl border transition-colors min-w-0 ${
                 entry.isToday
-                  ? 'bg-[#EEF5EC] border-[#86A789]'
-                  : 'bg-[#F6F3E8]/60 border-transparent'
+                  ? 'bg-[var(--sq-blush)]/30 border-[var(--sq-dusty-rose)]'
+                  : 'bg-[var(--sq-ivory)]/75 border-transparent'
               }`}
             >
               <div className="w-full h-14 flex items-end justify-center">
@@ -58,18 +58,18 @@ export default function WeeklyActivity() {
                   style={{ height: `${heightPct}%` }}
                   className={`w-3.5 sm:w-4 rounded-full transition-all ${
                     entry.completed === 0
-                      ? 'bg-[#E5DEC9]'
+                      ? 'bg-[var(--sq-beige)]'
                       : isFull
-                      ? 'bg-[#355E46]'
-                      : 'bg-[#86A789]'
+                      ? 'bg-[var(--sq-burgundy)]'
+                      : 'bg-[var(--sq-dusty-rose)]'
                   }`}
                   title={`${entry.day}: ${entry.completed}/${entry.total} quests`}
                 />
               </div>
 
               <span
-                className={`text-xs font-display font-bold ${
-                  entry.isToday ? 'text-[#355E46]' : 'text-[#69786B]'
+                className={`text-xs font-semibold ${
+                  entry.isToday ? 'text-[var(--sq-burgundy)]' : 'text-[var(--sq-text-muted)]'
                 }`}
               >
                 {entry.day}
@@ -77,7 +77,7 @@ export default function WeeklyActivity() {
 
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
-                  entry.isToday ? 'bg-[#E9BD69]' : 'bg-transparent'
+                  entry.isToday ? 'bg-[var(--sq-gold)]' : 'bg-transparent'
                 }`}
               />
             </div>

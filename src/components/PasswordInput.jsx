@@ -16,12 +16,12 @@ export default function PasswordInput({
     <div>
       <label
         htmlFor={id}
-        className="block font-display font-bold text-sm text-[#2B3A30] mb-1.5"
+        className="block font-semibold text-sm text-[var(--sq-burgundy)] mb-1.5"
       >
         {label}
       </label>
       <div className="relative">
-        <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#86A789]">
+        <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--sq-dusty-rose)]">
           <Lock className="w-4 h-4" />
         </span>
 
@@ -33,10 +33,10 @@ export default function PasswordInput({
           placeholder={placeholder}
           autoComplete={autoComplete}
           aria-invalid={Boolean(error)}
-          className={`w-full pl-10 pr-11 py-2.5 rounded-2xl bg-[#F6F3E8]/70 border text-sm text-[#2B3A30] placeholder:text-[#8E9B90] transition-colors focus:outline-none focus:bg-[#FFFCF5] ${
+          className={`w-full pl-10 pr-11 py-2.5 rounded-2xl bg-[var(--sq-ivory)]/75 border text-sm text-[var(--sq-text)] placeholder:text-[var(--sq-text-muted)]/60 transition-colors focus:outline-none focus:bg-[var(--sq-cream)] ${
             error
-              ? 'border-[#C96B6B] focus:border-[#C96B6B]'
-              : 'border-[#E5DEC9] focus:border-[#355E46]'
+              ? 'border-[var(--sq-error)] focus:border-[var(--sq-error)]'
+              : 'border-[var(--sq-border)] focus:border-[var(--sq-burgundy)]'
           }`}
         />
 
@@ -44,13 +44,13 @@ export default function PasswordInput({
           type="button"
           onClick={() => setVisible((prev) => !prev)}
           aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
-          className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-lg text-[#69786B] hover:text-[#355E46] hover:bg-[#E3EBE0]/60 transition-colors cursor-pointer"
+          className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-lg text-[var(--sq-text-muted)] hover:text-[var(--sq-burgundy)] hover:bg-[var(--sq-blush)]/40 transition-colors cursor-pointer"
         >
           {visible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
         </button>
       </div>
       {error && (
-        <p className="mt-1 text-xs font-medium text-[#B85050]" role="alert">
+        <p className="mt-1 text-xs font-medium text-[var(--sq-error)]" role="alert">
           {error}
         </p>
       )}

@@ -55,12 +55,12 @@ export default function Login() {
         <div>
           <label
             htmlFor="login-email"
-            className="block font-display font-bold text-sm text-[#2B3A30] mb-1.5"
+            className="block font-semibold text-sm text-[var(--sq-burgundy)] mb-1.5"
           >
             Email
           </label>
           <div className="relative">
-            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#86A789]">
+            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--sq-dusty-rose)]">
               <Mail className="w-4 h-4" />
             </span>
             <input
@@ -74,15 +74,15 @@ export default function Login() {
               placeholder="alex@sproutquest.app"
               autoComplete="email"
               aria-invalid={Boolean(errors.email)}
-              className={`w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[#F6F3E8]/70 border text-sm text-[#2B3A30] placeholder:text-[#8E9B90] transition-colors focus:outline-none focus:bg-[#FFFCF5] ${
+              className={`w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[var(--sq-ivory)]/75 border text-sm text-[var(--sq-text)] placeholder:text-[var(--sq-text-muted)]/60 transition-colors focus:outline-none focus:bg-[var(--sq-cream)] ${
                 errors.email
-                  ? 'border-[#C96B6B] focus:border-[#C96B6B]'
-                  : 'border-[#E5DEC9] focus:border-[#355E46]'
+                  ? 'border-[var(--sq-error)] focus:border-[var(--sq-error)]'
+                  : 'border-[var(--sq-border)] focus:border-[var(--sq-burgundy)]'
               }`}
             />
           </div>
           {errors.email && (
-            <p className="mt-1 text-xs font-medium text-[#B85050]" role="alert">
+            <p className="mt-1 text-xs font-medium text-[var(--sq-error)]" role="alert">
               {errors.email}
             </p>
           )}
@@ -103,12 +103,12 @@ export default function Login() {
 
         {/* Remember me + Forgot password */}
         <div className="flex items-center justify-between gap-2 pt-0.5">
-          <label className="inline-flex items-center gap-2 text-sm text-[#5E6D61] font-medium cursor-pointer select-none">
+          <label className="inline-flex items-center gap-2 text-sm text-[var(--sq-text-muted)] font-medium cursor-pointer select-none">
             <input
               type="checkbox"
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
-              className="w-4 h-4 rounded border-[#C9C1AA] accent-[#355E46] cursor-pointer"
+              className="w-4 h-4 rounded border-[var(--sq-border-strong)] accent-[var(--sq-burgundy)] cursor-pointer"
             />
             <span>Remember me</span>
           </label>
@@ -116,15 +116,15 @@ export default function Login() {
           <button
             type="button"
             onClick={() => setForgotNotice((prev) => !prev)}
-            className="text-xs sm:text-sm font-display font-bold text-[#355E46] hover:text-[#264533] underline decoration-[#86A789]/60 underline-offset-2 cursor-pointer"
+            className="text-xs sm:text-sm font-semibold text-[var(--sq-burgundy)] hover:text-[var(--sq-wine)] underline decoration-[var(--sq-dusty-rose)] underline-offset-2 cursor-pointer"
           >
             Forgot password?
           </button>
         </div>
 
         {forgotNotice && (
-          <div className="flex items-start gap-2 p-3 rounded-2xl bg-[#FDF3DC] border border-[#E9BD69]/60 text-xs text-[#7A5C41] font-medium">
-            <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#B87A1E]" />
+          <div className="flex items-start gap-2 p-3 rounded-2xl bg-[var(--sq-gold-soft)] border border-[var(--sq-gold)]/55 text-xs text-[var(--sq-burgundy)] font-medium">
+            <Info className="w-4 h-4 shrink-0 mt-0.5 text-[var(--sq-gold)]" />
             <span>
               Password reset emails will arrive once backend auth is connected.
               For this UI preview, enter any valid email and 6+ character password.
@@ -135,18 +135,18 @@ export default function Login() {
         {/* Submit */}
         <button
           type="submit"
-          className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-[#355E46] hover:bg-[#264533] text-[#FFFCF5] font-display font-extrabold text-sm sm:text-base transition-colors shadow-sm cursor-pointer"
+          className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-[var(--sq-burgundy)] hover:bg-[var(--sq-dark-wine)] text-[var(--sq-ivory)] font-semibold text-sm sm:text-base transition-colors shadow-sm cursor-pointer"
         >
           <span>Enter My Garden</span>
           <ArrowRight className="w-4 h-4" />
         </button>
       </form>
 
-      <div className="mt-6 pt-5 border-t border-[#E5DEC9] text-center text-sm text-[#69786B]">
+      <div className="mt-6 pt-5 border-t border-[var(--sq-border)] text-center text-sm text-[var(--sq-text-muted)]">
         <span>New to SproutQuest? </span>
         <Link
           to="/register"
-          className="font-display font-extrabold text-[#355E46] hover:text-[#264533] underline decoration-[#86A789]/60 underline-offset-2"
+          className="font-bold text-[var(--sq-burgundy)] hover:text-[var(--sq-wine)] underline decoration-[var(--sq-dusty-rose)] underline-offset-2"
         >
           Plant your first garden
         </Link>

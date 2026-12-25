@@ -37,9 +37,9 @@ export default function RewardAnimation({ rewards = [], allCompleted }) {
               left: `${reward.x ?? 50}%`,
               top: `${reward.y ?? 55}%`,
             }}
-            className="absolute -translate-x-1/2 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFFCF5] border-2 border-[#E9BD69] shadow-md text-[#355E46] font-display font-extrabold text-sm whitespace-nowrap"
+            className="absolute -translate-x-1/2 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--sq-cream)] border-2 border-[var(--sq-gold)] shadow-md text-[var(--sq-burgundy)] font-semibold text-sm whitespace-nowrap"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#E9BD69]" />
+            <Sparkles className="w-3.5 h-3.5 text-[var(--sq-gold)]" />
             <span>+{reward.amount} Growth</span>
           </motion.div>
         ))}
@@ -57,9 +57,9 @@ export default function RewardAnimation({ rewards = [], allCompleted }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 280, damping: 22 }}
-            className="absolute bottom-4 right-4 flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#355E46] text-[#FFFCF5] shadow-lg border border-[#86A789]/40"
+            className="absolute bottom-4 right-4 flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[var(--sq-burgundy)] text-[var(--sq-ivory)] shadow-lg border border-[var(--sq-gold)]/45"
           >
-            <Sparkles className="w-4 h-4 text-[#E9BD69]" />
+            <Sparkles className="w-4 h-4 text-[var(--sq-gold)]" />
             <span className="font-display font-bold text-xs sm:text-sm tracking-wide">
               Bro actually did it. Island at full bloom!
             </span>

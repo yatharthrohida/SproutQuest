@@ -192,7 +192,7 @@ export default function Onboarding() {
       target: h.target.trim() || 'Daily',
       icon: h.icon,
       growthPoints: 10,
-      completed: idx === 0,
+      completed: false,
     }));
 
     completeOnboarding({
@@ -202,35 +202,35 @@ export default function Onboarding() {
     navigate('/');
   };
 
-  const previewHabits = selectedHabits.map((h, idx) => ({
+  const previewHabits = selectedHabits.map((h) => ({
     id: h.id,
     title: h.title,
     target: h.target,
     icon: h.icon,
     growthPoints: 10,
-    completed: idx === 0,
+    completed: false,
   }));
 
   return (
-    <div className="min-h-screen bg-[#F6F3E8] text-[#2B3A30] py-8 px-4 sm:px-6 lg:px-8 flex flex-col justify-center">
+    <div className="min-h-screen bg-[var(--sq-ivory)] text-[var(--sq-text)] py-8 px-4 sm:px-6 lg:px-8 flex flex-col justify-center">
       <div className="w-full max-w-[760px] mx-auto">
         {/* Top Brand + Step Progress */}
         <div className="flex items-center justify-between gap-4 mb-5">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-[#355E46] flex items-center justify-center shadow-xs">
-              <Sprout className="w-5 h-5 text-[#F6F3E8]" />
+            <div className="w-9 h-9 rounded-2xl bg-[var(--sq-burgundy)] flex items-center justify-center shadow-xs">
+              <Sprout className="w-5 h-5 text-[var(--sq-gold)]" />
             </div>
             <div>
-              <span className="font-display font-black text-lg text-[#2B3A30] block leading-none">
+              <span className="font-display font-bold text-lg text-[var(--sq-burgundy)] block leading-none">
                 SproutQuest
               </span>
-              <span className="text-[11px] font-medium text-[#69786B]">
+              <span className="text-[11px] font-medium text-[var(--sq-text-muted)]">
                 Garden Setup
               </span>
             </div>
           </div>
 
-          <span className="px-3 py-1 rounded-full bg-[#FFFCF5] border border-[#E5DEC9] font-display font-extrabold text-xs text-[#355E46]">
+          <span className="px-3 py-1 rounded-full bg-[var(--sq-cream)] border border-[var(--sq-border)] font-semibold text-xs text-[var(--sq-burgundy)]">
             Step {step} of 4
           </span>
         </div>
@@ -239,14 +239,14 @@ export default function Onboarding() {
           <ProgressBar
             value={step}
             max={4}
-            variant="forest"
+            variant="rose"
             height="sm"
             label="Onboarding progress"
           />
         </div>
 
         {/* Main Card */}
-        <div className="rounded-[28px] bg-[#FFFCF5] border border-[#E5DEC9] p-6 sm:p-8 shadow-[var(--sq-shadow-card)]">
+        <div className="rounded-[28px] bg-[var(--sq-cream)] border border-[var(--sq-border)] p-6 sm:p-8 shadow-[var(--sq-shadow-card)]">
           <AnimatePresence mode="wait">
             {step === 1 && (
               <motion.div
@@ -258,14 +258,14 @@ export default function Onboarding() {
                 className="space-y-6"
               >
                 <div>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E3EBE0] text-[#355E46] font-display font-bold text-xs mb-3">
-                    <Sparkles className="w-3.5 h-3.5 text-[#E9BD69]" />
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--sq-gold-soft)] border border-[var(--sq-gold)]/45 text-[var(--sq-burgundy)] font-semibold text-xs mb-3">
+                    <Sparkles className="w-3.5 h-3.5 text-[var(--sq-gold)]" />
                     <span>Welcome to SproutQuest</span>
                   </span>
-                  <h1 className="font-display font-black text-2xl sm:text-3xl text-[#2B3A30] tracking-tight">
+                  <h1 className="font-display font-bold text-2xl sm:text-3xl text-[var(--sq-burgundy)] tracking-tight">
                     First things first—what should we call you?
                   </h1>
-                  <p className="text-sm sm:text-base text-[#69786B] font-medium mt-1.5">
+                  <p className="text-sm sm:text-base text-[var(--sq-text-muted)] font-medium mt-1.5">
                     Every floating island needs a keeper. Let&apos;s personalize your garden.
                   </p>
                 </div>
@@ -273,7 +273,7 @@ export default function Onboarding() {
                 <div>
                   <label
                     htmlFor="onboarding-name"
-                    className="block font-display font-bold text-sm text-[#2B3A30] mb-1.5"
+                    className="block font-semibold text-sm text-[var(--sq-burgundy)] mb-1.5"
                   >
                     Your Name
                   </label>
@@ -288,14 +288,14 @@ export default function Onboarding() {
                     placeholder="e.g., Alex"
                     maxLength={40}
                     autoFocus
-                    className={`w-full px-4 py-3 rounded-2xl bg-[#F6F3E8]/70 border text-base text-[#2B3A30] placeholder:text-[#8E9B90] focus:outline-none focus:bg-[#FFFCF5] ${
+                    className={`w-full px-4 py-3 rounded-2xl bg-[var(--sq-ivory)]/75 border text-base text-[var(--sq-text)] placeholder:text-[var(--sq-text-muted)]/60 focus:outline-none focus:bg-[var(--sq-cream)] ${
                       nameError
-                        ? 'border-[#C96B6B] focus:border-[#C96B6B]'
-                        : 'border-[#E5DEC9] focus:border-[#355E46]'
+                        ? 'border-[var(--sq-error)] focus:border-[var(--sq-error)]'
+                        : 'border-[var(--sq-border)] focus:border-[var(--sq-burgundy)]'
                     }`}
                   />
                   {nameError && (
-                    <p className="mt-1.5 text-xs font-medium text-[#B85050]" role="alert">
+                    <p className="mt-1.5 text-xs font-medium text-[var(--sq-error)]" role="alert">
                       {nameError}
                     </p>
                   )}
@@ -313,10 +313,10 @@ export default function Onboarding() {
                 className="space-y-5"
               >
                 <div>
-                  <h1 className="font-display font-black text-2xl sm:text-3xl text-[#2B3A30] tracking-tight">
+                  <h1 className="font-display font-bold text-2xl sm:text-3xl text-[var(--sq-burgundy)] tracking-tight">
                     Pick the habits you want to grow, {name.trim() || 'friend'}.
                   </h1>
-                  <p className="text-sm sm:text-base text-[#69786B] font-medium mt-1">
+                  <p className="text-sm sm:text-base text-[var(--sq-text-muted)] font-medium mt-1">
                     Each habit becomes a living plant on your island. Choose as many as you like.
                   </p>
                 </div>
@@ -335,25 +335,25 @@ export default function Onboarding() {
                         aria-pressed={isSelected}
                         className={`flex items-center justify-between gap-3 p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
                           isSelected
-                            ? 'bg-[#EEF5EC] border-[#355E46] shadow-xs'
-                            : 'bg-[#F6F3E8]/55 border-[#E5DEC9] hover:border-[#86A789]'
+                            ? 'bg-[var(--sq-blush)]/35 border-[var(--sq-burgundy)] shadow-xs'
+                            : 'bg-[var(--sq-ivory)]/60 border-[var(--sq-border)] hover:border-[var(--sq-dusty-rose)]'
                         }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <div
                             className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                               isSelected
-                                ? 'bg-[#355E46] text-[#FFFCF5]'
-                                : 'bg-[#FFFCF5] text-[#AD8968] border border-[#E5DEC9]'
+                                ? 'bg-[var(--sq-burgundy)] text-[var(--sq-ivory)]'
+                                : 'bg-[var(--sq-cream)] text-[var(--sq-terracotta)] border border-[var(--sq-border)]'
                             }`}
                           >
                             <Icon className="w-5 h-5" />
                           </div>
                           <div className="min-w-0">
-                            <p className="font-display font-bold text-sm text-[#2B3A30] truncate">
+                            <p className="font-semibold text-sm text-[var(--sq-burgundy)] truncate">
                               {item.title}
                             </p>
-                            <p className="text-xs text-[#69786B] truncate">
+                            <p className="text-xs text-[var(--sq-text-muted)] truncate">
                               {item.defaultGoal}
                             </p>
                           </div>
@@ -362,8 +362,8 @@ export default function Onboarding() {
                         <span
                           className={`w-6 h-6 rounded-full flex items-center justify-center border-2 shrink-0 ${
                             isSelected
-                              ? 'bg-[#355E46] border-[#355E46] text-[#FFFCF5]'
-                              : 'bg-[#FFFCF5] border-[#C9C1AA]'
+                              ? 'bg-[var(--sq-burgundy)] border-[var(--sq-burgundy)] text-[var(--sq-ivory)]'
+                              : 'bg-[var(--sq-cream)] border-[var(--sq-border-strong)]'
                           }`}
                         >
                           {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
@@ -387,12 +387,12 @@ export default function Onboarding() {
                               prev.filter((h) => h.id !== custom.id)
                             )
                           }
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EEF5EC] border border-[#86A789] text-xs font-display font-bold text-[#355E46] cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--sq-blush)]/40 border border-[var(--sq-dusty-rose)] text-xs font-semibold text-[var(--sq-burgundy)] cursor-pointer"
                           title="Click to remove"
                         >
                           <Sprout className="w-3.5 h-3.5" />
                           <span>{custom.title}</span>
-                          <span className="text-[#69786B] ml-1">×</span>
+                          <span className="text-[var(--sq-text-muted)] ml-1">×</span>
                         </button>
                       ))}
                   </div>
@@ -401,7 +401,7 @@ export default function Onboarding() {
                 {/* Add Custom Habit */}
                 <form
                   onSubmit={handleAddCustomHabit}
-                  className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-[#E5DEC9]"
+                  className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-[var(--sq-border)]"
                 >
                   <input
                     type="text"
@@ -409,11 +409,11 @@ export default function Onboarding() {
                     onChange={(e) => setCustomHabitTitle(e.target.value)}
                     placeholder="Add a custom habit (e.g., Journaling)"
                     maxLength={40}
-                    className="flex-1 px-3.5 py-2.5 rounded-2xl bg-[#F6F3E8]/70 border border-[#E5DEC9] text-sm text-[#2B3A30] placeholder:text-[#8E9B90] focus:outline-none focus:border-[#355E46] focus:bg-[#FFFCF5]"
+                    className="flex-1 px-3.5 py-2.5 rounded-2xl bg-[var(--sq-ivory)]/75 border border-[var(--sq-border)] text-sm text-[var(--sq-text)] placeholder:text-[var(--sq-text-muted)]/60 focus:outline-none focus:border-[var(--sq-burgundy)] focus:bg-[var(--sq-cream)]"
                   />
                   <button
                     type="submit"
-                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-[#86A789] hover:bg-[#355E46] text-[#FFFCF5] font-display font-bold text-sm transition-colors cursor-pointer shrink-0"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-[var(--sq-wine)] hover:bg-[var(--sq-burgundy)] text-[var(--sq-ivory)] font-semibold text-sm transition-colors cursor-pointer shrink-0"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Custom Habit</span>
@@ -421,7 +421,7 @@ export default function Onboarding() {
                 </form>
 
                 {habitError && (
-                  <p className="text-xs font-medium text-[#B85050]" role="alert">
+                  <p className="text-xs font-medium text-[var(--sq-error)]" role="alert">
                     {habitError}
                   </p>
                 )}
@@ -438,10 +438,10 @@ export default function Onboarding() {
                 className="space-y-5"
               >
                 <div>
-                  <h1 className="font-display font-black text-2xl sm:text-3xl text-[#2B3A30] tracking-tight">
+                  <h1 className="font-display font-bold text-2xl sm:text-3xl text-[var(--sq-burgundy)] tracking-tight">
                     Set your daily goals.
                   </h1>
-                  <p className="text-sm sm:text-base text-[#69786B] font-medium mt-1">
+                  <p className="text-sm sm:text-base text-[var(--sq-text-muted)] font-medium mt-1">
                     Keep it realistic—small consistent wins grow the biggest blooms.
                   </p>
                 </div>
@@ -452,14 +452,14 @@ export default function Onboarding() {
                     return (
                       <div
                         key={habit.id}
-                        className="p-4 rounded-2xl bg-[#F6F3E8]/65 border border-[#E5DEC9] space-y-2.5"
+                        className="p-4 rounded-2xl bg-[var(--sq-ivory)]/75 border border-[var(--sq-border)] space-y-2.5"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2.5">
-                            <div className="w-8 h-8 rounded-xl bg-[#FFFCF5] border border-[#E5DEC9] flex items-center justify-center text-[#355E46]">
+                            <div className="w-8 h-8 rounded-xl bg-[var(--sq-cream)] border border-[var(--sq-border)] flex items-center justify-center text-[var(--sq-burgundy)]">
                               <Icon className="w-4 h-4" />
                             </div>
-                            <span className="font-display font-extrabold text-sm text-[#2B3A30]">
+                            <span className="font-semibold text-sm text-[var(--sq-burgundy)]">
                               {habit.title}
                             </span>
                           </div>
@@ -471,10 +471,10 @@ export default function Onboarding() {
                               key={preset}
                               type="button"
                               onClick={() => updateHabitGoal(habit.id, preset)}
-                              className={`px-2.5 py-1 rounded-full text-xs font-display font-bold border transition-colors cursor-pointer ${
+                              className={`px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                                 habit.target === preset
-                                  ? 'bg-[#355E46] border-[#355E46] text-[#FFFCF5]'
-                                  : 'bg-[#FFFCF5] border-[#E5DEC9] text-[#5E6D61] hover:border-[#86A789]'
+                                  ? 'bg-[var(--sq-burgundy)] border-[var(--sq-burgundy)] text-[var(--sq-ivory)]'
+                                  : 'bg-[var(--sq-cream)] border-[var(--sq-border)] text-[var(--sq-text-muted)] hover:border-[var(--sq-dusty-rose)]'
                               }`}
                             >
                               {preset}
@@ -489,7 +489,7 @@ export default function Onboarding() {
                           placeholder="Or type your own goal..."
                           maxLength={36}
                           aria-label={`Goal for ${habit.title}`}
-                          className="w-full px-3 py-2 rounded-xl bg-[#FFFCF5] border border-[#E5DEC9] text-xs sm:text-sm text-[#2B3A30] focus:outline-none focus:border-[#355E46]"
+                          className="w-full px-3 py-2 rounded-xl bg-[var(--sq-cream)] border border-[var(--sq-border)] text-xs sm:text-sm text-[var(--sq-text)] focus:outline-none focus:border-[var(--sq-burgundy)]"
                         />
                       </div>
                     );
@@ -508,14 +508,14 @@ export default function Onboarding() {
                 className="space-y-5"
               >
                 <div>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDF3DC] border border-[#E9BD69]/60 text-[#7A5C41] font-display font-extrabold text-xs mb-2">
-                    <Sparkles className="w-3.5 h-3.5 text-[#D59D3B]" />
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--sq-gold-soft)] border border-[var(--sq-gold)]/55 text-[var(--sq-burgundy)] font-bold text-xs mb-2">
+                    <Sparkles className="w-3.5 h-3.5 text-[var(--sq-gold)]" />
                     <span>Island Ready</span>
                   </span>
-                  <h1 className="font-display font-black text-2xl sm:text-3xl text-[#2B3A30] tracking-tight">
+                  <h1 className="font-display font-bold text-2xl sm:text-3xl text-[var(--sq-burgundy)] tracking-tight">
                     Lookin&apos; good, {name.trim() || 'gardener'}.
                   </h1>
-                  <p className="text-sm sm:text-base text-[#69786B] font-medium mt-1">
+                  <p className="text-sm sm:text-base text-[var(--sq-text-muted)] font-medium mt-1">
                     Here&apos;s a preview of your floating island and your {selectedHabits.length} daily quests.
                   </p>
                 </div>
@@ -524,7 +524,7 @@ export default function Onboarding() {
                 <GardenScene
                   habits={previewHabits}
                   growthPoints={240}
-                  statusMessage="Your first sprout is ready!"
+                  statusMessage="Your sprouts are ready!"
                   allCompleted={false}
                 />
 
@@ -535,11 +535,11 @@ export default function Onboarding() {
                     return (
                       <div
                         key={habit.id}
-                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-[#EEF5EC] border border-[#DCE7DA] text-xs font-display font-bold text-[#355E46]"
+                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-[var(--sq-blush)]/35 border border-[var(--sq-dusty-rose)]/60 text-xs font-semibold text-[var(--sq-burgundy)]"
                       >
                         <Icon className="w-3.5 h-3.5" />
                         <span>{habit.title}</span>
-                        <span className="text-[#69786B] font-medium">
+                        <span className="text-[var(--sq-text-muted)] font-medium">
                           · {habit.target}
                         </span>
                       </div>
@@ -551,12 +551,12 @@ export default function Onboarding() {
           </AnimatePresence>
 
           {/* Footer Navigation Controls */}
-          <div className="mt-8 pt-5 border-t border-[#E5DEC9] flex items-center justify-between gap-3">
+          <div className="mt-8 pt-5 border-t border-[var(--sq-border)] flex items-center justify-between gap-3">
             {step > 1 ? (
               <button
                 type="button"
                 onClick={handleBack}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-[#F6F3E8] hover:bg-[#EAE4D2] text-[#2B3A30] font-display font-bold text-sm transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-[var(--sq-beige)]/70 hover:bg-[var(--sq-beige)] text-[var(--sq-burgundy)] font-semibold text-sm transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Back</span>
@@ -569,7 +569,7 @@ export default function Onboarding() {
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#355E46] hover:bg-[#264533] text-[#FFFCF5] font-display font-extrabold text-sm transition-colors shadow-xs cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[var(--sq-burgundy)] hover:bg-[var(--sq-dark-wine)] text-[var(--sq-ivory)] font-semibold text-sm transition-colors shadow-xs cursor-pointer"
               >
                 <span>Continue</span>
                 <ArrowRight className="w-4 h-4" />
@@ -578,10 +578,10 @@ export default function Onboarding() {
               <button
                 type="button"
                 onClick={handleFinish}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[#355E46] hover:bg-[#264533] text-[#FFFCF5] font-display font-extrabold text-sm sm:text-base transition-colors shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-[var(--sq-burgundy)] hover:bg-[var(--sq-dark-wine)] text-[var(--sq-ivory)] font-semibold text-sm sm:text-base transition-colors shadow-sm cursor-pointer"
               >
                 <span>Enter My Garden</span>
-                <Sparkles className="w-4 h-4 text-[#E9BD69]" />
+                <Sparkles className="w-4 h-4 text-[var(--sq-gold)]" />
               </button>
             )}
           </div>

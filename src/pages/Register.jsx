@@ -68,12 +68,12 @@ export default function Register() {
         <div>
           <label
             htmlFor="register-name"
-            className="block font-display font-bold text-sm text-[#2B3A30] mb-1.5"
+            className="block font-semibold text-sm text-[var(--sq-burgundy)] mb-1.5"
           >
             Full Name
           </label>
           <div className="relative">
-            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#86A789]">
+            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--sq-dusty-rose)]">
               <User className="w-4 h-4" />
             </span>
             <input
@@ -87,15 +87,15 @@ export default function Register() {
               placeholder="Alex Rivera"
               autoComplete="name"
               aria-invalid={Boolean(errors.fullName)}
-              className={`w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[#F6F3E8]/70 border text-sm text-[#2B3A30] placeholder:text-[#8E9B90] transition-colors focus:outline-none focus:bg-[#FFFCF5] ${
+              className={`w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[var(--sq-ivory)]/75 border text-sm text-[var(--sq-text)] placeholder:text-[var(--sq-text-muted)]/60 transition-colors focus:outline-none focus:bg-[var(--sq-cream)] ${
                 errors.fullName
-                  ? 'border-[#C96B6B] focus:border-[#C96B6B]'
-                  : 'border-[#E5DEC9] focus:border-[#355E46]'
+                  ? 'border-[var(--sq-error)] focus:border-[var(--sq-error)]'
+                  : 'border-[var(--sq-border)] focus:border-[var(--sq-burgundy)]'
               }`}
             />
           </div>
           {errors.fullName && (
-            <p className="mt-1 text-xs font-medium text-[#B85050]" role="alert">
+            <p className="mt-1 text-xs font-medium text-[var(--sq-error)]" role="alert">
               {errors.fullName}
             </p>
           )}
@@ -105,12 +105,12 @@ export default function Register() {
         <div>
           <label
             htmlFor="register-email"
-            className="block font-display font-bold text-sm text-[#2B3A30] mb-1.5"
+            className="block font-semibold text-sm text-[var(--sq-burgundy)] mb-1.5"
           >
             Email
           </label>
           <div className="relative">
-            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#86A789]">
+            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--sq-dusty-rose)]">
               <Mail className="w-4 h-4" />
             </span>
             <input
@@ -124,15 +124,15 @@ export default function Register() {
               placeholder="alex@sproutquest.app"
               autoComplete="email"
               aria-invalid={Boolean(errors.email)}
-              className={`w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[#F6F3E8]/70 border text-sm text-[#2B3A30] placeholder:text-[#8E9B90] transition-colors focus:outline-none focus:bg-[#FFFCF5] ${
+              className={`w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[var(--sq-ivory)]/75 border text-sm text-[var(--sq-text)] placeholder:text-[var(--sq-text-muted)]/60 transition-colors focus:outline-none focus:bg-[var(--sq-cream)] ${
                 errors.email
-                  ? 'border-[#C96B6B] focus:border-[#C96B6B]'
-                  : 'border-[#E5DEC9] focus:border-[#355E46]'
+                  ? 'border-[var(--sq-error)] focus:border-[var(--sq-error)]'
+                  : 'border-[var(--sq-border)] focus:border-[var(--sq-burgundy)]'
               }`}
             />
           </div>
           {errors.email && (
-            <p className="mt-1 text-xs font-medium text-[#B85050]" role="alert">
+            <p className="mt-1 text-xs font-medium text-[var(--sq-error)]" role="alert">
               {errors.email}
             </p>
           )}
@@ -171,18 +171,18 @@ export default function Register() {
         {/* Submit */}
         <button
           type="submit"
-          className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-[#355E46] hover:bg-[#264533] text-[#FFFCF5] font-display font-extrabold text-sm sm:text-base transition-colors shadow-sm cursor-pointer mt-2"
+          className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-[var(--sq-burgundy)] hover:bg-[var(--sq-dark-wine)] text-[var(--sq-ivory)] font-semibold text-sm sm:text-base transition-colors shadow-sm cursor-pointer mt-2"
         >
           <span>Create Account &amp; Grow</span>
           <ArrowRight className="w-4 h-4" />
         </button>
       </form>
 
-      <div className="mt-6 pt-5 border-t border-[#E5DEC9] text-center text-sm text-[#69786B]">
+      <div className="mt-6 pt-5 border-t border-[var(--sq-border)] text-center text-sm text-[var(--sq-text-muted)]">
         <span>Already have a garden? </span>
         <Link
           to="/login"
-          className="font-display font-extrabold text-[#355E46] hover:text-[#264533] underline decoration-[#86A789]/60 underline-offset-2"
+          className="font-bold text-[var(--sq-burgundy)] hover:text-[var(--sq-wine)] underline decoration-[var(--sq-dusty-rose)] underline-offset-2"
         >
           Log in here
         </Link>

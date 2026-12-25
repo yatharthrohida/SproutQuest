@@ -1,32 +1,39 @@
 @import "tailwindcss";
 
 :root {
-  /* Core Brand Palette */
-  --sq-bg: #F6F3E8;
-  --sq-card: #FFFCF5;
-  --sq-card-hover: #FFF9EB;
-  --sq-sidebar: #E3EBE0;
-  --sq-sidebar-active: #355E46;
+  /* Primary Colours */
+  --sq-burgundy: #5B1F35;
+  --sq-wine: #7D304A;
+  --sq-dark-wine: #421525;
 
-  --sq-forest: #355E46;
-  --sq-forest-dark: #264533;
-  --sq-sage: #86A789;
-  --sq-sage-soft: #DCE7DA;
-  --sq-pink: #E8B4B8;
-  --sq-pink-soft: #F9E6E8;
-  --sq-brown: #AD8968;
-  --sq-brown-dark: #7A5C41;
-  --sq-gold: #E9BD69;
-  --sq-gold-soft: #FDF3DC;
+  /* Secondary Colours */
+  --sq-dusty-rose: #C58A98;
+  --sq-blush: #E8C7CB;
+  --sq-sage: #858C72;
+  --sq-sage-soft: #E5E7DD;
 
-  /* Text & Borders */
-  --sq-text: #2B3A30;
-  --sq-text-muted: #69786B;
-  --sq-border: #E5DEC9;
-  --sq-border-strong: #D4CBB0;
+  /* Backgrounds */
+  --sq-ivory: #F8F1E9;
+  --sq-beige: #E9DED2;
+  --sq-cream: #FFFCF8;
+  --sq-cream-hover: #FBF4EC;
+
+  /* Accents */
+  --sq-gold: #C39A55;
+  --sq-gold-soft: #F7EEDB;
+  --sq-terracotta: #B87962;
+
+  /* Semantic Text & Surface Tokens */
+  --sq-text: #3A1925;
+  --sq-text-muted: #765B64;
+  --sq-text-on-dark: #F8F1E9;
+  --sq-text-on-dark-muted: #DFC7CE;
+  --sq-border: #E2D5C8;
+  --sq-border-strong: #CEBEB0;
+  --sq-error: #A63A46;
 
   /* Typography */
-  --sq-font-display: 'Nunito', system-ui, -apple-system, sans-serif;
+  --sq-font-display: 'Playfair Display', Georgia, Cambria, serif;
   --sq-font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 
   /* Radii & Shadows */
@@ -34,19 +41,23 @@
   --sq-radius-md: 16px;
   --sq-radius-lg: 22px;
   --sq-radius-xl: 28px;
-  --sq-shadow-card: 0 4px 18px -4px rgba(53, 94, 70, 0.08), 0 2px 6px -2px rgba(173, 137, 104, 0.06);
-  --sq-shadow-soft: 0 2px 10px -2px rgba(53, 94, 70, 0.06);
+  --sq-shadow-card: 0 6px 24px -6px rgba(66, 21, 37, 0.08), 0 2px 8px -2px rgba(91, 31, 53, 0.04);
+  --sq-shadow-soft: 0 2px 10px -2px rgba(66, 21, 37, 0.05);
 }
 
 @theme {
-  --color-cream: #F6F3E8;
-  --color-card: #FFFCF5;
-  --color-forest: #355E46;
-  --color-sage: #86A789;
-  --color-blossom: #E8B4B8;
-  --color-earth: #AD8968;
-  --color-gold: #E9BD69;
-  --font-display: 'Nunito', system-ui, sans-serif;
+  --color-burgundy: #5B1F35;
+  --color-wine: #7D304A;
+  --color-dark-wine: #421525;
+  --color-dusty-rose: #C58A98;
+  --color-blush: #E8C7CB;
+  --color-sage: #858C72;
+  --color-ivory: #F8F1E9;
+  --color-beige: #E9DED2;
+  --color-cream: #FFFCF8;
+  --color-gold: #C39A55;
+  --color-terracotta: #B87962;
+  --font-display: 'Playfair Display', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
@@ -58,7 +69,7 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background-color: var(--sq-bg);
+  background-color: var(--sq-ivory);
   color: var(--sq-text);
   font-family: var(--sq-font-body);
   -webkit-font-smoothing: antialiased;
@@ -70,23 +81,29 @@ h1, h2, h3, h4, .font-display {
   font-family: var(--sq-font-display);
 }
 
-/* Custom cozy scrollbar */
+/* Accessible focus ring */
+:focus-visible {
+  outline: 2px solid var(--sq-gold);
+  outline-offset: 2px;
+}
+
+/* Cozy botanical scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--sq-bg);
+  background: var(--sq-ivory);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #C9D3C5;
+  background: var(--sq-border-strong);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--sq-sage);
+  background: var(--sq-dusty-rose);
 }
 
 /* Lightweight ambient garden keyframes */
