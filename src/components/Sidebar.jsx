@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import {
   LayoutDashboard,
   Flower2,
@@ -7,7 +8,9 @@ import {
   Trophy,
   Settings,
   Sprout,
+  LogIn,
 } from 'lucide-react';
+import { useAuth } from '../context/useAuth';
 import { NAV_ITEMS, USER_PROFILE } from '../data/mockData';
 
 const ICON_MAP = {
@@ -21,6 +24,8 @@ const ICON_MAP = {
 };
 
 export default function Sidebar() {
+  const { user } = useAuth();
+
   return (
     <>
       {/* Desktop & Tablet Persistent Sidebar */}
@@ -86,19 +91,26 @@ export default function Sidebar() {
 
         {/* Profile Section at Bottom */}
         <div className="pt-4 border-t border-[#CFDCCA]">
-          <div className="flex items-center justify-center lg:justify-start gap-3 px-2 py-2 rounded-2xl bg-[#FFFCF5]/75 border border-[#D4E0D0]">
-            <div className="w-9 h-9 rounded-full bg-[#E8B4B8] border-2 border-[#FFFCF5] flex items-center justify-center font-display font-extrabold text-xs text-[#4A2E31] shrink-0">
-              {USER_PROFILE.initials}
+          <Link
+            to="/login"
+            title={user.isAuthenticated ? 'Switch account' : 'Log in or register'}
+            className="flex items-center justify-center lg:justify-between gap-2 px-2 py-2 rounded-2xl bg-[#FFFCF5]/75 hover:bg-[#FFFCF5] border border-[#D4E0D0] transition-colors group"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-full bg-[#E8B4B8] border-2 border-[#FFFCF5] flex items-center justify-center font-display font-extrabold text-xs text-[#4A2E31] shrink-0">
+                {user.initials}
+              </div>
+              <div className="hidden lg:block min-w-0">
+                <p className="font-display font-bold text-sm text-[#2B3A30] truncate leading-tight">
+                  {user.name}
+                </p>
+                <p className="text-xs text-[#69786B] truncate">
+                  {user.isAuthenticated ? USER_PROFILE.title : 'Sign in / Register'}
+                </p>
+              </div>
             </div>
-            <div className="hidden lg:block min-w-0">
-              <p className="font-display font-bold text-sm text-[#2B3A30] truncate leading-tight">
-                {USER_PROFILE.name}
-              </p>
-              <p className="text-xs text-[#69786B] truncate">
-                {USER_PROFILE.title}
-              </p>
-            </div>
-          </div>
+            <LogIn className="hidden lg:block w-4 h-4 text-[#69786B] group-hover:text-[#355E46] shrink-0" />
+          </Link>
         </div>
       </aside>
 

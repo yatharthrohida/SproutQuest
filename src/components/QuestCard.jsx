@@ -5,6 +5,7 @@ import {
   Dumbbell,
   Music,
   BookOpen,
+  Wind,
   Sprout,
   Check,
 } from 'lucide-react';
@@ -15,6 +16,7 @@ const HABIT_ICONS = {
   dumbbell: Dumbbell,
   music: Music,
   'book-open': BookOpen,
+  wind: Wind,
 };
 
 export default function QuestCard({ habit, onToggle }) {

@@ -1,9 +1,12 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Calendar, Sprout } from 'lucide-react';
 import StreakIndicator from './StreakIndicator';
+import { useAuth } from '../context/useAuth';
 import { USER_PROFILE } from '../data/mockData';
 
 export default function DashboardHeader({ greeting, streakDays }) {
+  const { user } = useAuth();
   const [formattedDate] = useState(() =>
     new Intl.DateTimeFormat('en-US', {
       weekday: 'long',
@@ -42,12 +45,13 @@ export default function DashboardHeader({ greeting, streakDays }) {
 
         <StreakIndicator days={streakDays} />
 
-        <div
-          className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#E8B4B8] border-2 border-[#FFFCF5] shadow-xs flex items-center justify-center font-display font-extrabold text-xs sm:text-sm text-[#4A2E31]"
-          title={`${USER_PROFILE.name} — ${USER_PROFILE.title}`}
+        <Link
+          to="/login"
+          className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#E8B4B8] border-2 border-[#FFFCF5] shadow-xs flex items-center justify-center font-display font-extrabold text-xs sm:text-sm text-[#4A2E31] hover:scale-105 transition-transform"
+          title={`${user.name} — ${USER_PROFILE.title} (Sign in / Switch)`}
         >
-          {USER_PROFILE.initials}
-        </div>
+          {user.initials}
+        </Link>
       </div>
     </header>
   );

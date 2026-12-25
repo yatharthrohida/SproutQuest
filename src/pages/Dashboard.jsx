@@ -5,6 +5,7 @@ import GardenScene from '../components/GardenScene';
 import QuestPanel from '../components/QuestPanel';
 import WeeklyActivity from '../components/WeeklyActivity';
 import PlantUnlockCard from '../components/PlantUnlockCard';
+import { useAuth } from '../context/useAuth';
 import {
   INITIAL_HABITS,
   USER_PROFILE,
@@ -21,7 +22,8 @@ const REWARD_POSITIONS = [
 ];
 
 export default function Dashboard() {
-  const [habits, setHabits] = useState(INITIAL_HABITS);
+  const { onboardedHabits } = useAuth();
+  const [habits, setHabits] = useState(() => onboardedHabits || INITIAL_HABITS);
   const [rewards, setRewards] = useState([]);
   const [initialHour] = useState(() => new Date().getHours());
   const timeoutsRef = useRef([]);
