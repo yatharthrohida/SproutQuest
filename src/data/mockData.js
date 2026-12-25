@@ -1,6 +1,7 @@
 /**
  * Temporary Phase 1 mock data for SproutQuest.
- * Separated cleanly from components so Phase 2+ can swap in API/DB data.
+ * Habit and progress values are loaded from the API; these exports remain for
+ * legacy UI helpers and the existing next-plant preview.
  */
 
 export const INITIAL_HABITS = [
@@ -75,7 +76,7 @@ export const USER_PROFILE = {
 
 export const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', path: '/', available: true },
-  { id: 'garden', label: 'My Garden', path: '/garden', available: false },
+  { id: 'garden', label: 'My Garden', path: '/garden', available: true },
   { id: 'habits', label: 'My Habits', path: '/habits', available: false },
   { id: 'collection', label: 'Plant Collection', path: '/collection', available: false },
   { id: 'analytics', label: 'Analytics', path: '/analytics', available: false },
