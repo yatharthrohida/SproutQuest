@@ -1,0 +1,22 @@
+{
+  "name": "sproutquest-server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "migrate": "node migrations/runMigrations.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "connect-pg-simple": "^10.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^8.7.6",
+    "express-session": "^1.19.0",
+    "helmet": "^9.0.0",
+    "pg": "^8.13.3"
+  }
+}
