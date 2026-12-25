@@ -1,7 +1,8 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { Sprout } from 'lucide-react';
 import { AuthProvider } from './context/AuthContext';
 import { useAuth } from './context/useAuth';
+import BrandMark from './components/BrandMark';
+import StoryIntroGate from './components/StoryIntroGate';
 import Dashboard from './pages/Dashboard';
 import Garden from './pages/Garden';
 import Habits from './pages/Habits';
@@ -14,7 +15,7 @@ import Register from './pages/Register';
 import Onboarding from './pages/Onboarding';
 
 function SessionLoadingScreen() {
-  return <div className="min-h-screen bg-[var(--sq-ivory)] flex flex-col items-center justify-center gap-3 text-[var(--sq-burgundy)]"><div className="w-12 h-12 rounded-2xl bg-[var(--sq-burgundy)] flex items-center justify-center shadow-sm animate-pulse"><Sprout className="w-6 h-6 text-[var(--sq-gold)]" /></div><p className="font-display font-bold text-lg">Checking your garden...</p></div>;
+  return <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[var(--sq-ivory)] text-[var(--sq-burgundy)]"><BrandMark size={58} className="animate-pulse" /><p className="font-display text-lg font-semibold">The grove is waking up…</p></div>;
 }
 function ProtectedDashboardRoute({ children }) {
   const { user, isLoading } = useAuth();
@@ -37,7 +38,7 @@ function PublicAuthRoute({ children }) {
   return children;
 }
 export default function App() {
-  return <AuthProvider><BrowserRouter><Routes>
+  return <AuthProvider><BrowserRouter><StoryIntroGate><Routes>
     <Route path="/" element={<ProtectedDashboardRoute><Dashboard /></ProtectedDashboardRoute>} />
     <Route path="/garden" element={<ProtectedDashboardRoute><Garden /></ProtectedDashboardRoute>} />
     <Route path="/habits" element={<ProtectedDashboardRoute><Habits /></ProtectedDashboardRoute>} />
@@ -49,5 +50,5 @@ export default function App() {
     <Route path="/register" element={<PublicAuthRoute><Register /></PublicAuthRoute>} />
     <Route path="/onboarding" element={<OnboardingRoute><Onboarding /></OnboardingRoute>} />
     <Route path="*" element={<Navigate to="/" replace />} />
-  </Routes></BrowserRouter></AuthProvider>;
+  </Routes></StoryIntroGate></BrowserRouter></AuthProvider>;
 }
