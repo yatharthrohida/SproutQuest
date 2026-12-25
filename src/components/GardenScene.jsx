@@ -40,7 +40,7 @@ function FlowerArt({ species, stage }) {
   );
 }
 
-export default function GardenScene({ habits = [], growthPoints = 0, statusMessage = '', onToggleHabit, busyHabitId = null }) {
+export default function GardenScene({ habits = [], growthPoints = 0, statusMessage = '', rewards = [], allCompleted = false, onToggleHabit, busyHabitId = null }) {
   const [selectedId, setSelectedId] = useState(null);
   const selectedIndex = habits.findIndex((habit) => habit.id === selectedId);
   const selected = selectedIndex >= 0 ? habits[selectedIndex] : habits[0];
@@ -57,13 +57,14 @@ export default function GardenScene({ habits = [], growthPoints = 0, statusMessa
           <div>
             <p className="text-[10px] font-bold tracking-[.22em] text-[#64775F]">THE FLOATING GROVE</p>
             <h2 className="mt-1 font-display text-2xl font-semibold text-[#344B3A] sm:text-3xl">A world in bloom</h2>
-            <p className="mt-1 max-w-xl text-xs leading-5 text-[#647365] sm:text-sm">{statusMessage || 'Every return makes this place a little more alive.'}</p>
+            <p className="mt-1 max-w-xl text-xs leading-5 text-[#647365] sm:text-sm">{allCompleted ? 'Every promise kept today has brought the grove into bloom.' : statusMessage || 'Every return makes this place a little more alive.'}</p>
           </div>
           <div className="flex items-center gap-2 rounded-full border border-white/70 bg-white/65 px-3 py-2 text-xs font-bold text-[#475D48] shadow-sm backdrop-blur">
             <Sparkles size={15} className="text-[#B88B4D]" /> {growthPoints.toLocaleString()} growth
           </div>
         </div>
         <div className="relative mx-auto mt-5 max-w-4xl pb-1">
+          {rewards.length > 0 && <div className="pointer-events-none absolute inset-0 z-20">{rewards.map((reward) => <span key={reward.id} className="absolute animate-bounce rounded-full bg-[#F7E4A9] px-3 py-1 text-xs font-extrabold text-[#533D2C] shadow-lg" style={{ left: `${reward.x}%`, top: `${reward.y}%` }}>+{reward.amount} growth</span>)}</div>}
           <div className="pointer-events-none absolute inset-x-[4%] bottom-2 top-12 rounded-[48%] bg-[#71876A] shadow-[0_22px_0_#9C6E53,0_34px_30px_rgba(52,51,39,.2)]" />
           <div className="pointer-events-none absolute inset-x-[7%] bottom-5 top-10 rounded-[48%] border-[8px] border-[#A6B08B]/70" />
           <div className="pointer-events-none absolute left-[12%] top-6 h-10 w-28 rounded-full bg-white/65 blur-[1px]" />
