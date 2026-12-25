@@ -140,3 +140,70 @@ export const profileApi = {
     });
   },
 };
+
+/**
+ * Returns today's date in YYYY-MM-DD format using the user's local timezone
+ * so completions stay consistent across timezones.
+ */
+export function getLocalDateString(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export const habitsApi = {
+  list(date = getLocalDateString()) {
+    return apiRequest(`/habits?date=${encodeURIComponent(date)}`, {
+      method: 'GET',
+    });
+  },
+  getProgress(date = getLocalDateString()) {
+    return apiRequest(`/habits/progress?date=${encodeURIComponent(date)}`, {
+      method: 'GET',
+    });
+  },
+  create(payload) {
+    return apiRequest('/habits', {
+      method: 'POST',
+      body: payload,
+      requiresCsrf: true,
+    });
+  },
+  importHabits(habits) {
+    return apiRequest('/habits/import', {
+      method: 'POST',
+      body: { habits },
+      requiresCsrf: true,
+    });
+  },
+  update(habitId, updates) {
+    return apiRequest(`/habits/${encodeURIComponent(habitId)}`, {
+      method: 'PATCH',
+      body: updates,
+      requiresCsrf: true,
+    });
+  },
+  remove(habitId) {
+    return apiRequest(`/habits/${encodeURIComponent(habitId)}`, {
+      method: 'DELETE',
+      requiresCsrf: true,
+    });
+  },
+  complete(habitId, date = getLocalDateString()) {
+    return apiRequest(`/habits/${encodeURIComponent(habitId)}/completions`, {
+      method: 'POST',
+      body: { date },
+      requiresCsrf: true,
+    });
+  },
+  undoCompletion(habitId, date = getLocalDateString()) {
+    return apiRequest(
+      `/habits/${encodeURIComponent(habitId)}/completions/${encodeURIComponent(date)}`,
+      {
+        method: 'DELETE',
+        requiresCsrf: true,
+      }
+    );
+  },
+};

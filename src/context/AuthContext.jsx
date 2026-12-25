@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AuthContext } from './authContextValue';
-import { INITIAL_HABITS } from '../data/mockData';
-import { authApi, profileApi } from '../services/api';
+import { authApi, habitsApi, profileApi } from '../services/api';
 
 const EMPTY_USER = {
   id: null,
@@ -22,35 +21,6 @@ function getInitials(name) {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-function getHabitsCacheKey(userId) {
-  return `sproutquest_habits_temp_${userId}`;
-}
-
-/**
- * Temporary per-user habits cache until Phase 3D-B adds PostgreSQL habit APIs.
- * Profile name and onboarding completion are persisted in PostgreSQL via /api/profile.
- */
-function readCachedHabits(userId) {
-  if (!userId) return null;
-  try {
-    const raw = localStorage.getItem(getHabitsCacheKey(userId));
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : null;
-  } catch {
-    return null;
-  }
-}
-
-function saveCachedHabits(userId, habits) {
-  if (!userId || !Array.isArray(habits)) return;
-  try {
-    localStorage.setItem(getHabitsCacheKey(userId), JSON.stringify(habits));
-  } catch {
-    // Ignore storage errors
-  }
-}
-
 function buildUserState(profile) {
   const finalName = profile.name || 'Gardener';
   return {
@@ -65,7 +35,6 @@ function buildUserState(profile) {
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(EMPTY_USER);
-  const [onboardedHabits, setOnboardedHabits] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [authError, setAuthError] = useState('');
 
@@ -80,7 +49,6 @@ export function AuthProvider({ children }) {
 
         setAuthError('');
         setUser(buildUserState(data.profile));
-        setOnboardedHabits(readCachedHabits(data.profile.id) || INITIAL_HABITS);
       } catch (err) {
         if (!active) return;
         if (err?.status !== 401) {
@@ -91,7 +59,6 @@ export function AuthProvider({ children }) {
           setAuthError('');
         }
         setUser(EMPTY_USER);
-        setOnboardedHabits(null);
       } finally {
         if (active) setIsLoading(false);
       }
@@ -110,7 +77,6 @@ export function AuthProvider({ children }) {
 
     setAuthError('');
     setUser(nextUser);
-    setOnboardedHabits(readCachedHabits(data.profile.id) || INITIAL_HABITS);
     return nextUser;
   };
 
@@ -125,7 +91,6 @@ export function AuthProvider({ children }) {
 
     setAuthError('');
     setUser(nextUser);
-    setOnboardedHabits(null);
     return nextUser;
   };
 
@@ -138,15 +103,26 @@ export function AuthProvider({ children }) {
 
   const completeOnboarding = async ({ name, habits }) => {
     const cleanName = name.trim() || user.name;
-    const nextHabits = habits && habits.length > 0 ? habits : INITIAL_HABITS;
 
+    // 1. Save selected onboarding habits idempotently to PostgreSQL first
+    if (Array.isArray(habits) && habits.length > 0) {
+      await habitsApi.importHabits(
+        habits.map((h) => ({
+          title: h.title,
+          icon: h.icon || 'sprout',
+          target: h.target || 'Daily',
+          frequency: h.frequency || 'daily',
+          growthPoints: h.growthPoints || 10,
+        }))
+      );
+    }
+
+    // 2. Persist profile name & onboarding completion flag
     const nextUser = await updateProfile({
       name: cleanName,
       onboardingCompleted: true,
     });
 
-    saveCachedHabits(nextUser.id, nextHabits);
-    setOnboardedHabits(nextHabits);
     return nextUser;
   };
 
@@ -156,7 +132,6 @@ export function AuthProvider({ children }) {
     } finally {
       setAuthError('');
       setUser(EMPTY_USER);
-      setOnboardedHabits(null);
     }
   };
 
@@ -165,7 +140,6 @@ export function AuthProvider({ children }) {
       value={{
         user,
         isAuthenticated: user.isAuthenticated,
-        onboardedHabits,
         isLoading,
         authError,
         login,

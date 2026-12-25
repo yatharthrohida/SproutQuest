@@ -1,11 +1,27 @@
 import { CalendarDays } from 'lucide-react';
-import { WEEKLY_ACTIVITY } from '../data/mockData';
 
-export default function WeeklyActivity() {
-  const totalCompleted = WEEKLY_ACTIVITY.reduce((sum, d) => sum + d.completed, 0);
-  const totalPossible = WEEKLY_ACTIVITY.reduce((sum, d) => sum + d.total, 0);
+const EMPTY_WEEK = [
+  { day: 'Mon', completed: 0, total: 0, isToday: false },
+  { day: 'Tue', completed: 0, total: 0, isToday: false },
+  { day: 'Wed', completed: 0, total: 0, isToday: false },
+  { day: 'Thu', completed: 0, total: 0, isToday: false },
+  { day: 'Fri', completed: 0, total: 0, isToday: false },
+  { day: 'Sat', completed: 0, total: 0, isToday: false },
+  { day: 'Sun', completed: 0, total: 0, isToday: false },
+];
+
+export default function WeeklyActivity({ weeklyActivity = EMPTY_WEEK }) {
+  const days =
+    Array.isArray(weeklyActivity) && weeklyActivity.length === 7
+      ? weeklyActivity
+      : EMPTY_WEEK;
+
+  const totalCompleted = days.reduce((sum, d) => sum + d.completed, 0);
+  const totalPossible = days.reduce((sum, d) => sum + d.total, 0);
   const weeklyPercent =
-    totalPossible > 0 ? Math.round((totalCompleted / totalPossible) * 100) : 0;
+    totalPossible > 0
+      ? Math.min(100, Math.round((totalCompleted / totalPossible) * 100))
+      : 0;
 
   return (
     <section
@@ -39,10 +55,10 @@ export default function WeeklyActivity() {
 
       {/* 7-Day Botanical Bar Grid */}
       <div className="grid grid-cols-7 gap-1 sm:gap-3">
-        {WEEKLY_ACTIVITY.map((entry) => {
-          const ratio = entry.total > 0 ? entry.completed / entry.total : 0;
-          const heightPct = Math.max(14, Math.round(ratio * 100));
-          const isFull = entry.completed === entry.total && entry.total > 0;
+        {days.map((entry) => {
+          const ratio = entry.total > 0 ? Math.min(1, entry.completed / entry.total) : 0;
+          const heightPct = entry.completed === 0 ? 14 : Math.max(18, Math.round(ratio * 100));
+          const isFull = entry.completed >= entry.total && entry.total > 0;
 
           return (
             <div

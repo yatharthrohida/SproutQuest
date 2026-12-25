@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Upload } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
 import DashboardHeader from '../components/DashboardHeader';
 import GardenScene from '../components/GardenScene';
@@ -6,9 +7,8 @@ import QuestPanel from '../components/QuestPanel';
 import WeeklyActivity from '../components/WeeklyActivity';
 import PlantUnlockCard from '../components/PlantUnlockCard';
 import { useAuth } from '../context/useAuth';
+import { getLocalDateString, habitsApi } from '../services/api';
 import {
-  INITIAL_HABITS,
-  USER_PROFILE,
   getCompletionStatusMessage,
   getDashboardGreeting,
 } from '../data/mockData';
@@ -21,11 +21,36 @@ const REWARD_POSITIONS = [
   { x: 42, y: 48 },
 ];
 
+function getLegacyHabitsForUser(userId) {
+  if (!userId) return [];
+  try {
+    const raw = localStorage.getItem(`sproutquest_habits_temp_${userId}`);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 export default function Dashboard() {
-  const { onboardedHabits } = useAuth();
-  const [habits, setHabits] = useState(() => onboardedHabits || INITIAL_HABITS);
-  const [rewards, setRewards] = useState([]);
+  const { user } = useAuth();
+  const [todayDate] = useState(() => getLocalDateString());
   const [initialHour] = useState(() => new Date().getHours());
+
+  const [habits, setHabits] = useState([]);
+  const [progress, setProgress] = useState({
+    totalGrowthPoints: 0,
+    currentStreak: 0,
+    weeklyActivity: [],
+  });
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [busyHabitId, setBusyHabitId] = useState(null);
+  const [rewards, setRewards] = useState([]);
+  const [legacyImportMsg, setLegacyImportMsg] = useState('');
+  const [isImportingLegacy, setIsImportingLegacy] = useState(false);
+
   const timeoutsRef = useRef([]);
 
   useEffect(() => {
@@ -35,60 +60,180 @@ export default function Dashboard() {
     };
   }, []);
 
+  const refreshDashboard = useCallback(async () => {
+    setError('');
+    try {
+      const [habitsRes, progressRes] = await Promise.all([
+        habitsApi.list(todayDate),
+        habitsApi.getProgress(todayDate),
+      ]);
+      setHabits(habitsRes.habits || []);
+      if (progressRes.progress) {
+        setProgress({
+          totalGrowthPoints: progressRes.progress.totalGrowthPoints || 0,
+          currentStreak: progressRes.progress.currentStreak || 0,
+          weeklyActivity: progressRes.progress.weeklyActivity || [],
+        });
+      }
+    } catch (err) {
+      setError(err.message || 'Could not load your habits from the server.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [todayDate]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadInitial() {
+      try {
+        const [habitsRes, progressRes] = await Promise.all([
+          habitsApi.list(todayDate),
+          habitsApi.getProgress(todayDate),
+        ]);
+        if (!active) return;
+        setHabits(habitsRes.habits || []);
+        if (progressRes.progress) {
+          setProgress({
+            totalGrowthPoints: progressRes.progress.totalGrowthPoints || 0,
+            currentStreak: progressRes.progress.currentStreak || 0,
+            weeklyActivity: progressRes.progress.weeklyActivity || [],
+          });
+        }
+      } catch (err) {
+        if (!active) return;
+        setError(err.message || 'Could not load your habits from the server.');
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    }
+    loadInitial();
+    return () => {
+      active = false;
+    };
+  }, [todayDate]);
+
+  // Detect any unimported habits from the legacy localStorage cache (never auto-deletes)
+  const legacyHabits = getLegacyHabitsForUser(user.id);
+  const unimportedLegacyHabits = legacyHabits.filter((lh) => {
+    const title = String(lh.title || lh.name || '').trim().toLowerCase();
+    return title && !habits.some((h) => h.title.trim().toLowerCase() === title);
+  });
+
+  const handleImportLegacy = async () => {
+    if (unimportedLegacyHabits.length === 0) return;
+    setIsImportingLegacy(true);
+    setError('');
+    setLegacyImportMsg('');
+    try {
+      const result = await habitsApi.importHabits(
+        unimportedLegacyHabits.map((h) => ({
+          title: h.title || h.name,
+          icon: h.icon || 'sprout',
+          target: h.target || 'Daily',
+          frequency: 'daily',
+          growthPoints: 10,
+        }))
+      );
+      await refreshDashboard();
+      setLegacyImportMsg(
+        `Imported ${result.created.length} saved habit(s) into your account.`
+      );
+    } catch (err) {
+      setError(err.message || 'Could not import saved habits.');
+    } finally {
+      setIsImportingLegacy(false);
+    }
+  };
+
+  const triggerRewardAnimation = useCallback((habitId, amount, index) => {
+    const pos = REWARD_POSITIONS[index % REWARD_POSITIONS.length];
+    const rewardId = `${habitId}-${Date.now()}`;
+    setRewards((curr) => [...curr, { id: rewardId, amount, x: pos.x, y: pos.y }]);
+
+    const timerId = setTimeout(() => {
+      setRewards((curr) => curr.filter((r) => r.id !== rewardId));
+    }, 1100);
+    timeoutsRef.current.push(timerId);
+  }, []);
+
+  const handleToggleHabit = useCallback(
+    async (habitId) => {
+      const targetIndex = habits.findIndex((h) => h.id === habitId);
+      if (targetIndex === -1) return;
+      const target = habits[targetIndex];
+
+      setBusyHabitId(habitId);
+      setError('');
+      try {
+        if (!target.completed) {
+          const result = await habitsApi.complete(habitId, todayDate);
+          if (!result.alreadyCompleted && result.growthPointsAwarded > 0) {
+            triggerRewardAnimation(habitId, result.growthPointsAwarded, targetIndex);
+          }
+        } else {
+          await habitsApi.undoCompletion(habitId, todayDate);
+        }
+        await refreshDashboard();
+      } catch (err) {
+        setError(err.message || 'Could not update habit completion.');
+      } finally {
+        setBusyHabitId(null);
+      }
+    },
+    [habits, refreshDashboard, todayDate, triggerRewardAnimation]
+  );
+
+  const handleAddHabit = useCallback(
+    async ({ title, target }) => {
+      setError('');
+      await habitsApi.create({
+        title,
+        target,
+        icon: 'sprout',
+        frequency: 'daily',
+        growthPoints: 10,
+      });
+      await refreshDashboard();
+    },
+    [refreshDashboard]
+  );
+
+  const handleEditHabit = useCallback(
+    async (habitId, updates) => {
+      setBusyHabitId(habitId);
+      setError('');
+      try {
+        await habitsApi.update(habitId, updates);
+        await refreshDashboard();
+      } finally {
+        setBusyHabitId(null);
+      }
+    },
+    [refreshDashboard]
+  );
+
+  const handleDeleteHabit = useCallback(
+    async (habitId) => {
+      setBusyHabitId(habitId);
+      setError('');
+      try {
+        await habitsApi.remove(habitId);
+        await refreshDashboard();
+      } catch (err) {
+        setError(err.message || 'Could not delete habit.');
+      } finally {
+        setBusyHabitId(null);
+      }
+    },
+    [refreshDashboard]
+  );
+
   const completedCount = habits.filter((h) => h.completed).length;
   const totalCount = habits.length;
   const allCompleted = totalCount > 0 && completedCount === totalCount;
 
-  const earnedToday = habits.reduce(
-    (sum, h) => sum + (h.completed ? h.growthPoints : 0),
-    0
-  );
-  const totalGrowthPoints = USER_PROFILE.baseGrowthPoints + earnedToday;
-
   const greeting = getDashboardGreeting(allCompleted, initialHour);
   const statusMessage = getCompletionStatusMessage(completedCount, totalCount);
-
-  const handleToggleHabit = useCallback((habitId) => {
-    setHabits((prev) => {
-      const targetIndex = prev.findIndex((h) => h.id === habitId);
-      if (targetIndex === -1) return prev;
-
-      const target = prev[targetIndex];
-      const nextCompleted = !target.completed;
-
-      if (nextCompleted) {
-        const pos = REWARD_POSITIONS[targetIndex % REWARD_POSITIONS.length];
-        const rewardId = `${habitId}-${Date.now()}`;
-        setRewards((curr) => [
-          ...curr,
-          { id: rewardId, amount: target.growthPoints, x: pos.x, y: pos.y },
-        ]);
-
-        const timerId = setTimeout(() => {
-          setRewards((curr) => curr.filter((r) => r.id !== rewardId));
-        }, 1100);
-        timeoutsRef.current.push(timerId);
-      }
-
-      return prev.map((h) =>
-        h.id === habitId ? { ...h, completed: nextCompleted } : h
-      );
-    });
-  }, []);
-
-  const handleAddHabit = useCallback(({ title, target }) => {
-    setHabits((prev) => [
-      ...prev,
-      {
-        id: `habit-${Date.now()}`,
-        title,
-        target,
-        icon: 'sprout',
-        growthPoints: 10,
-        completed: false,
-      },
-    ]);
-  }, []);
 
   return (
     <div className="min-h-screen flex bg-[var(--sq-ivory)] text-[var(--sq-text)] overflow-x-hidden">
@@ -98,8 +243,36 @@ export default function Dashboard() {
         <div className="max-w-[1320px] mx-auto">
           <DashboardHeader
             greeting={greeting}
-            streakDays={USER_PROFILE.currentStreak}
+            streakDays={progress.currentStreak}
           />
+
+          {/* Optional non-destructive import banner for legacy localStorage habits */}
+          {!isLoading && unimportedLegacyHabits.length > 0 && (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[var(--sq-gold-soft)] border border-[var(--sq-gold)]/55 text-xs sm:text-sm text-[var(--sq-burgundy)]">
+              <span className="font-medium">
+                Found <strong>{unimportedLegacyHabits.length}</strong> saved
+                local habit(s) from an earlier session. Import them into your
+                account?
+              </span>
+              <button
+                type="button"
+                onClick={handleImportLegacy}
+                disabled={isImportingLegacy}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--sq-burgundy)] hover:bg-[var(--sq-dark-wine)] disabled:opacity-60 text-[var(--sq-ivory)] font-semibold text-xs cursor-pointer"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>
+                  {isImportingLegacy ? 'Importing...' : 'Import to Account'}
+                </span>
+              </button>
+            </div>
+          )}
+
+          {legacyImportMsg && (
+            <div className="mb-4 px-4 py-2.5 rounded-2xl bg-[var(--sq-blush)]/35 border border-[var(--sq-dusty-rose)] text-xs sm:text-sm font-semibold text-[var(--sq-burgundy)]">
+              {legacyImportMsg}
+            </div>
+          )}
 
           {/* Balanced 60% / 40% Desktop Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-[1.45fr_1fr] gap-5 items-start">
@@ -107,22 +280,27 @@ export default function Dashboard() {
             <div className="space-y-5 min-w-0">
               <GardenScene
                 habits={habits}
-                growthPoints={totalGrowthPoints}
+                growthPoints={progress.totalGrowthPoints}
                 statusMessage={statusMessage}
                 rewards={rewards}
                 allCompleted={allCompleted}
               />
-              <WeeklyActivity />
+              <WeeklyActivity weeklyActivity={progress.weeklyActivity} />
             </div>
 
             {/* Right Column (~40%): Today's Quests + Next Plant Unlock */}
             <div className="space-y-5 min-w-0">
               <QuestPanel
                 habits={habits}
+                isLoading={isLoading}
+                error={error}
+                busyHabitId={busyHabitId}
                 onToggleHabit={handleToggleHabit}
                 onAddHabit={handleAddHabit}
+                onEditHabit={handleEditHabit}
+                onDeleteHabit={handleDeleteHabit}
               />
-              <PlantUnlockCard streakDays={USER_PROFILE.currentStreak} />
+              <PlantUnlockCard streakDays={progress.currentStreak} />
             </div>
           </div>
         </div>
