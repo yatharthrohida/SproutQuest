@@ -132,7 +132,7 @@ export default function GardenScene({ habits = [], growthPoints = 0, statusMessa
               const count = clampStage(habit.completionCount);
               const spread = Math.min(150, 28 + count * 24);
               return <g key={habit.id}>
-                <path d={`M${x} 322 C${x-20} 365 ${x+18} 390 ${x-8} 454 M${x} 340 C${x+28} 378 ${x+38} 390 ${x+70} 433 M${x-2} 355 C${x-42} 382 ${x-54} 410 ${x-84} 440`} stroke="#D4A77C" strokeWidth={2+count*.7} opacity=".75"/>
+                <path d={`M${x} ${y+8} C${x-20} ${y+48} ${x+18} ${y+72} ${x-8} 454 M${x} ${y+18} C${x+28} ${y+58} ${x+38} ${y+82} ${x+70} 433 M${x-2} ${y+30} C${x-42} ${y+62} ${x-54} ${y+92} ${x-84} 440`} stroke="#D4A77C" strokeWidth={2+count*.7} opacity=".75"/>
                 <path d={`M${x} ${y-4} C${x-spread*.45} ${y-32-count*2} ${x-spread} ${y-8} ${x-spread} ${y-27} M${x} ${y-8} C${x+spread*.45} ${y-38-count*2} ${x+spread} ${y-7} ${x+spread} ${y-25}`} stroke="#486B4C" strokeWidth={2+count*.5} opacity=".9"/>
                 {count >= 2 && <path d={`M${x-spread*.55} ${y-17}q-20-23-31-8q12 18 31 8M${x+spread*.6} ${y-18}q20-23 31-8q-12 18-31 8`} fill="#81966B" stroke="#526F4D" strokeWidth="1.5"/>}
                 {count >= 3 && <path d={`M${x-spread*.8} ${y-24}q-18-25-30-11q10 19 30 11M${x+spread*.82} ${y-25}q18-25 30-11q-10 19-30 11`} fill="#9CAB7A" stroke="#526F4D" strokeWidth="1.5"/>}
