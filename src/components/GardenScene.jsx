@@ -142,7 +142,7 @@ export default function GardenScene({ habits = [], growthPoints = 0, statusMessa
           <g>
             {positions.map(({habit,index,x,y}) => <BotanicalFlower key={habit.id} species={SPECIES[index % SPECIES.length]} stage={clampStage(habit.completionCount)} x={x} y={y} selected={selected?.id===habit.id} onSelect={setSelectedId} title={habit.title} habitId={habit.id}/>)}
           </g>
-          <DecorativeVines/>
+          <g fill="none" strokeLinecap="round"><path d="M0 18Q55 58 44 105T90 170M1000 8Q945 50 960 102T910 170" stroke="#536D4D" strokeWidth="7"/><path d="M0 18Q55 58 44 105T90 170M1000 8Q945 50 960 102T910 170" stroke="#9AAA78" strokeWidth="2.5"/></g><g fill="#6E875D"><path d="M34 55q-27-28-26-3q12 18 26 3M60 105q28-28 31-4q-13 19-31 4M966 52q27-28 26-3q-12 18-26 3M940 105q-28-28-31-4q13 19 31 4"/></g>
         </svg>
         {rewards.map((reward) => <span key={reward.id} className="pointer-events-none absolute z-20 animate-bounce rounded-full border border-[#F5D99D] bg-[#FFF2CC] px-3 py-1.5 text-xs font-extrabold text-[#65432D] shadow-lg" style={{left:`${reward.x}%`,top:`${reward.y}%`}}>+{reward.amount} growth ✦</span>)}
         {habits.length === 0 && <div className="absolute inset-0 grid place-items-center bg-[#F2E6D4]/65 p-6 text-center"><div><Leaf size={32} className="mx-auto mb-2 text-[#647A54]"/><p className="font-display text-xl font-semibold text-[#4A2D36]">A seed is waiting for you</p><p className="mt-1 text-sm text-[#74614F]">Add your first habit and watch a new plant take root.</p></div></div>}
