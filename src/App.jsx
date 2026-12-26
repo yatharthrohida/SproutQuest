@@ -17,7 +17,7 @@ import Register from './pages/Register';
 import Onboarding from './pages/Onboarding';
 
 function SessionLoadingScreen() {
-  return <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[var(--sq-ivory)] text-[var(--sq-burgundy)]"><BrandMark size={58} className="animate-pulse" /><p className="font-display text-lg font-semibold">The grove is waking up…</p></div>;
+  return <div className="sq-page-backdrop flex min-h-screen flex-col items-center justify-center gap-3 text-[var(--sq-burgundy)]"><BrandMark size={58} className="animate-pulse" /><p className="font-display text-lg font-semibold">The grove is waking up…</p></div>;
 }
 function ProtectedDashboardRoute({ children }) {
   const { user, isLoading } = useAuth();
@@ -52,7 +52,8 @@ function PublicAuthRoute({ children }) {
 export default function App() {
   useEffect(() => {
     try {
-      document.documentElement.dataset.theme = localStorage.getItem('sproutquest_theme') || 'botanical';
+      const savedTheme = localStorage.getItem('sproutquest_theme') || 'forest';
+      document.documentElement.dataset.theme = savedTheme === 'botanical' ? 'forest' : savedTheme;
       document.documentElement.classList.toggle('sq-reduce-motion', localStorage.getItem('sproutquest_reduce_motion') === 'true');
     } catch { /* Use the default theme when browser storage is unavailable. */ }
   }, []);
