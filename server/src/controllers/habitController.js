@@ -142,7 +142,8 @@ export const removeHabit = asyncHandler(async (req, res) => {
 export const markHabitComplete = asyncHandler(async (req, res) => {
   assertValidHabitId(req.params.id);
   const dateStr = resolveDate(req.body?.date, req);
-  const result = await completeHabit(req.userId, req.params.id, dateStr);
+  const today = getTodayIsoDate(req.get('X-Time-Zone'));
+  const result = await completeHabit(req.userId, req.params.id, dateStr, dateStr === today);
 
   res.status(result.alreadyCompleted ? 200 : 201).json({
     status: 'ok',

@@ -2,12 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Upload } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
 import DashboardHeader from '../components/DashboardHeader';
-import GardenScene from '../components/GardenScene';
+import IsometricGrove from '../components/IsometricGrove';
 import QuestPanel from '../components/QuestPanel';
 import WeeklyActivity from '../components/WeeklyActivity';
 import PlantUnlockCard from '../components/PlantUnlockCard';
+import TodoCoinPanel from '../components/TodoCoinPanel';
 import { useAuth } from '../context/useAuth';
-import { getLocalDateString, habitsApi } from '../services/api';
+import { getLocalDateString, habitsApi, walletApi } from '../services/api';
 import {
   getCompletionStatusMessage,
   getDashboardGreeting,
@@ -42,6 +43,7 @@ export default function Dashboard() {
   const [initialHour] = useState(() => new Date().getHours());
 
   const [habits, setHabits] = useState([]);
+  const [coinBalance, setCoinBalance] = useState(0);
   const [progress, setProgress] = useState({
     totalGrowthPoints: 0,
     currentStreak: 0,
@@ -65,10 +67,12 @@ export default function Dashboard() {
 
   const refreshDashboard = useCallback(async () => {
     try {
-      const [habitsRes, progressRes] = await Promise.all([
+      const [habitsRes, progressRes, walletRes] = await Promise.all([
         habitsApi.list(todayDate),
         habitsApi.getProgress(todayDate),
+        walletApi.get(),
       ]);
+      setCoinBalance(walletRes.balance || 0);
       setHabits(habitsRes.habits || []);
       if (progressRes.progress) {
         setProgress({
@@ -90,12 +94,14 @@ export default function Dashboard() {
     let active = true;
     async function loadInitial() {
       try {
-        const [habitsRes, progressRes] = await Promise.all([
+        const [habitsRes, progressRes, walletRes] = await Promise.all([
           habitsApi.list(todayDate),
           habitsApi.getProgress(todayDate),
+          walletApi.get(),
         ]);
         if (!active) return;
         setHabits(habitsRes.habits || []);
+        setCoinBalance(walletRes.balance || 0);
         if (progressRes.progress) {
           setProgress({
             totalGrowthPoints: progressRes.progress.totalGrowthPoints || 0,
@@ -284,15 +290,28 @@ export default function Dashboard() {
   const statusMessage = getCompletionStatusMessage(completedCount, totalCount);
 
   return (
-    <div className="min-h-screen flex bg-[var(--sq-ivory)] text-[var(--sq-text)] overflow-x-hidden">
+    <div className="relative sq-page-backdrop min-h-screen flex overflow-x-hidden text-[var(--sq-text)]">
       <Sidebar />
 
-      <main className="flex-1 min-w-0 px-4 py-5 sm:px-6 lg:px-8 lg:py-6 pb-24 md:pb-8 overflow-x-hidden">
-        <div className="max-w-[1320px] mx-auto">
+      <main className="relative isolate flex-1 min-w-0 overflow-x-hidden px-4 py-5 pb-24 sm:px-6 lg:px-8 lg:py-7 md:pb-8">
+        <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true"><svg viewBox="0 0 1200 900" preserveAspectRatio="none" className="h-full w-full opacity-[.18]"><path d="M0 0C80 110 28 190 110 245S170 355 105 430M1200 0C1110 120 1170 190 1090 255S1030 355 1100 430" fill="none" stroke="#667B55" strokeWidth="5"/><g fill="#84956A"><path d="M55 150q-48-50-54-9q24 35 54 9M104 245q47-48 55-8q-24 35-55 8M1140 160q48-50 54-9q-24 35-54 9M1090 250q-47-48-55-8q24 35 55 8"/></g></svg></div>
+        <div className="relative z-10 mx-auto max-w-[1380px]">
           <DashboardHeader
             greeting={greeting}
             streakDays={progress.currentStreak}
+            coinBalance={coinBalance}
           />
+
+          <section aria-label="Your woodland at a glance" className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="relative overflow-hidden rounded-[20px] border border-[#CBD5C0] bg-[#FBFAF2] p-4 shadow-[0_10px_28px_-24px_rgba(24,61,48,.4)]">
+              <p className="text-[10px] font-extrabold uppercase tracking-[.15em] text-[#687665]">Today's progress</p>
+              <div className="mt-2 flex items-end justify-between gap-2"><p className="font-display text-3xl font-semibold text-[#183D30]">{completedCount}<span className="text-base text-[#8B9A84]">/{totalCount}</span></p><span className="text-xs font-bold text-[#365B43]">{totalCount ? Math.round(completedCount / totalCount * 100) : 0}%</span></div>
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#E2E9D8]"><div className="h-full rounded-full bg-[#365B43] transition-all" style={{width: `${totalCount ? completedCount / totalCount * 100 : 0}%`}}/></div>
+            </div>
+            <div className="rounded-[20px] border border-[#CBD5C0] bg-[#FBFAF2] p-4 shadow-[0_10px_28px_-24px_rgba(24,61,48,.4)]"><p className="text-[10px] font-extrabold uppercase tracking-[.15em] text-[#687665]">Growth gathered</p><p className="mt-2 font-display text-3xl font-semibold text-[#183D30]">{progress.totalGrowthPoints.toLocaleString()}</p><p className="mt-1 text-[11px] text-[#687665]">Your effort taking root</p></div>
+            <div className="rounded-[20px] border border-[#CBD5C0] bg-[#FBFAF2] p-4 shadow-[0_10px_28px_-24px_rgba(24,61,48,.4)]"><p className="text-[10px] font-extrabold uppercase tracking-[.15em] text-[#687665]">Current streak</p><p className="mt-2 font-display text-3xl font-semibold text-[#183D30]">{progress.currentStreak}<span className="ml-1 text-sm font-sans font-semibold text-[#687665]">days</span></p><p className="mt-1 text-[11px] text-[#687665]">Keep the rhythm growing</p></div>
+            <div className="rounded-[20px] border border-[#D8B66A]/45 bg-[#F5EEDB] p-4 shadow-[0_10px_28px_-24px_rgba(24,61,48,.4)]"><p className="text-[10px] font-extrabold uppercase tracking-[.15em] text-[#806D4B]">Woodland coins</p><p className="mt-2 font-display text-3xl font-semibold text-[#6E572C]">{coinBalance.toLocaleString()}</p><p className="mt-1 text-[11px] text-[#806D4B]">Ready for your next reward</p></div>
+          </section>
 
           {/* Optional non-destructive import banner for legacy localStorage habits */}
           {!isLoading && unimportedLegacyHabits.length > 0 && (
@@ -323,15 +342,17 @@ export default function Dashboard() {
           )}
 
           {/* Balanced 60% / 40% Desktop Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-[1.45fr_1fr] gap-5 items-start">
+          <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[1.15fr_.9fr] xl:gap-6">
             {/* Left Column (~60%): Garden + Weekly Activity */}
-            <div className="space-y-5 min-w-0">
-              <GardenScene
+            <div className="min-w-0 space-y-5">
+              <IsometricGrove
                 habits={habits}
                 growthPoints={progress.totalGrowthPoints}
                 statusMessage={statusMessage}
                 rewards={rewards}
                 allCompleted={allCompleted}
+                onToggleHabit={handleToggleHabit}
+                busyHabitId={busyHabitId}
               />
               <WeeklyActivity weeklyActivity={progress.weeklyActivity} />
             </div>
@@ -348,6 +369,7 @@ export default function Dashboard() {
                 onEditHabit={handleEditHabit}
                 onDeleteHabit={handleDeleteHabit}
               />
+              <TodoCoinPanel onBalanceChange={setCoinBalance} />
               <PlantUnlockCard streakDays={progress.currentStreak} />
             </div>
           </div>

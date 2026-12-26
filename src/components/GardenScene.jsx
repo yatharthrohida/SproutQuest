@@ -1,503 +1,163 @@
-import { motion, useReducedMotion } from 'motion/react';
-import { Sprout, Sparkles } from 'lucide-react';
-import RewardAnimation from './RewardAnimation';
+import { useMemo, useState } from 'react';
+import { Droplets, Flower2, Leaf, Sparkles, Undo2 } from 'lucide-react';
 
-/**
- * GardenScene — The central illustrated isometric floating garden island.
- * Restyled in the Premium Burgundy botanical palette while preserving
- * all growth logic, coordinates, and animations.
- */
-
-const PLANT_SPOTS = [
-  { id: 'slot-0', x: 255, y: 272, type: 'sunflower', label: 'Antique Gold Marigolds' },
-  { id: 'slot-1', x: 472, y: 238, type: 'bellflower', label: 'Dusty Rose Bluebells' },
-  { id: 'slot-2', x: 356, y: 318, type: 'tulip', label: 'Burgundy Tulips' },
-  { id: 'slot-3', x: 416, y: 275, type: 'daisy', label: 'Cream & Gold Daisies' },
-  { id: 'slot-4', x: 295, y: 222, type: 'mushroom', label: 'Terracotta Woodland Patch' },
-  { id: 'slot-5', x: 525, y: 272, type: 'clover', label: 'Sage & Gold Clovers' },
+const SPECIES = [
+  { name: 'Dawnbell', petals: 6, petal: '#D6B77A', center: '#D4AD65', leaf: '#718B63' },
+  { name: 'Velvet Poppy', petals: 5, petal: '#9D7657', center: '#E4C27D', leaf: '#718B63' },
+  { name: 'Moon Lily', petals: 8, petal: '#E9E8D8', center: '#C99C55', leaf: '#718B63' },
+  { name: 'Ember Tulip', petals: 6, petal: '#A87555', center: '#6E3047', leaf: '#718B63' },
+  { name: 'Starflower', petals: 10, petal: '#D8B66A', center: '#B77B49', leaf: '#71866B' },
+  { name: 'Honey Aster', petals: 12, petal: '#D8B66A', center: '#744050', leaf: '#718B63' },
+  { name: 'Cloud Orchid', petals: 5, petal: '#A9B98F', center: '#E5C47D', leaf: '#718B63' },
+  { name: 'Wild Rose', petals: 7, petal: '#B88A67', center: '#D5B16E', leaf: '#758D70' },
+  { name: 'Fernbell', petals: 6, petal: '#B8C49A', center: '#D7B36D', leaf: '#607B63' },
+  { name: 'Copper Bloom', petals: 8, petal: '#A87555', center: '#70404C', leaf: '#718B63' },
+  { name: 'Frost Peony', petals: 12, petal: '#E9E8D8', center: '#C89B5C', leaf: '#718B63' },
+  { name: 'Roselight', petals: 9, petal: '#D8B66A', center: '#9C654B', leaf: '#718B63' },
 ];
+const STAGES = ['Seedling', 'Sprout', 'Leafing', 'Budding', 'In bloom'];
+const clampStage = (value) => Math.min(4, Math.max(0, Number(value) || 0));
 
-function BabySprout({ x, y }) {
+function BotanicalFlower({ species, stage, x, y, selected, onSelect, title, habitId }) {
+  const petals = Array.from({ length: species.petals }, (_, i) => i);
+  const spread = Math.min(105, 18 + stage * 19);
   return (
-    <g transform={`translate(${x}, ${y})`}>
-      <ellipse cx="0" cy="4" rx="11" ry="5" fill="#7D4F3E" opacity="0.5" />
-      <path
-        d="M0 3 C0 -3, 0 -6, 0 -10"
-        stroke="#666E54"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      />
-      <path
-        d="M0 -8 C-6 -12, -10 -8, -5 -4 C-3 -2, -1 -4, 0 -8Z"
-        fill="#858C72"
-      />
-      <path
-        d="M0 -9 C6 -13, 10 -9, 5 -5 C3 -3, 1 -5, 0 -9Z"
-        fill="#9AA187"
-      />
+    <g transform={`translate(${x} ${y})`} role="button" tabIndex={0} aria-label={`${title}, ${species.name}, ${STAGES[stage]}`} aria-pressed={selected} onClick={() => onSelect(habitId)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelect(habitId); } }} className="cursor-pointer">
+      {selected && <ellipse cx="0" cy="5" rx="48" ry="18" fill="#F4D99E" opacity=".32" />}
+      <path d={`M0 0 C-4 -${24 + stage * 6} -2 -${48 + stage * 7} 0 -${74 + stage * 8}`} stroke={species.leaf} strokeWidth="5" strokeLinecap="round" fill="none" />
+      {stage >= 1 && <>
+        <path d={`M-2 -22 Q-${spread} -${48 + stage * 3} -${spread + 10} -28 Q-${spread + 7} -12 -2 -22Z`} fill={species.leaf} stroke="#405A43" strokeOpacity=".3" strokeWidth="1.5"/>
+        <path d={`M2 -35 Q${spread} -${65 + stage * 2} ${spread + 12} -43 Q${spread + 8} -27 2 -35Z`} fill={species.leaf} stroke="#405A43" strokeOpacity=".3" strokeWidth="1.5"/>
+        <path d={`M-4 -23 Q-${spread} -35 -${spread + 4} -30 M3 -36 Q${spread} -52 ${spread + 5} -45`} fill="none" stroke="#D6D9B6" strokeOpacity=".7" strokeWidth="1.2"/>
+      </>}
+      {stage >= 2 && <>
+        <path d={`M0 -16 Q-${spread + 22} -3 -${spread + 34} 4`} stroke={species.leaf} strokeWidth="2.5" fill="none" />
+        <path d={`M0 -16 Q${spread + 18} -4 ${spread + 32} 3`} stroke={species.leaf} strokeWidth="2.5" fill="none" />
+        <ellipse cx={-spread - 30} cy="3" rx="8" ry="3.5" transform={`rotate(18 ${-spread - 30} 3)`} fill={species.leaf}/>
+        <ellipse cx={spread + 29} cy="2" rx="8" ry="3.5" transform={`rotate(-18 ${spread + 29} 2)`} fill={species.leaf}/>
+      </>}
+      {stage === 0 && <ellipse cy="-3" rx="8" ry="5" fill="#98724E" stroke="#D5B16E" strokeWidth="1.5"/>}
+      {stage === 1 && <path d="M0 -78 Q-14 -91 0 -103 Q14 -91 0 -78Z" fill={species.petal} stroke="#F8E9D8" strokeWidth="1.5"/>}
+      {stage === 2 && <g transform="translate(0 -83)"><path d="M0 10 C-16 0 -11 -15 0 -18 C11 -15 16 0 0 10Z" fill={species.petal}/><path d="M0 5V-13" stroke="#FFF4E3" strokeWidth="1.5"/></g>}
+      {stage >= 3 && <g transform="translate(0 -86)">
+        {petals.map((petal) => <ellipse key={petal} cx="0" cy="-12" rx={species.petals > 9 ? 4.2 : 5.5} ry="14" fill={species.petal} stroke="#FFF7ED" strokeOpacity=".55" strokeWidth="1.2" transform={`rotate(${petal * 360 / species.petals})`}/>)}
+        <circle r="7.5" fill={species.center}/><circle cx="-2" cy="-2" r="2.2" fill="#FFF4D7" opacity=".85"/>
+        {stage >= 4 && <circle r="23" fill="none" stroke={species.petal} strokeWidth="1.5" strokeDasharray="2 6" opacity=".8"/>}
+      </g>}
+      {selected && <circle cy="-88" r="36" fill="none" stroke="#D8B66A" strokeWidth="1.5" strokeDasharray="3 5" opacity=".9"/>}
+      <ellipse cy="7" rx="19" ry="5" fill="#2F3B2D" opacity=".16"/>
     </g>
   );
 }
 
-function BloomedPlant({ type, x, y, reducedMotion }) {
-  return (
-    <g transform={`translate(${x}, ${y})`}>
-      <motion.g
-        initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.4, y: 8 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ type: 'spring', stiffness: 260, damping: 16 }}
-        style={{ transformOrigin: '0px 0px' }}
-      >
-        <g className="sq-sway">
-          {/* Soft ground shadow */}
-          <ellipse cx="0" cy="5" rx="16" ry="7" fill="#4E5341" opacity="0.25" />
-
-          {type === 'sunflower' && (
-            <g>
-              <path d="M-4 4 Q-6 -10 -4 -22" stroke="#5E654E" strokeWidth="2.8" fill="none" strokeLinecap="round" />
-              <path d="M4 4 Q7 -8 5 -16" stroke="#6E755C" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-              <path d="M-5 -8 C-14 -12 -14 -4 -5 -3Z" fill="#858C72" />
-              <path d="M4 -5 C13 -9 13 -1 4 0Z" fill="#737A61" />
-              {/* Antique gold bloom with burgundy center */}
-              <g transform="translate(-4, -24)">
-                {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
-                  <ellipse
-                    key={deg}
-                    cx="0"
-                    cy="-8"
-                    rx="3.4"
-                    ry="6.5"
-                    fill="#C39A55"
-                    transform={`rotate(${deg})`}
-                  />
-                ))}
-                <circle cx="0" cy="0" r="5" fill="#5B1F35" />
-                <circle cx="-1" cy="-1" r="2" fill="#7D304A" />
-              </g>
-              <g transform="translate(6, -17) scale(0.72)">
-                {[0, 60, 120, 180, 240, 300].map((deg) => (
-                  <ellipse
-                    key={deg}
-                    cx="0"
-                    cy="-7.5"
-                    rx="3.2"
-                    ry="6"
-                    fill="#D8B270"
-                    transform={`rotate(${deg})`}
-                  />
-                ))}
-                <circle cx="0" cy="0" r="4.5" fill="#5B1F35" />
-              </g>
-            </g>
-          )}
-
-          {type === 'bellflower' && (
-            <g>
-              <path d="M0 4 Q-4 -12 4 -24" stroke="#5E654E" strokeWidth="2.6" fill="none" strokeLinecap="round" />
-              <path d="M-2 -4 C-12 -10 -12 -1 -2 1Z" fill="#858C72" />
-              <path d="M1 -2 C11 -8 11 1 1 3Z" fill="#737A61" />
-              {/* Dusty rose & blush bell blossoms */}
-              <path d="M4 -24 C-3 -22 -4 -14 0 -13 C4 -12 8 -18 4 -24Z" fill="#C58A98" />
-              <path d="M1 -17 C-6 -15 -7 -8 -3 -7 C1 -6 5 -12 1 -17Z" fill="#E8C7CB" />
-              <path d="M7 -19 C2 -17 1 -11 5 -10 C9 -9 11 -14 7 -19Z" fill="#A96979" />
-            </g>
-          )}
-
-          {type === 'tulip' && (
-            <g>
-              <path d="M-5 4 Q-6 -10 -5 -20" stroke="#5E654E" strokeWidth="2.6" fill="none" strokeLinecap="round" />
-              <path d="M5 4 Q6 -8 5 -17" stroke="#6E755C" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-              <path d="M-5 2 C-13 -8 -11 -16 -5 -6Z" fill="#737A61" />
-              <path d="M5 2 C13 -8 11 -15 5 -5Z" fill="#858C72" />
-              {/* Deep burgundy & wine tulips */}
-              <path d="M-11 -20 C-11 -29 -5 -31 -5 -25 C-5 -31 1 -29 1 -20 C1 -15 -11 -15 -11 -20Z" fill="#5B1F35" />
-              <path d="M0 -17 C0 -25 5 -27 5 -21 C5 -27 10 -25 10 -17 C10 -13 0 -13 0 -17Z" fill="#7D304A" />
-            </g>
-          )}
-
-          {type === 'daisy' && (
-            <g>
-              <path d="M-4 4 L-4 -17" stroke="#666E54" strokeWidth="2.2" strokeLinecap="round" />
-              <path d="M6 4 L7 -13" stroke="#666E54" strokeWidth="2" strokeLinecap="round" />
-              <ellipse cx="-8" cy="-3" rx="6" ry="3" fill="#858C72" transform="rotate(-20 -8 -3)" />
-              <ellipse cx="9" cy="-2" rx="5.5" ry="2.8" fill="#737A61" transform="rotate(18 9 -2)" />
-              <g transform="translate(-4, -18)">
-                {[0, 51, 102, 153, 204, 255, 306].map((deg) => (
-                  <ellipse key={deg} cx="0" cy="-6" rx="2.6" ry="5" fill="#FFFCF8" transform={`rotate(${deg})`} />
-                ))}
-                <circle cx="0" cy="0" r="3.8" fill="#C39A55" />
-              </g>
-              <g transform="translate(7, -14) scale(0.8)">
-                {[0, 60, 120, 180, 240, 300].map((deg) => (
-                  <ellipse key={deg} cx="0" cy="-6" rx="2.6" ry="5" fill="#E8C7CB" transform={`rotate(${deg})`} />
-                ))}
-                <circle cx="0" cy="0" r="3.8" fill="#C39A55" />
-              </g>
-            </g>
-          )}
-
-          {type === 'mushroom' && (
-            <g>
-              {/* Terracotta & blush toadstools + sage fern */}
-              <path d="M-8 3 C-14 -8 -8 -16 -3 -4Z" fill="#737A61" />
-              <rect x="-2" y="-10" width="6" height="13" rx="3" fill="#F8F1E9" />
-              <path d="M-11 -9 C-11 -20 13 -20 13 -9 Z" fill="#B87962" />
-              <circle cx="-3" cy="-14" r="2" fill="#FFFCF8" />
-              <circle cx="5" cy="-12" r="1.6" fill="#FFFCF8" />
-              <rect x="8" y="-5" width="4" height="8" rx="2" fill="#F8F1E9" />
-              <path d="M4 -4 C4 -11 16 -11 16 -4 Z" fill="#C58A98" />
-            </g>
-          )}
-
-          {type === 'clover' && (
-            <g>
-              <circle cx="-6" cy="-6" r="5" fill="#737A61" />
-              <circle cx="0" cy="-10" r="5" fill="#858C72" />
-              <circle cx="6" cy="-6" r="5" fill="#666E54" />
-              <circle cx="0" cy="-4" r="3" fill="#C39A55" />
-            </g>
-          )}
-        </g>
-      </motion.g>
-    </g>
-  );
+function GardenBackdrop() {
+  return <>
+    <defs>
+      <linearGradient id="sq-sky" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#DCE8D5"/><stop offset=".62" stopColor="#C9D9BE"/><stop offset="1" stopColor="#AFC49D"/></linearGradient>
+      <linearGradient id="sq-earth" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#6F805A"/><stop offset=".35" stopColor="#536B4B"/><stop offset="1" stopColor="#344E3C"/></linearGradient>
+      <linearGradient id="sq-moss" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#A6B58A"/><stop offset="1" stopColor="#496B4C"/></linearGradient>
+      <pattern id="sq-grain" width="34" height="28" patternUnits="userSpaceOnUse"><circle cx="5" cy="7" r="1.5" fill="#E7CDA9" opacity=".28"/><circle cx="24" cy="17" r="1" fill="#2F382D" opacity=".22"/><path d="M13 23l4-2" stroke="#E7CDA9" strokeOpacity=".2" strokeWidth="1.2"/></pattern>
+      <pattern id="sq-leaf-speckle" width="42" height="38" patternUnits="userSpaceOnUse"><path d="M7 26q5-12 11-4q-3 9-11 4M30 8q5-8 9-1q-3 7-9 1" fill="#D9D8AE" opacity=".22"/></pattern>
+    </defs>
+    <rect width="1000" height="470" fill="url(#sq-sky)"/>
+    <circle cx="820" cy="72" r="58" fill="#E7C88F" opacity=".35"/><circle cx="820" cy="72" r="37" fill="#F8E6BF" opacity=".55"/>
+    <path d="M0 180Q130 108 260 167T520 150T780 164T1000 130V300H0Z" fill="#B8C49A" opacity=".38"/>
+    <path d="M0 222Q140 168 280 207T560 192T820 210T1000 180V325H0Z" fill="#718B63" opacity=".34"/>
+    <path d="M0 265Q160 214 315 255T640 236T1000 250V470H0Z" fill="#607B58" opacity=".3"/>
+    <path d="M0 316Q180 290 350 315T700 302T1000 320V470H0Z" fill="url(#sq-earth)"/>
+    <path d="M0 316Q180 290 350 315T700 302T1000 320V470H0Z" fill="url(#sq-grain)"/>
+    <path d="M0 315Q170 292 350 314T700 302T1000 319" fill="none" stroke="#9BAE7D" strokeWidth="10" opacity=".9"/>
+    <path d="M0 326Q170 302 350 325T700 313T1000 330" fill="none" stroke="#C9D8B5" strokeWidth="2" opacity=".7"/>
+    <path d="M0 386Q180 366 355 390T710 377T1000 391" fill="none" stroke="#8C9B70" strokeWidth="2" opacity=".42"/>
+    <path d="M0 428Q180 405 355 430T710 418T1000 430" fill="none" stroke="#A7B58B" strokeWidth="1.5" opacity=".32"/>
+    <path d="M0 316Q180 290 350 315T700 302T1000 320V470H0Z" fill="url(#sq-leaf-speckle)" opacity=".55"/>
+    <path d="M0 316Q45 268 95 293T190 296M1000 315Q950 268 905 292T810 293" fill="none" stroke="#365B43" strokeWidth="14" strokeLinecap="round"/>
+    <path d="M0 316Q45 268 95 293T190 296M1000 315Q950 268 905 292T810 293" fill="none" stroke="#B8C49A" strokeWidth="4" strokeLinecap="round"/>
+    <g fill="#B8A47A" opacity=".9"><ellipse cx="92" cy="345" rx="17" ry="7" transform="rotate(-18 92 345)"/><ellipse cx="920" cy="360" rx="22" ry="8" transform="rotate(16 920 360)"/><ellipse cx="730" cy="337" rx="12" ry="5"/></g>
+    <g fill="#E9E8D8" opacity=".65"><circle cx="92" cy="342" r="2"/><circle cx="920" cy="357" r="2"/><circle cx="730" cy="335" r="1.5"/></g>
+  </>;
 }
 
-export default function GardenScene({
-  habits = [],
-  growthPoints = 0,
-  statusMessage = '',
-  rewards = [],
-  allCompleted = false,
-}) {
-  const prefersReducedMotion = useReducedMotion();
-  const completedCount = habits.filter((h) => h.completed).length;
-  const totalCount = habits.length;
+function DecorativeVines() {
+  return <svg viewBox="0 0 1000 470" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+    <g fill="none" strokeLinecap="round">
+      <path d="M0 10C40 40 16 84 62 104S104 148 75 180" stroke="#365B43" strokeWidth="7"/>
+      <path d="M1000 0C955 42 987 80 936 111S898 153 928 187" stroke="#365B43" strokeWidth="7"/>
+      <path d="M0 10C40 40 16 84 62 104S104 148 75 180" stroke="#B8C49A" strokeWidth="2.5"/>
+      <path d="M1000 0C955 42 987 80 936 111S898 153 928 187" stroke="#B8C49A" strokeWidth="2.5"/>
+    </g>
+    <g fill="#718B63" stroke="#365B43" strokeWidth="1">
+      <path d="M30 48q-27-28-26-3q12 18 26 3M49 85q28-28 31-4q-13 19-31 4M72 126q-30-22-29 2q16 17 29-2M970 45q27-28 26-3q-12 18-26 3M950 85q-28-28-31-4q13 19 31 4M928 126q30-22 29 2q-16 17-29-2"/>
+    </g>
+    <g fill="#D8B66A"><circle cx="34" cy="64" r="4"/><circle cx="966" cy="62" r="4"/></g>
+  </svg>;
+}
+
+export default function GardenScene({ habits = [], growthPoints = 0, statusMessage = '', rewards = [], allCompleted = false, onToggleHabit, busyHabitId = null }) {
+  const [selectedId, setSelectedId] = useState(null);
+  const selectedIndex = habits.findIndex((habit) => habit.id === selectedId);
+  const selected = selectedIndex >= 0 ? habits[selectedIndex] : habits[0];
+  const species = selected ? SPECIES[habits.findIndex((habit) => habit.id === selected.id) % SPECIES.length] : SPECIES[0];
+  const stage = clampStage(selected?.completionCount);
+  const busy = selected && busyHabitId === selected.id;
+  const positions = useMemo(() => habits.map((habit, index) => {
+    const columns = Math.min(4, Math.max(1, habits.length));
+    const row = Math.floor(index / columns);
+    const col = index % columns;
+    const count = Math.min(columns, habits.length - row * columns);
+    const x = count === 1 ? 500 : 125 + col * (750 / (count - 1));
+    return { habit, index, x, y: 295 - row * 52 };
+  }), [habits]);
 
   return (
-    <section
-      aria-label="Virtual Garden Island"
-      className={`relative rounded-[26px] border transition-colors duration-500 overflow-hidden shadow-[var(--sq-shadow-card)] ${
-        allCompleted
-          ? 'border-[var(--sq-gold)] bg-gradient-to-b from-[#FBF4E4] via-[#F8EFE4] to-[#EDE1D4]'
-          : 'border-[var(--sq-border)] bg-gradient-to-b from-[#F6EDE4] via-[#F8F1E9] to-[#EDE2D6]'
-      }`}
-    >
-      {/* Top HUD Bar */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 px-4 pt-4 sm:px-5 sm:pt-5">
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--sq-cream)]/95 border border-[var(--sq-border)] text-[var(--sq-burgundy)] font-semibold text-xs sm:text-sm shadow-xs">
-            <Sprout className="w-3.5 h-3.5 text-[var(--sq-sage)]" />
-            <span>
-              {completedCount}/{totalCount} Bloomed
-            </span>
-          </span>
-
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--sq-gold-soft)] border border-[var(--sq-gold)]/55 text-[var(--sq-burgundy)] font-bold text-xs sm:text-sm shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 text-[var(--sq-gold)]" />
-            <span>{growthPoints} Growth</span>
-          </span>
+    <section className="overflow-hidden rounded-[30px] border border-[#C8B69D] bg-[#E9DDC9] shadow-[0_18px_45px_-25px_rgba(49,34,27,.48)]">
+      <div className="relative overflow-hidden bg-[linear-gradient(180deg,#E9E8D8_0%,#DCE5D1_100%)] px-4 pb-5 pt-5 sm:px-7 sm:pt-6">
+        <g fill="none" strokeLinecap="round"><path d="M0 18Q55 58 44 105T90 170M1000 8Q945 50 960 102T910 170" stroke="#365B43" strokeWidth="7"/><path d="M0 18Q55 58 44 105T90 170M1000 8Q945 50 960 102T910 170" stroke="#B8C49A" strokeWidth="2.5"/></g><g fill="#718B63"><path d="M34 55q-27-28-26-3q12 18 26 3M60 105q28-28 31-4q-13 19-31 4M966 52q27-28 26-3q-12 18-26 3M940 105q-28-28-31-4q13 19 31 4"/></g>
+        <div className="relative z-10 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="text-[10px] font-extrabold tracking-[.24em] text-[#365B43]">YOUR PERSONAL HABIT ECOSYSTEM</p>
+            <h2 className="mt-1 font-display text-2xl font-semibold text-[#183D30] sm:text-3xl">The growing grove</h2>
+            <p className="mt-1 max-w-xl text-xs leading-5 text-[#687665] sm:text-sm">{allCompleted ? 'Every promise kept today sends new life through the grove.' : statusMessage || 'Keep showing up. Watch your little world spread and bloom.'}</p>
+          </div>
+          <div className="relative z-10 flex items-center gap-2 rounded-full border border-[#CBD5C0] bg-[#FBFAF2]/85 px-3 py-2 text-xs font-bold text-[#365B43] shadow-sm">
+            <Sparkles size={15} className="text-[#B88B4D]"/>{growthPoints.toLocaleString()} growth
+          </div>
         </div>
-
-        {statusMessage && (
-          <p className="text-xs sm:text-sm font-semibold text-[var(--sq-burgundy)] bg-[var(--sq-cream)]/90 px-3 py-1 rounded-full border border-[var(--sq-blush)]">
-            {statusMessage}
-          </p>
-        )}
       </div>
-
-      {/* Main Isometric Floating Island SVG */}
-      <div className="relative w-full aspect-[16/10] sm:aspect-[16/9.6] max-h-[430px] flex items-center justify-center px-2 pb-3">
-        <svg
-          viewBox="0 0 720 440"
-          className="w-full h-full select-none"
-          role="img"
-          aria-label={`Isometric floating garden island with ${completedCount} of ${totalCount} plants blooming`}
-        >
-          <defs>
-            <radialGradient id="sunGlow" cx="50%" cy="42%" r="50%">
-              <stop offset="0%" stopColor={allCompleted ? '#F4DFB4' : '#FFF8EC'} stopOpacity="0.85" />
-              <stop offset="65%" stopColor="#F8F1E9" stopOpacity="0.25" />
-              <stop offset="100%" stopColor="#F8F1E9" stopOpacity="0" />
-            </radialGradient>
-            <linearGradient id="grassTop" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={allCompleted ? '#9BA387' : '#939B7F'} />
-              <stop offset="55%" stopColor="#858C72" />
-              <stop offset="100%" stopColor="#727960" />
-            </linearGradient>
-            <linearGradient id="soilLeft" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#B87962" />
-              <stop offset="55%" stopColor="#945D49" />
-              <stop offset="100%" stopColor="#724436" />
-            </linearGradient>
-            <linearGradient id="soilRight" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#9C634F" />
-              <stop offset="55%" stopColor="#7A4B3B" />
-              <stop offset="100%" stopColor="#5C352A" />
-            </linearGradient>
-            <linearGradient id="pondWater" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#C9D8D3" />
-              <stop offset="100%" stopColor="#9AB5AE" />
-            </linearGradient>
-          </defs>
-
-          {/* Ambient Sun Halo */}
-          <circle cx="360" cy="185" r="220" fill="url(#sunGlow)" />
-
-          {/* Soft Cream Clouds */}
-          <g opacity="0.78" className="sq-float-slow">
-            <path
-              d="M95 92 C95 82 108 76 118 81 C124 70 143 70 149 82 C160 80 170 88 167 98 L98 98 C94 98 95 95 95 92Z"
-              fill="#FFFCF8"
-            />
-            <path
-              d="M545 78 C545 69 556 64 565 68 C572 58 590 59 596 70 C607 69 615 77 612 85 L548 85 C544 85 545 81 545 78Z"
-              fill="#FFFCF8"
-            />
-          </g>
-
-          {/* Floating Ambient Particles */}
-          <g className="sq-particle">
-            <circle cx="150" cy="155" r="3" fill="#C39A55" opacity="0.65" />
-            <circle cx="580" cy="145" r="3.5" fill="#C58A98" opacity="0.7" />
-            <circle cx="210" cy="105" r="2.5" fill="#858C72" opacity="0.6" />
-            <circle cx="515" cy="102" r="2.5" fill="#C39A55" opacity="0.65" />
-            {allCompleted && (
-              <>
-                <circle cx="310" cy="82" r="3.2" fill="#C39A55" opacity="0.85" />
-                <circle cx="440" cy="96" r="3" fill="#C58A98" opacity="0.85" />
-                <circle cx="245" cy="140" r="2.5" fill="#C39A55" opacity="0.8" />
-              </>
-            )}
-          </g>
-
-          {/* Floating Island Group */}
-          <g className="sq-float-slow">
-            {/* Soft Drop Shadow */}
-            <ellipse cx="360" cy="402" rx="175" ry="22" fill="#421525" opacity="0.1" />
-
-            {/* Lower Island Soil Strata (Left & Right 3D Isometric Faces) */}
-            <path
-              d="M142 252 L360 356 L360 392 L318 378 L272 356 L220 326 L172 288 Z"
-              fill="url(#soilLeft)"
-            />
-            <path
-              d="M578 252 L360 356 L360 392 L408 376 L456 352 L505 322 L548 286 Z"
-              fill="url(#soilRight)"
-            />
-
-            {/* Soil Layer Bands & Embedded Pebbles */}
-            <path
-              d="M168 272 Q265 324 360 364 Q455 324 552 272"
-              stroke="#5C352A"
-              strokeWidth="3"
-              fill="none"
-              opacity="0.35"
-            />
-            <ellipse cx="245" cy="316" rx="8" ry="4.5" fill="#8C5947" opacity="0.65" />
-            <ellipse cx="305" cy="348" rx="6" ry="3.5" fill="#CFA18E" opacity="0.5" />
-            <ellipse cx="435" cy="338" rx="7.5" ry="4" fill="#5C352A" opacity="0.55" />
-            <ellipse cx="495" cy="304" rx="5.5" ry="3" fill="#754739" opacity="0.6" />
-
-            {/* Dangling Roots */}
-            <path d="M275 352 Q272 367 278 376" stroke="#6B4234" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-            <path d="M360 385 Q358 397 363 403" stroke="#5C352A" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-            <path d="M442 354 Q446 368 441 376" stroke="#5C352A" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-
-            {/* Grass Lip / Overhang */}
-            <path
-              d="M140 248 L360 352 L580 248 L580 258 L360 364 L140 258 Z"
-              fill="#656B54"
-            />
-
-            {/* Isometric Grass Top Surface */}
-            <path
-              d="M140 248 L360 144 L580 248 L360 352 Z"
-              fill="url(#grassTop)"
-              stroke="#6F765D"
-              strokeWidth="2"
-              strokeLinejoin="round"
-            />
-
-            {/* Subtle Sunlit Sage Patches */}
-            <ellipse cx="305" cy="235" rx="68" ry="28" fill="#9EA58B" opacity="0.35" />
-            <ellipse cx="425" cy="255" rx="52" ry="22" fill="#939A80" opacity="0.3" />
-
-            {/* Wooden Fence (Back-Left Edge) */}
-            <g stroke="#6B4234" strokeLinecap="round">
-              <line x1="205" y1="210" x2="335" y2="148" stroke="#B87962" strokeWidth="3.5" />
-              <line x1="205" y1="220" x2="335" y2="158" stroke="#9B634F" strokeWidth="3.5" />
-              {[
-                [206, 204],
-                [238, 189],
-                [270, 173],
-                [302, 158],
-                [334, 143],
-              ].map(([px, py], idx) => (
-                <g key={idx}>
-                  <line x1={px} y1={py} x2={px} y2={py + 22} stroke="#724436" strokeWidth="5" />
-                  <circle cx={px} cy={py} r="2.6" fill="#C39A55" stroke="none" />
-                </g>
-              ))}
-            </g>
-
-            {/* Cream & Beige Stone Walking Path */}
-            <g>
-              {[
-                { cx: 360, cy: 326, rx: 14, ry: 7 },
-                { cx: 382, cy: 306, rx: 12, ry: 6 },
-                { cx: 364, cy: 288, rx: 13, ry: 6.5 },
-                { cx: 342, cy: 270, rx: 12, ry: 6 },
-                { cx: 322, cy: 252, rx: 11, ry: 5.5 },
-                { cx: 298, cy: 238, rx: 10, ry: 5 },
-              ].map((stone, idx) => (
-                <g key={idx}>
-                  <ellipse
-                    cx={stone.cx}
-                    cy={stone.cy + 2}
-                    rx={stone.rx}
-                    ry={stone.ry}
-                    fill="#C9B9A8"
-                  />
-                  <ellipse
-                    cx={stone.cx}
-                    cy={stone.cy}
-                    rx={stone.rx}
-                    ry={stone.ry}
-                    fill="#F5ECE1"
-                  />
-                </g>
-              ))}
-            </g>
-
-            {/* Small Terracotta Planter Pot Accent */}
-            <g transform="translate(226, 236)">
-              <ellipse cx="0" cy="7" rx="10" ry="4" fill="#5A614A" opacity="0.3" />
-              <path d="M-8 -4 L8 -4 L6 7 L-6 7 Z" fill="#B87962" />
-              <rect x="-10" y="-7" width="20" height="4" rx="2" fill="#CC8B74" />
-              <circle cx="-3" cy="-10" r="4" fill="#858C72" />
-              <circle cx="3" cy="-11" r="3.5" fill="#C58A98" />
-            </g>
-
-            {/* Small Pond (Right Quadrant) */}
-            <g transform="translate(465, 222)">
-              <ellipse cx="0" cy="3" rx="48" ry="23" fill="#6F765D" />
-              <ellipse cx="0" cy="1" rx="44" ry="20" fill="url(#pondWater)" stroke="#E9DED2" strokeWidth="2" />
-              <ellipse
-                cx="-6"
-                cy="0"
-                rx="16"
-                ry="7"
-                fill="none"
-                stroke="#FFFCF8"
-                strokeWidth="1.4"
-                className="sq-ripple"
-              />
-              <ellipse
-                cx="8"
-                cy="3"
-                rx="12"
-                ry="5"
-                fill="none"
-                stroke="#FFFCF8"
-                strokeWidth="1.2"
-                className="sq-ripple-delayed"
-              />
-              <path
-                d="M16 -2 C22 -5 28 -2 26 3 C24 6 16 6 14 2 L20 1 Z"
-                fill="#737A61"
-              />
-              <circle cx="21" cy="-1" r="2.8" fill="#C58A98" />
-            </g>
-
-            {/* Decorative Rocks & Sage Foliage Bushes */}
-            <g>
-              <circle cx="430" cy="176" r="14" fill="#6B725A" />
-              <circle cx="445" cy="180" r="12" fill="#858C72" />
-              <circle cx="420" cy="182" r="10" fill="#5B614B" />
-              <ellipse cx="515" cy="242" rx="11" ry="6.5" fill="#B8AAA0" />
-              <ellipse cx="513" cy="240" rx="9" ry="5" fill="#D5C8BE" />
-              <ellipse cx="422" cy="246" rx="7.5" ry="4.5" fill="#C2B4AA" />
-              <circle cx="195" cy="248" r="12" fill="#6B725A" />
-              <circle cx="208" cy="252" r="10" fill="#858C72" />
-            </g>
-
-            {/* Burgundy & Dusty Rose Blossom Tree (Focal Point) */}
-            <g transform="translate(262, 186)">
-              <ellipse cx="4" cy="12" rx="34" ry="13" fill="#5B614B" opacity="0.28" />
-              <path
-                d="M-5 12 C-4 -6 -6 -22 -10 -36 C-16 -46 -26 -54 -34 -58 L-28 -62 C-18 -57 -10 -48 -4 -39 C0 -52 6 -64 16 -72 L21 -67 C13 -59 8 -48 5 -35 C12 -32 22 -34 28 -39 L31 -34 C22 -27 12 -25 5 -26 C4 -10 6 4 8 12 Z"
-                fill="#5B2B35"
-              />
-              <path
-                d="M-1 8 C-1 -8 -2 -24 -5 -36"
-                stroke="#7D434F"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                fill="none"
-              />
-
-              {/* Swaying Blossom Canopy */}
-              <g className="sq-sway">
-                <circle cx="-26" cy="-64" r="24" fill="#7D304A" />
-                <circle cx="22" cy="-58" r="22" fill="#8E3D58" />
-                <circle cx="0" cy="-76" r="28" fill="#A95872" />
-                <circle cx="-18" cy="-52" r="20" fill="#C58A98" />
-                <circle cx="15" cy="-46" r="18" fill="#D5A0AC" />
-                <circle cx="-4" cy="-68" r="22" fill="#C58A98" />
-                <circle cx="14" cy="-72" r="16" fill="#E8C7CB" />
-                <circle cx="-24" cy="-68" r="4" fill="#FFFCF8" opacity="0.7" />
-                <circle cx="6" cy="-84" r="3.5" fill="#FFFCF8" opacity="0.75" />
-                <circle cx="24" cy="-54" r="3" fill="#FFFCF8" opacity="0.65" />
-                <circle cx="-12" cy="-48" r="3.5" fill="#C39A55" opacity="0.75" />
-              </g>
-            </g>
-
-            {/* Interactive Habit-Linked Plant Spots */}
-            {habits.map((habit, index) => {
-              const spot = PLANT_SPOTS[index % PLANT_SPOTS.length];
-              return habit.completed ? (
-                <BloomedPlant
-                  key={habit.id}
-                  type={spot.type}
-                  x={spot.x}
-                  y={spot.y}
-                  reducedMotion={prefersReducedMotion}
-                />
-              ) : (
-                <BabySprout key={habit.id} x={spot.x} y={spot.y} />
-              );
+      <div className="relative isolate overflow-hidden">
+        <svg viewBox="0 0 1000 470" className="block h-auto min-h-[300px] w-full" role="img" aria-label="A textured garden where each habit grows its own flower, spreading leaves and roots as you build consistency">
+          <GardenBackdrop/>
+          <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+            {positions.map(({habit,index,x,y}) => {
+              const count = clampStage(habit.completionCount);
+              const spread = Math.min(150, 28 + count * 24);
+              return <g key={habit.id}>
+                <path d={`M${x} ${y+8} C${x-20} ${y+48} ${x+18} ${y+72} ${x-8} 454 M${x} ${y+18} C${x+28} ${y+58} ${x+38} ${y+82} ${x+70} 433 M${x-2} ${y+30} C${x-42} ${y+62} ${x-54} ${y+92} ${x-84} 440`} stroke="#A87555" strokeWidth={2+count*.7} opacity=".75"/>
+                <path d={`M${x} ${y-4} C${x-spread*.45} ${y-32-count*2} ${x-spread} ${y-8} ${x-spread} ${y-27} M${x} ${y-8} C${x+spread*.45} ${y-38-count*2} ${x+spread} ${y-7} ${x+spread} ${y-25}`} stroke="#486B4C" strokeWidth={2+count*.5} opacity=".9"/>
+                {count >= 2 && <path d={`M${x-spread*.55} ${y-17}q-20-23-31-8q12 18 31 8M${x+spread*.6} ${y-18}q20-23 31-8q-12 18-31 8`} fill="#81966B" stroke="#526F4D" strokeWidth="1.5"/>}
+                {count >= 3 && <path d={`M${x-spread*.8} ${y-24}q-18-25-30-11q10 19 30 11M${x+spread*.82} ${y-25}q18-25 30-11q-10 19-30 11`} fill="#9CAB7A" stroke="#526F4D" strokeWidth="1.5"/>}
+              </g>;
             })}
-
-            {/* Butterflies */}
-            <g transform="translate(310, 152)">
-              <g className="sq-butterfly-a">
-                <g className="sq-wing-flap">
-                  <ellipse cx="-4" cy="-2" rx="4.5" ry="3" fill="#C39A55" transform="rotate(-25 -4 -2)" />
-                  <ellipse cx="4" cy="-2" rx="4.5" ry="3" fill="#D8B270" transform="rotate(25 4 -2)" />
-                  <ellipse cx="-3" cy="2.5" rx="3" ry="2.2" fill="#C39A55" transform="rotate(20 -3 2.5)" />
-                  <ellipse cx="3" cy="2.5" rx="3" ry="2.2" fill="#D8B270" transform="rotate(-20 3 2.5)" />
-                </g>
-                <line x1="0" y1="-3" x2="0" y2="4" stroke="#421525" strokeWidth="1.4" strokeLinecap="round" />
-              </g>
-            </g>
-
-            <g transform="translate(448, 198)">
-              <g className="sq-butterfly-b">
-                <g className="sq-wing-flap">
-                  <ellipse cx="-4" cy="-2" rx="4.2" ry="2.8" fill="#C58A98" transform="rotate(-25 -4 -2)" />
-                  <ellipse cx="4" cy="-2" rx="4.2" ry="2.8" fill="#E8C7CB" transform="rotate(25 4 -2)" />
-                  <ellipse cx="-3" cy="2.2" rx="2.8" ry="2" fill="#C58A98" transform="rotate(20 -3 2.2)" />
-                  <ellipse cx="3" cy="2.2" rx="2.8" ry="2" fill="#E8C7CB" transform="rotate(-20 3 2.2)" />
-                </g>
-                <line x1="0" y1="-3" x2="0" y2="4" stroke="#421525" strokeWidth="1.4" strokeLinecap="round" />
-              </g>
-            </g>
           </g>
+          <g>
+            {positions.map(({habit,index,x,y}) => <BotanicalFlower key={habit.id} species={SPECIES[index % SPECIES.length]} stage={clampStage(habit.completionCount)} x={x} y={y} selected={selected?.id===habit.id} onSelect={setSelectedId} title={habit.title} habitId={habit.id}/>)}
+          </g>
+          <g fill="none" strokeLinecap="round"><path d="M0 18Q55 58 44 105T90 170M1000 8Q945 50 960 102T910 170" stroke="#365B43" strokeWidth="7"/><path d="M0 18Q55 58 44 105T90 170M1000 8Q945 50 960 102T910 170" stroke="#B8C49A" strokeWidth="2.5"/></g><g fill="#718B63"><path d="M34 55q-27-28-26-3q12 18 26 3M60 105q28-28 31-4q-13 19-31 4M966 52q27-28 26-3q-12 18-26 3M940 105q-28-28-31-4q13 19 31 4"/></g>
         </svg>
-
-        {/* Floating "+10 Growth" & Celebration Overlay */}
-        <RewardAnimation rewards={rewards} allCompleted={allCompleted} />
+        {rewards.map((reward) => <span key={reward.id} className="pointer-events-none absolute z-20 animate-bounce rounded-full border border-[#F5D99D] bg-[#FFF2CC] px-3 py-1.5 text-xs font-extrabold text-[#65432D] shadow-lg" style={{left:`${reward.x}%`,top:`${reward.y}%`}}>+{reward.amount} growth ✦</span>)}
+        {habits.length === 0 && <div className="absolute inset-0 grid place-items-center bg-[#E9E8D8]/65 p-6 text-center"><div><Leaf size={32} className="mx-auto mb-2 text-[#647A54]"/><p className="font-display text-xl font-semibold text-[#183D30]">A seed is waiting for you</p><p className="mt-1 text-sm text-[#687665]">Add your first habit and watch a new plant take root.</p></div></div>}
+      </div>
+      <div className="relative border-t border-[#CDB99E] bg-[#F0F2E8] p-4 sm:px-7 sm:py-5">
+        <div className="pointer-events-none absolute bottom-0 left-0 h-16 w-40 opacity-35"><svg viewBox="0 0 160 64" className="h-full w-full"><path d="M0 60Q45 30 80 48T160 20" fill="none" stroke="#66815B" strokeWidth="4"/><path d="M35 45q-8-22-24-12q8 17 24 12M89 42q8-22 24-12q-8 17-24 12" fill="#84966D"/></svg></div>
+        {selected ? <div className="relative flex flex-wrap items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-[#CBD5C0] bg-[#E2E9D8] text-[#637A55]"><Flower2 size={21}/></div>
+            <div className="min-w-0"><p className="text-[10px] font-extrabold tracking-[.16em] text-[#687665]">TEND THIS PLANT · {species.name.toUpperCase()}</p><h3 className="truncate font-display text-xl font-semibold text-[#183D30]">{selected.title}</h3><p className="text-xs text-[#687665]">{selected.target} · {selected.completionCount || 0} days of care · {selected.completed ? 'Watered today' : 'Ready for today’s care'}</p></div>
+          </div>
+          {onToggleHabit ? <button type="button" disabled={busy} onClick={() => onToggleHabit(selected.id)} className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#5D4538] bg-[#5B3A40] px-5 py-3 text-sm font-bold text-[#FFF7EB] shadow-[0_4px_0_#3D292B] transition hover:-translate-y-0.5 hover:bg-[#704650] disabled:cursor-wait disabled:opacity-55">
+            {selected.completed ? <Undo2 size={16}/> : <Droplets size={16} />}{busy ? 'Tending…' : selected.completed ? 'Undo today’s care' : 'Water this plant'}
+          </button> : <p className="text-xs font-medium text-[#687665]">Your first day in the grove is just ahead.</p>}
+        </div> : <div className="relative flex items-center gap-3 text-sm text-[#687665]"><Leaf size={18}/>Your first seed is waiting to be planted.</div>}
       </div>
     </section>
   );

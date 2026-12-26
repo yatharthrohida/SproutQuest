@@ -16,22 +16,23 @@ export const NAV_ITEMS=[
  {id:'garden',label:'My Garden',path:'/garden',available:true},
  {id:'habits',label:'My Habits',path:'/habits',available:true},
  {id:'collection',label:'Plant Collection',path:'/collection',available:true},
+ {id:'shop',label:'Flower Shop',path:'/shop',available:true},
  {id:'analytics',label:'Analytics',path:'/analytics',available:true},
  {id:'achievements',label:'Achievements',path:'/achievements',available:true},
  {id:'settings',label:'Settings',path:'/settings',available:true},
 ];
 export function getDashboardGreeting(allCompleted,hour=new Date().getHours()){
- if(allCompleted)return{title:'Bro actually did it.',subtitle:'Certified garden legend. Every sprout is thriving today.'};
- if(hour<12)return{title:"Let's get to workk, boyyy!",subtitle:"Your garden ain't gonna grow itself."};
- if(hour<17)return{title:'Time to lock in.',subtitle:"Your garden ain't gonna grow itself."};
- return{title:"We're so back.",subtitle:'Finish today’s quests before the garden turns in.'};
+ if(allCompleted)return{title:'A day well tended.',subtitle:'Every promise you kept today has left its mark on the grove.'};
+ if(hour<12)return{title:'A new day in the grove.',subtitle:'Choose one small thing and give it your attention.'};
+ if(hour<17)return{title:'A little progress goes a long way.',subtitle:'Your garden grows with every return.'};
+ return{title:'There is still time to tend your garden.',subtitle:'One thoughtful action is enough to begin.'};
 }
 export function getCompletionStatusMessage(completedCount,totalCount){
- if(totalCount===0)return'Add a quest to plant your first sprout.';
- if(completedCount===0)return"Zero sprouts watered yet. Let's fix that.";
- if(completedCount===totalCount)return'Bro actually did it.';
- if(completedCount===1)return"Okayyy, you're cooking.";
- if(completedCount===2)return'Small habits. Big blooms.';
- if(completedCount===3)return"We're so back. Keep the momentum!";
- return'One step away from full bloom.';
+ if(totalCount===0)return'Your first seed is waiting to be planted.';
+ if(completedCount===0)return'Choose one small habit to begin today.';
+ if(completedCount===totalCount)return'All of today’s habits are tended. Let the garden rest.';
+ if(completedCount===1)return'Your first plant has been watered today.';
+ if(completedCount===2)return'The grove is beginning to wake.';
+ if(completedCount===3)return'Your consistency is taking root.';
+ return'You are close to tending every plant today.';
 }

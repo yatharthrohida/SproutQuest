@@ -165,6 +165,65 @@ export function getLocalDateString(date = new Date()) {
   return `${year}-${month}-${day}`;
 }
 
+export const todosApi = {
+  list(date = getLocalDateString()) {
+    return apiRequest(`/todos?date=${encodeURIComponent(date)}`, { method: 'GET' });
+  },
+  create({ title, date = getLocalDateString() }) {
+    return apiRequest('/todos', {
+      method: 'POST',
+      body: { title, date },
+      requiresCsrf: true,
+    });
+  },
+  setCompleted(todoId, completed) {
+    return apiRequest(`/todos/${encodeURIComponent(todoId)}/completion`, {
+      method: 'PATCH',
+      body: { completed },
+      requiresCsrf: true,
+    });
+  },
+  remove(todoId) {
+    return apiRequest(`/todos/${encodeURIComponent(todoId)}`, {
+      method: 'DELETE',
+      requiresCsrf: true,
+    });
+  },
+};
+
+export const walletApi = {
+  get() {
+    return apiRequest('/wallet', { method: 'GET' });
+  },
+};
+
+export const flowersApi = {
+  list() {
+    return apiRequest('/flowers', { method: 'GET' });
+  },
+  purchase(flowerId) {
+    return apiRequest(`/flowers/${encodeURIComponent(flowerId)}/purchase`, {
+      method: 'POST',
+      requiresCsrf: true,
+    });
+  },
+};
+
+export const gardenApi = {
+  list() {
+    return apiRequest('/garden/plants', { method: 'GET' });
+  },
+  plant(flowerId, x = 50, y = 50) {
+    return apiRequest('/garden/plants', { method: 'POST', body: { flowerId, x, y }, requiresCsrf: true });
+  },
+  move(plantId, x, y) {
+    return apiRequest(`/garden/plants/${encodeURIComponent(plantId)}`, { method: 'PATCH', body: { x, y }, requiresCsrf: true });
+  },
+  uproot(plantId) {
+    return apiRequest(`/garden/plants/${encodeURIComponent(plantId)}`, { method: 'DELETE', requiresCsrf: true });
+  },
+};
+
 export const habitsApi = {
   list(date = getLocalDateString()) {
     return apiRequest(`/habits?date=${encodeURIComponent(date)}`, {

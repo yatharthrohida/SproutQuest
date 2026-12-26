@@ -1,6 +1,131 @@
-import {useEffect,useState} from 'react';
-import {Check,LoaderCircle,Save,UserRound} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Check, MoonStar, Palette, Save, Sun, UserRound, BookOpen, WandSparkles } from 'lucide-react';
 import PageLayout from '../components/PageLayout';
-import {profileApi} from '../services/api';
-import {useAuth} from '../context/useAuth';
-export default function Settings(){const {user}=useAuth();const [name,setName]=useState(user.name||''),[email,setEmail]=useState(user.email||''),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState('');useEffect(()=>{let active=true;profileApi.getProfile().then(r=>{if(active){setName(r.profile?.name||'');setEmail(r.profile?.email||'')}}).catch(e=>{if(active)setError(e.message||'Could not load profile settings.')}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[]);const save=async(e)=>{e.preventDefault();setSaving(true);setError('');setMessage('');try{const r=await profileApi.updateProfile({name:name.trim()});setName(r.profile.name);setMessage('Profile updated successfully.');}catch(e){setError(e.message||'Could not save your profile.')}finally{setSaving(false)}};return <PageLayout eyebrow="MAKE IT YOURS" title="Settings" description="Manage the details connected to your SproutQuest account."><form onSubmit={save} className="max-w-2xl rounded-3xl border border-[var(--sq-border)] bg-[var(--sq-cream)] p-5 shadow-[var(--sq-shadow-card)] sm:p-7"><div className="mb-6 flex items-center gap-3"><div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--sq-blush)]/50 text-[var(--sq-burgundy)]"><UserRound className="h-5 w-5"/></div><div><h2 className="font-display text-xl font-bold text-[var(--sq-burgundy)]">Profile information</h2><p className="text-xs text-[var(--sq-text-muted)]">Your account details and public display name.</p></div></div>{error&&<p role="alert" className="mb-4 text-sm text-[var(--sq-error)]">{error}</p>}{message&&<p role="status" className="mb-4 flex items-center gap-2 text-sm font-semibold text-[var(--sq-sage)]"><Check className="h-4 w-4"/>{message}</p>}<label className="mb-2 block text-xs font-bold text-[var(--sq-burgundy)]" htmlFor="profile-name">Display name</label><input id="profile-name" value={name} onChange={e=>setName(e.target.value)} disabled={loading||saving} maxLength={60} required className="w-full rounded-xl border border-[var(--sq-border)] bg-[var(--sq-ivory)] px-3 py-3 text-sm outline-none focus:border-[var(--sq-dusty-rose)] disabled:opacity-60"/><label className="mb-2 mt-5 block text-xs font-bold text-[var(--sq-burgundy)]" htmlFor="profile-email">Email address</label><input id="profile-email" value={email} readOnly className="w-full cursor-not-allowed rounded-xl border border-[var(--sq-border)] bg-[var(--sq-ivory)]/60 px-3 py-3 text-sm text-[var(--sq-text-muted)]"/><p className="mt-2 text-xs text-[var(--sq-text-muted)]">Email changes are not currently supported.</p><button disabled={loading||saving||!name.trim()} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[var(--sq-burgundy)] px-5 py-3 text-sm font-bold text-[var(--sq-ivory)] hover:bg-[var(--sq-dark-wine)] disabled:opacity-50">{saving?<LoaderCircle className="h-4 w-4 animate-spin"/>:<Save className="h-4 w-4"/>}{saving?'Saving...':'Save changes'}</button></form><p className="text-xs text-[var(--sq-text-muted)]">Password changes, notifications and appearance preferences are not available in the current backend yet.</p></PageLayout>}
+import { profileApi } from '../services/api';
+import { useAuth } from '../context/useAuth';
+
+const THEMES = [
+  { id: 'forest', name: 'Forest', detail: 'Deep pine, moss and warm parchment', icon: Sun, swatches: ['#E9E8D8', '#183D30', '#718B63'] },
+  { id: 'meadow', name: 'Meadow', detail: 'Sun-warmed cream, olive and wildflower clay', icon: Palette, swatches: ['#F3F0DF', '#4B5D43', '#D88B5D'] },
+  { id: 'moonlit', name: 'Moonlit', detail: 'Midnight slate, violet shadows and starlight', icon: MoonStar, swatches: ['#171A24', '#55466D', '#E6B8CB'] },
+];
+
+export default function Settings() {
+  const { user } = useAuth();
+  const [name, setName] = useState(user.name || '');
+  const [email, setEmail] = useState(user.email || '');
+  const [theme, setTheme] = useState('forest');
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const [startPage, setStartPage] = useState('dashboard');
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    try {
+      const storedTheme = localStorage.getItem('sproutquest_theme') || 'forest';
+      const savedTheme = storedTheme === 'botanical' ? 'forest' : storedTheme;
+      const savedMotion = localStorage.getItem('sproutquest_reduce_motion') === 'true';
+      const savedStartPage = localStorage.getItem('sproutquest_start_page') || 'dashboard';
+      setTheme(savedTheme);
+      setReduceMotion(savedMotion);
+      setStartPage(savedStartPage);
+      document.documentElement.dataset.theme = savedTheme;
+      document.documentElement.classList.toggle('sq-reduce-motion', savedMotion);
+      if (storedTheme === 'botanical') localStorage.setItem('sproutquest_theme', 'forest');
+    } catch { /* Keep the default appearance if storage is unavailable. */ }
+    let active = true;
+    profileApi.getProfile().then((response) => {
+      if (active) {
+        setName(response.profile?.name || '');
+        setEmail(response.profile?.email || '');
+      }
+    }).catch((err) => {
+      if (active) setError(err.message || 'Could not load profile settings.');
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => { active = false; };
+  }, []);
+
+  const applyTheme = (nextTheme) => {
+    setTheme(nextTheme);
+    document.documentElement.dataset.theme = nextTheme;
+    try { localStorage.setItem('sproutquest_theme', nextTheme); } catch { /* Local preference only. */ }
+  };
+
+  const applyStartPage = (page) => {
+    setStartPage(page);
+    try { localStorage.setItem('sproutquest_start_page', page); } catch { /* Local preference only. */ }
+  };
+
+  const applyMotion = (enabled) => {
+    setReduceMotion(enabled);
+    document.documentElement.classList.toggle('sq-reduce-motion', enabled);
+    try { localStorage.setItem('sproutquest_reduce_motion', String(enabled)); } catch { /* Local preference only. */ }
+  };
+
+  const save = async (event) => {
+    event.preventDefault();
+    setSaving(true);
+    setError('');
+    setMessage('');
+    try {
+      const response = await profileApi.updateProfile({ name: name.trim() });
+      setName(response.profile.name);
+      setMessage('Your profile has been updated.');
+    } catch (err) {
+      setError(err.message || 'Could not save your profile.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <PageLayout eyebrow="YOUR ACCOUNT, YOUR WORLD" title="Settings" description="Shape the space you return to, and keep your account details up to date.">
+      <section className="grid gap-7 lg:grid-cols-[1.1fr_.9fr]">
+        <div className="space-y-7">
+          <section className="rounded-[26px] border border-[var(--sq-border)] bg-[var(--sq-cream)] p-5 shadow-[var(--sq-shadow-soft)] sm:p-6">
+            <div className="mb-5 flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-2xl bg-[var(--sq-sage-soft)] text-[var(--sq-sage)]"><Palette size={18} /></div><div><h2 className="font-display text-xl font-semibold text-[var(--sq-burgundy)]">Appearance</h2><p className="text-xs text-[var(--sq-text-muted)]">Choose the atmosphere of your garden.</p></div></div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {THEMES.map(({ id, name: label, detail, icon: Icon, swatches }) => <button key={id} type="button" onClick={() => applyTheme(id)} aria-pressed={theme === id} className={`rounded-2xl border p-3 text-left transition hover:-translate-y-0.5 ${theme === id ? 'border-[var(--sq-gold)] bg-[var(--sq-gold-soft)] shadow-sm' : 'border-[var(--sq-border)] bg-[var(--sq-cream)] hover:border-[var(--sq-sage)]'}`}>
+                <div className="mb-3 flex h-14 overflow-hidden rounded-xl border border-black/5">{swatches.map((color) => <span key={color} className="flex-1" style={{ backgroundColor: color }} />)}</div>
+                <div className="flex items-center justify-between gap-2"><span className="flex items-center gap-1.5 text-sm font-bold text-[var(--sq-burgundy)]"><Icon size={14} />{label}</span>{theme === id && <Check size={15} className="text-[var(--sq-sage)]" />}</div>
+                <p className="mt-1 text-[10px] text-[var(--sq-text-muted)]">{detail}</p>
+              </button>)}
+            </div>
+            <label className="mt-5 flex cursor-pointer items-center justify-between gap-4 rounded-2xl bg-[var(--sq-ivory)] p-4">
+              <span><span className="block text-sm font-bold text-[var(--sq-burgundy)]">Reduce motion</span><span className="mt-0.5 block text-xs text-[var(--sq-text-muted)]">Tone down movement and transitions.</span></span>
+              <input type="checkbox" checked={reduceMotion} onChange={(event) => applyMotion(event.target.checked)} className="h-4 w-4 accent-[var(--sq-burgundy)]" />
+            </label>
+            <div className="mt-5">
+              <p className="mb-2 text-sm font-bold text-[var(--sq-burgundy)]">Open SproutQuest on</p>
+              <div className="grid grid-cols-2 gap-2">
+                {[{ id: 'dashboard', label: 'Dashboard', detail: 'Your daily overview' }, { id: 'garden', label: 'My Garden', detail: 'Go straight to the grove' }].map((option) => <button key={option.id} type="button" onClick={() => applyStartPage(option.id)} aria-pressed={startPage === option.id} className={`rounded-xl border p-3 text-left transition ${startPage === option.id ? 'border-[var(--sq-gold)] bg-[var(--sq-gold-soft)]' : 'border-[var(--sq-border)] bg-[var(--sq-cream)] hover:border-[var(--sq-sage)]'}`}><span className="block text-xs font-bold text-[var(--sq-burgundy)]">{option.label}</span><span className="mt-1 block text-[10px] text-[var(--sq-text-muted)]">{option.detail}</span></button>)}
+              </div>
+            </div>
+          </section>
+
+          <section className="rounded-[26px] border border-[var(--sq-border)] bg-[var(--sq-cream)] p-5 shadow-[var(--sq-shadow-soft)] sm:p-6">
+            <div className="mb-5 flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-2xl bg-[var(--sq-sage-soft)] text-[var(--sq-sage)]"><UserRound size={18} /></div><div><h2 className="font-display text-xl font-semibold text-[var(--sq-burgundy)]">Profile information</h2><p className="text-xs text-[var(--sq-text-muted)]">Your name is shown around your garden.</p></div></div>
+            <form onSubmit={save} className="space-y-4">
+              {error && <p role="alert" className="text-sm text-[var(--sq-error)]">{error}</p>}
+              {message && <p role="status" className="flex items-center gap-2 text-sm font-semibold text-[var(--sq-sage)]"><Check size={15} />{message}</p>}
+              <label className="block"><span className="mb-1.5 block text-xs font-bold text-[var(--sq-burgundy)]">Display name</span><input value={name} onChange={(event) => setName(event.target.value)} disabled={loading || saving} maxLength={60} required className="sq-input w-full px-4 py-3 text-sm disabled:opacity-60" /></label>
+              <label className="block"><span className="mb-1.5 block text-xs font-bold text-[var(--sq-burgundy)]">Email address</span><input value={email} readOnly className="w-full cursor-not-allowed rounded-xl border border-[var(--sq-border)] bg-[var(--sq-ivory)] px-4 py-3 text-sm text-[var(--sq-text-muted)]" /></label>
+              <button type="submit" disabled={loading || saving || !name.trim()} className="sq-button-primary inline-flex items-center gap-2 px-5 py-3 text-sm disabled:opacity-50"><Save size={15} />{saving ? 'Saving…' : 'Save profile'}</button>
+            </form>
+          </section>
+        </div>
+
+        <aside className="sq-surface-raised h-fit p-5 sm:p-6">
+          <div className="mb-4 flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-2xl bg-[var(--sq-gold-soft)] text-[var(--sq-gold)]"><BookOpen size={18} /></div><div><h2 className="font-display text-xl font-semibold text-[var(--sq-burgundy)]">The Chronicles</h2><p className="text-xs text-[var(--sq-text-muted)]">The story behind your garden.</p></div></div>
+          <p className="text-sm leading-6 text-[var(--sq-text-muted)]">The valley has a history, and your habits are writing its next chapter. You can revisit the prologue whenever you like.</p>
+          <button type="button" onClick={() => window.dispatchEvent(new Event('sproutquest:replay-story'))} className="sq-button-secondary mt-5 inline-flex items-center gap-2 px-4 py-2.5 text-xs"><WandSparkles size={14} /> Replay the story</button>
+          <div className="mt-7 border-t border-[var(--sq-border)] pt-5"><p className="text-[10px] font-bold tracking-[.16em] text-[var(--sq-text-muted)]">LOCAL PREFERENCES</p><p className="mt-2 text-xs leading-5 text-[var(--sq-text-muted)]">Theme, motion and start-page choices are saved in this browser. Your profile name is saved to your SproutQuest account.</p></div>
+        </aside>
+      </section>
+    </PageLayout>
+  );
+}

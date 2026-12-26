@@ -1,12 +1,25 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Flower2, Sprout, Flame, Sparkles, RefreshCw, Leaf } from 'lucide-react';
+import { Flame, Flower2, Leaf, RefreshCw, Sparkles, Sprout } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
-import GardenScene from '../components/GardenScene';
+import IsometricGrove from '../components/IsometricGrove';
+import CustomGarden from '../components/CustomGarden';
 import { getCompletionStatusMessage } from '../data/mockData';
 import { getLocalDateString, habitsApi } from '../services/api';
 
-function StatCard({ icon: Icon, label, value, detail }) {
-  return <div className="rounded-2xl border border-[var(--sq-border)] bg-[var(--sq-cream)] p-4 shadow-[var(--sq-shadow-soft)]"><div className="flex items-center gap-2 text-[var(--sq-text-muted)]"><Icon className="h-4 w-4 text-[var(--sq-terracotta)]" /><span className="text-xs font-semibold">{label}</span></div><p className="mt-2 font-display text-2xl font-bold text-[var(--sq-burgundy)]">{value}</p><p className="mt-0.5 text-xs text-[var(--sq-text-muted)]">{detail}</p></div>;
+function Stat({ icon: Icon, label, value, detail }) {
+  return (
+    <div className="group relative overflow-hidden rounded-[22px] border border-[#CBD5C0] bg-[linear-gradient(145deg,#FBFAF2_0%,#EEF1E6_100%)] p-4 shadow-[0_10px_28px_-22px_rgba(24,61,48,.38)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_16px_30px_-22px_rgba(24,61,48,.5)] sm:p-5">
+      <div className="absolute -right-4 -top-5 h-20 w-20 rounded-full bg-[#B8C49A]/20 transition group-hover:scale-125"/>
+      <div className="relative flex items-center justify-between gap-2">
+        <span className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#687665]">{label}</span>
+        <span className="grid h-9 w-9 place-items-center rounded-xl border border-[#CBD5C0] bg-[#E2E9D8] text-[#365B43]"><Icon size={17}/></span>
+      </div>
+      <p className="relative mt-3 font-display text-3xl font-semibold tracking-tight text-[#183D30]">{value}</p>
+      <p className="relative mt-1 text-[11px] leading-4 text-[#687665]">{detail}</p>
+      <div className="absolute bottom-0 left-0 h-1 w-full bg-gradient-to-r from-[#718B63] via-[#B8C49A] to-transparent"/>
+    </div>
+  );
 }
 
 export default function Garden() {
@@ -14,53 +27,73 @@ export default function Garden() {
   const [habits, setHabits] = useState([]);
   const [progress, setProgress] = useState({ totalGrowthPoints: 0, currentStreak: 0 });
   const [isLoading, setIsLoading] = useState(true);
+  const [busyHabitId, setBusyHabitId] = useState(null);
   const [error, setError] = useState('');
 
-  const loadGarden = useCallback(async () => {
-    setIsLoading(true);
-    setError('');
+  const loadGarden = useCallback(async ({ quiet = false } = {}) => {
+    if (!quiet) setIsLoading(true);
     try {
       const [habitsResponse, progressResponse] = await Promise.all([habitsApi.list(today), habitsApi.getProgress(today)]);
-      setHabits(habitsResponse.habits || []);
-      setProgress({ totalGrowthPoints: progressResponse.progress?.totalGrowthPoints || 0, currentStreak: progressResponse.progress?.currentStreak || 0 });
+      setHabits(Array.isArray(habitsResponse.habits) ? habitsResponse.habits : []);
+      setProgress(progressResponse.progress || { totalGrowthPoints: 0, currentStreak: 0 });
+      setError('');
     } catch (err) {
       setError(err.message || 'Your garden could not be loaded. Please try again.');
     } finally {
-      setIsLoading(false);
+      if (!quiet) setIsLoading(false);
     }
   }, [today]);
 
   useEffect(() => { loadGarden(); }, [loadGarden]);
 
+  const handleToggleHabit = async (habitId) => {
+    const habit = habits.find((item) => item.id === habitId);
+    if (!habit || busyHabitId) return;
+    setBusyHabitId(habitId);
+    setError('');
+    try {
+      if (habit.completed) await habitsApi.undoCompletion(habitId, today);
+      else await habitsApi.complete(habitId, today);
+      await loadGarden({ quiet: true });
+    } catch (err) {
+      setError(err.message || 'Could not tend this plant. Please try again.');
+    } finally {
+      setBusyHabitId(null);
+    }
+  };
+
   const completedCount = habits.filter((habit) => habit.completed).length;
-  const totalCount = habits.length;
-  const allCompleted = totalCount > 0 && completedCount === totalCount;
-  const statusMessage = getCompletionStatusMessage(completedCount, totalCount);
+  const statusMessage = getCompletionStatusMessage(completedCount, habits.length);
 
-  return <div className="min-h-screen flex bg-[var(--sq-ivory)] text-[var(--sq-text)] overflow-x-hidden">
-    <Sidebar />
-    <main className="min-w-0 flex-1 px-4 py-5 pb-24 sm:px-6 lg:px-8 lg:py-7 md:pb-8">
-      <div className="mx-auto max-w-[1320px] space-y-6">
-        <header className="flex flex-wrap items-end justify-between gap-4"><div><div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[var(--sq-gold)]/50 bg-[var(--sq-gold-soft)] px-3 py-1 text-xs font-bold text-[var(--sq-burgundy)]"><Leaf className="h-3.5 w-3.5" />YOUR PERSONAL GROWING SPACE</div><h1 className="font-display text-3xl font-bold text-[var(--sq-burgundy)] sm:text-4xl">My Garden</h1><p className="mt-1 max-w-2xl text-sm text-[var(--sq-text-muted)]">Every completed habit helps your little world grow. Keep showing up and watch it bloom.</p></div><button type="button" onClick={loadGarden} disabled={isLoading} className="inline-flex items-center gap-2 rounded-xl border border-[var(--sq-border)] bg-[var(--sq-cream)] px-3 py-2 text-sm font-semibold text-[var(--sq-burgundy)] shadow-[var(--sq-shadow-soft)] transition-colors hover:bg-[var(--sq-cream-hover)] disabled:cursor-wait disabled:opacity-60"><RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />Refresh garden</button></header>
+  return (
+    <div className="sq-page-backdrop flex min-h-screen overflow-x-hidden text-[var(--sq-text)]">
+      <Sidebar />
+      <main className="min-w-0 flex-1 px-4 py-6 pb-24 sm:px-7 lg:px-10 lg:py-9 md:pb-8">
+        <div className="mx-auto max-w-[1320px] space-y-8">
+          <header className="relative flex flex-wrap items-end justify-between gap-4 overflow-hidden rounded-[28px] border border-[#CBD5C0] bg-[linear-gradient(120deg,#E5EBDD_0%,#F6F3E7_58%,#E8E8D6_100%)] px-5 py-6 shadow-[0_14px_34px_-25px_rgba(24,61,48,.35)] sm:px-7 sm:py-8">
+            <div>
+              <p className="mb-2 text-[10px] font-extrabold tracking-[.22em] text-[#718B63]">YOUR LITTLE CORNER OF THE WORLD</p>
+              <h1 className="font-display text-4xl font-semibold tracking-tight text-[#183D30] sm:text-5xl">My Garden</h1>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687665]">A living record of the promises you keep. Choose a plant to tend it with today’s habit.</p>
+            </div>
+            <button type="button" onClick={() => loadGarden()} disabled={isLoading} className="inline-flex items-center gap-2 rounded-full border border-[#B8C49A] bg-[#FBFAF2]/85 px-4 py-2.5 text-xs font-bold text-[#183D30] shadow-sm transition hover:border-[#718B63] hover:bg-white disabled:opacity-50"><RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} /> Refresh</button>
+          </header>
 
-        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <StatCard icon={Sparkles} label="Growth points" value={progress.totalGrowthPoints.toLocaleString()} detail="Earned from completed habits" />
-          <StatCard icon={Flame} label="Current streak" value={`${progress.currentStreak} days`} detail="Your consistency, day by day" />
-          <StatCard icon={Flower2} label="Today's blooms" value={`${completedCount}/${totalCount}`} detail="Habits completed today" />
-          <StatCard icon={Sprout} label="Growing habits" value={totalCount} detail="Your active garden plots" />
-        </section>
-
-        {error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--sq-error)]/25 bg-[var(--sq-cream)] px-4 py-3 text-sm text-[var(--sq-error)]"><span>{error}</span><button type="button" onClick={loadGarden} className="font-bold underline underline-offset-2">Try again</button></div>}
-
-        {isLoading ? <div className="rounded-[26px] border border-[var(--sq-border)] bg-[var(--sq-cream)] px-6 py-16 text-center shadow-[var(--sq-shadow-card)]"><Sprout className="mx-auto h-8 w-8 animate-pulse text-[var(--sq-sage)]" /><p className="mt-3 font-semibold text-[var(--sq-burgundy)]">Checking on your plants...</p></div> : habits.length === 0 ? <div className="rounded-[26px] border border-[var(--sq-border)] bg-[var(--sq-cream)] px-6 py-14 text-center shadow-[var(--sq-shadow-card)]"><Sprout className="mx-auto h-10 w-10 text-[var(--sq-sage)]" /><h2 className="mt-3 font-display text-2xl font-bold text-[var(--sq-burgundy)]">A fresh patch of earth</h2><p className="mx-auto mt-2 max-w-md text-sm text-[var(--sq-text-muted)]">You haven't added any habits yet. Head to your dashboard and plant your first one.</p><a href="/" className="mt-5 inline-flex rounded-xl bg-[var(--sq-burgundy)] px-4 py-2.5 text-sm font-semibold text-[var(--sq-ivory)] transition-colors hover:bg-[var(--sq-dark-wine)]">Go to dashboard</a></div> : <>
-          <GardenScene habits={habits.slice(0, 6)} growthPoints={progress.totalGrowthPoints} statusMessage={statusMessage} allCompleted={allCompleted} />
-          {habits.length > 6 && <p className="text-center text-xs text-[var(--sq-text-muted)]">The illustrated island shows six plots. All {habits.length} habits are tracked below.</p>}
-          <section className="rounded-[26px] border border-[var(--sq-border)] bg-[var(--sq-cream)] p-4 shadow-[var(--sq-shadow-card)] sm:p-5">
-            <div className="mb-4 flex items-center justify-between gap-3"><div><h2 className="font-display text-xl font-bold text-[var(--sq-burgundy)]">Your growing habits</h2><p className="mt-0.5 text-xs text-[var(--sq-text-muted)]">Each plot reflects today's completion status.</p></div><span className="rounded-full bg-[var(--sq-sage-soft)] px-3 py-1 text-xs font-bold text-[var(--sq-burgundy)]">{completedCount} blooming</span></div>
-            <div className="grid gap-2 sm:grid-cols-2">{habits.map((habit) => <div key={habit.id} className="flex min-w-0 items-center gap-3 rounded-2xl border border-[var(--sq-border)] bg-[var(--sq-ivory)]/70 p-3"><span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${habit.completed ? 'bg-[var(--sq-sage-soft)] text-[var(--sq-sage)]' : 'bg-[var(--sq-blush)]/40 text-[var(--sq-terracotta)]'}`}>{habit.completed ? <Flower2 className="h-4 w-4" /> : <Sprout className="h-4 w-4" />}</span><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-[var(--sq-burgundy)]">{habit.title}</p><p className="truncate text-xs text-[var(--sq-text-muted)]">{habit.target}</p></div><span className={`shrink-0 text-[10px] font-bold uppercase tracking-wide ${habit.completed ? 'text-[var(--sq-sage)]' : 'text-[var(--sq-text-muted)]'}`}>{habit.completed ? 'Bloomed' : 'Growing'}</span></div>)}</div>
+          <section className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+            <Stat icon={Sparkles} label="Growth" value={progress.totalGrowthPoints?.toLocaleString?.() || 0} detail="Points from completed habits" />
+            <Stat icon={Flame} label="Streak" value={`${progress.currentStreak || 0} days`} detail="Days in a row you showed up" />
+            <Stat icon={Flower2} label="Today" value={`${completedCount}/${habits.length}`} detail="Habits completed today" />
+            <Stat icon={Sprout} label="Plants" value={habits.length} detail="One plant for each habit" />
           </section>
-        </>}
-      </div>
-    </main>
-  </div>;
+
+          {error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--sq-error)]/30 bg-[var(--sq-cream)] px-4 py-3 text-sm text-[var(--sq-error)]"><span>{error}</span><button type="button" onClick={() => loadGarden()} className="font-bold underline">Retry</button></div>}
+
+          {isLoading ? <div className="rounded-3xl border border-[var(--sq-border)] bg-[var(--sq-cream)] p-16 text-center text-sm text-[var(--sq-text-muted)]"><Sprout className="mx-auto mb-3 animate-pulse" size={28} />The grove is waking up…</div> : habits.length === 0 ? <div className="rounded-3xl border border-dashed border-[var(--sq-border-strong)] bg-[var(--sq-cream)] px-6 py-16 text-center"><Leaf className="mx-auto mb-3 text-[var(--sq-sage)]" size={34} /><h2 className="font-display text-2xl font-semibold text-[var(--sq-burgundy)]">Plant your first seed</h2><p className="mx-auto mt-2 max-w-md text-sm text-[var(--sq-text-muted)]">Add a habit and it will become a plant in your grove. Every completed day helps it grow.</p><Link to="/habits" className="mt-5 inline-flex rounded-full bg-[var(--sq-burgundy)] px-5 py-3 text-sm font-bold text-[var(--sq-ivory)] transition hover:bg-[var(--sq-dark-wine)]">Create a habit</Link></div> : <IsometricGrove habits={habits} growthPoints={progress.totalGrowthPoints || 0} statusMessage={statusMessage} onToggleHabit={handleToggleHabit} busyHabitId={busyHabitId} />}
+
+          <CustomGarden growthPoints={progress.totalGrowthPoints || 0} />
+          <p className="flex items-center gap-2 text-xs text-[var(--sq-text-muted)]"><Leaf size={13} /> Your habit grove grows as you complete habits. Your flower garden is yours to arrange, and planted flowers can always be returned to your collection.</p>
+        </div>
+      </main>
+    </div>
+  );
 }
