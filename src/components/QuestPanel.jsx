@@ -54,13 +54,13 @@ export default function QuestPanel({
   return (
     <section
       aria-label="Today's Quests"
-      className="relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-[#CBD5C0] bg-[radial-gradient(circle_at_100%_0%,rgba(198,174,133,.18),transparent_34%),linear-gradient(145deg,#FBFAF2_0%,#F0F2E8_100%)] p-4 shadow-[0_12px_32px_-22px_rgba(68,43,33,.45)] sm:p-5"
+      className="relative flex flex-col justify-between overflow-hidden rounded-[28px] border border-[#CBD5C0] bg-[linear-gradient(145deg,#FBFAF2_0%,#EEF2E7_100%)] p-4 shadow-[0_18px_42px_-28px_rgba(24,61,48,.42)] sm:p-5"
     >
       <div>
         {/* Panel Header */}
         <div className="mb-3 flex items-center justify-between gap-2">
           <div>
-            <h2 className="font-display text-xl font-semibold leading-tight text-[#183D30]">
+            <h2 className="font-display text-2xl font-semibold leading-tight text-[#183D30]">
               Today&apos;s Quests
             </h2>
             <p className="mt-0.5 text-xs font-medium text-[#687665] sm:text-sm">
@@ -74,7 +74,7 @@ export default function QuestPanel({
               setIsAdding((prev) => !prev);
               setAddError('');
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--sq-burgundy)] hover:bg-[var(--sq-dark-wine)] text-[var(--sq-ivory)] font-semibold text-xs sm:text-sm transition-colors cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#183D30] hover:bg-[#365B43] text-[#F4F2E6] font-semibold text-xs sm:text-sm transition-colors cursor-pointer shadow-xs"
           >
             {isAdding ? (
               <>
@@ -131,7 +131,7 @@ export default function QuestPanel({
                   }}
                   placeholder="Quest name (e.g., Stretch)"
                   maxLength={120}
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--sq-cream)] border border-[var(--sq-border)] text-sm text-[var(--sq-text)] placeholder:text-[var(--sq-text-muted)]/70 focus:outline-none focus:border-[var(--sq-burgundy)]"
+                  className="w-full px-3 py-2 rounded-xl bg-[var(--sq-cream)] border border-[var(--sq-border)] text-sm text-[var(--sq-text)] placeholder:text-[var(--sq-text-muted)]/70 focus:outline-none focus:border-[#718B63]"
                   autoFocus
                 />
                 <div className="flex gap-2">
@@ -146,7 +146,7 @@ export default function QuestPanel({
                   <button
                     type="submit"
                     disabled={isSubmittingNew}
-                    className="px-4 py-2 rounded-xl bg-[var(--sq-wine)] hover:bg-[var(--sq-burgundy)] disabled:opacity-60 text-[var(--sq-ivory)] font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-[#365B43] hover:bg-[#183D30] disabled:opacity-60 text-[#F4F2E6] font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
                   >
                     {isSubmittingNew ? 'Planting...' : 'Plant'}
                   </button>
@@ -173,8 +173,8 @@ export default function QuestPanel({
           </div>
         ) : habits.length === 0 ? (
           <div className="py-8 px-4 text-center rounded-2xl bg-[var(--sq-ivory)]/60 border border-dashed border-[var(--sq-border-strong)]">
-            <Sprout className="w-7 h-7 mx-auto text-[var(--sq-dusty-rose)] mb-2" />
-            <p className="font-display font-bold text-sm text-[var(--sq-burgundy)]">
+            <Sprout className="w-7 h-7 mx-auto text-[#718B63] mb-2" />
+            <p className="font-display font-bold text-sm text-[#183D30]">
               No quests planted yet.
             </p>
             <p className="text-xs text-[var(--sq-text-muted)] mt-1">
@@ -199,7 +199,7 @@ export default function QuestPanel({
 
       {/* Footer Celebration Hint */}
       {totalCount > 0 && percentage === 100 && (
-        <div className="mt-4 pt-3 border-t border-[var(--sq-border)] flex items-center gap-2 text-xs font-semibold text-[var(--sq-burgundy)]">
+        <div className="mt-4 pt-3 border-t border-[var(--sq-border)] flex items-center gap-2 text-xs font-semibold text-[#183D30]">
           <Sparkles className="w-4 h-4 text-[var(--sq-gold)]" />
           <span>Certified garden legend. All quests cleared!</span>
         </div>
