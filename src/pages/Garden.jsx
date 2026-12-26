@@ -8,7 +8,18 @@ import { getCompletionStatusMessage } from '../data/mockData';
 import { getLocalDateString, habitsApi } from '../services/api';
 
 function Stat({ icon: Icon, label, value, detail }) {
-  return <div className="border-b border-[var(--sq-border)] py-3 sm:border-b-0 sm:border-l sm:pl-5 first:border-l-0 first:pl-0"><div className="flex items-center gap-2 text-[var(--sq-text-muted)]"><Icon size={15} /><span className="text-[10px] font-bold uppercase tracking-[.13em]">{label}</span></div><p className="mt-1 font-display text-2xl font-semibold text-[var(--sq-burgundy)]">{value}</p><p className="text-[11px] text-[var(--sq-text-muted)]">{detail}</p></div>;
+  return (
+    <div className="group relative overflow-hidden rounded-[22px] border border-[#CBD5C0] bg-[linear-gradient(145deg,#FBFAF2_0%,#EEF1E6_100%)] p-4 shadow-[0_10px_28px_-22px_rgba(24,61,48,.38)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_16px_30px_-22px_rgba(24,61,48,.5)] sm:p-5">
+      <div className="absolute -right-4 -top-5 h-20 w-20 rounded-full bg-[#B8C49A]/20 transition group-hover:scale-125"/>
+      <div className="relative flex items-center justify-between gap-2">
+        <span className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#687665]">{label}</span>
+        <span className="grid h-9 w-9 place-items-center rounded-xl border border-[#CBD5C0] bg-[#E2E9D8] text-[#365B43]"><Icon size={17}/></span>
+      </div>
+      <p className="relative mt-3 font-display text-3xl font-semibold tracking-tight text-[#183D30]">{value}</p>
+      <p className="relative mt-1 text-[11px] leading-4 text-[#687665]">{detail}</p>
+      <div className="absolute bottom-0 left-0 h-1 w-full bg-gradient-to-r from-[#718B63] via-[#B8C49A] to-transparent"/>
+    </div>
+  );
 }
 
 export default function Garden() {
@@ -55,20 +66,20 @@ export default function Garden() {
   const statusMessage = getCompletionStatusMessage(completedCount, habits.length);
 
   return (
-    <div className="flex min-h-screen overflow-x-hidden bg-[var(--sq-ivory)] text-[var(--sq-text)]">
+    <div className="sq-page-backdrop flex min-h-screen overflow-x-hidden text-[var(--sq-text)]">
       <Sidebar />
       <main className="min-w-0 flex-1 px-4 py-6 pb-24 sm:px-7 lg:px-10 lg:py-9 md:pb-8">
-        <div className="mx-auto max-w-[1280px] space-y-7">
-          <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="mx-auto max-w-[1320px] space-y-8">
+          <header className="relative flex flex-wrap items-end justify-between gap-4 overflow-hidden rounded-[28px] border border-[#CBD5C0] bg-[linear-gradient(120deg,#E5EBDD_0%,#F6F3E7_58%,#E8E8D6_100%)] px-5 py-6 shadow-[0_14px_34px_-25px_rgba(24,61,48,.35)] sm:px-7 sm:py-8">
             <div>
-              <p className="mb-2 text-[10px] font-bold tracking-[.2em] text-[var(--sq-sage)]">YOUR LITTLE CORNER OF THE WORLD</p>
-              <h1 className="font-display text-4xl font-semibold tracking-tight text-[var(--sq-burgundy)] sm:text-5xl">My Garden</h1>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-[var(--sq-text-muted)]">A living record of the promises you keep. Choose a plant to tend it with today’s habit.</p>
+              <p className="mb-2 text-[10px] font-extrabold tracking-[.22em] text-[#718B63]">YOUR LITTLE CORNER OF THE WORLD</p>
+              <h1 className="font-display text-4xl font-semibold tracking-tight text-[#183D30] sm:text-5xl">My Garden</h1>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[#687665]">A living record of the promises you keep. Choose a plant to tend it with today’s habit.</p>
             </div>
-            <button type="button" onClick={() => loadGarden()} disabled={isLoading} className="inline-flex items-center gap-2 rounded-full border border-[var(--sq-border)] bg-[var(--sq-cream)] px-4 py-2.5 text-xs font-bold text-[var(--sq-burgundy)] transition hover:border-[var(--sq-gold)] disabled:opacity-50"><RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} /> Refresh</button>
+            <button type="button" onClick={() => loadGarden()} disabled={isLoading} className="inline-flex items-center gap-2 rounded-full border border-[#B8C49A] bg-[#FBFAF2]/85 px-4 py-2.5 text-xs font-bold text-[#183D30] shadow-sm transition hover:border-[#718B63] hover:bg-white disabled:opacity-50"><RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} /> Refresh</button>
           </header>
 
-          <section className="grid grid-cols-2 gap-x-5 sm:grid-cols-4">
+          <section className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
             <Stat icon={Sparkles} label="Growth" value={progress.totalGrowthPoints?.toLocaleString?.() || 0} detail="Points from completed habits" />
             <Stat icon={Flame} label="Streak" value={`${progress.currentStreak || 0} days`} detail="Days in a row you showed up" />
             <Stat icon={Flower2} label="Today" value={`${completedCount}/${habits.length}`} detail="Habits completed today" />
