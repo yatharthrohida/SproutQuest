@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import PageLayout from '../components/PageLayout';
 import { flowersApi, walletApi } from '../services/api';
 
-const FLOWER_ART = { 'Pink Peony': '🌸', 'Violet Iris': '🪻', 'Golden Lily': '🌼', Moonflower: '🌙' };
+const FLOWER_ART = { 'Pink Peony': '🌸', 'Violet Iris': '🪻', 'Golden Lily': '🌼', Moonflower: '🌙', Bluebell: '🔹', Lavender: '💜', 'Cherry Blossom': '🌸', 'Firefly Orchid': '🪷', 'Starlight Lotus': '✨', 'Frost Fern': '❄️', Sunpetal: '🌻', 'Aurora Rose': '🌹' };
 
 export default function FlowerShop() {
   const [flowers, setFlowers] = useState([]);
