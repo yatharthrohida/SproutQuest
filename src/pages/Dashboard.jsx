@@ -290,7 +290,7 @@ export default function Dashboard() {
   const statusMessage = getCompletionStatusMessage(completedCount, totalCount);
 
   return (
-    <div className="relative min-h-screen flex overflow-x-hidden bg-[radial-gradient(ellipse_at_75%_8%,#E9DDC9_0%,transparent_34%),linear-gradient(135deg,#F7F0E5_0%,#EFE5D7_55%,#F8F1E9_100%)] text-[var(--sq-text)]">
+    <div className="relative sq-page-backdrop min-h-screen flex overflow-x-hidden text-[var(--sq-text)]">
       <Sidebar />
 
       <main className="relative isolate flex-1 min-w-0 overflow-x-hidden px-4 py-5 pb-24 sm:px-6 lg:px-8 lg:py-7 md:pb-8">
