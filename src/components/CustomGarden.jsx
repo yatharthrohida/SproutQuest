@@ -44,7 +44,8 @@ export default function CustomGarden() {
       const spots = [{x:25,y:35},{x:50,y:25},{x:75,y:38},{x:35,y:65},{x:65,y:68},{x:50,y:48}];
       const spot = spots[index % spots.length];
       const result = await gardenApi.plant(flowerId, spot.x, spot.y);
-      setPlants((current) => [...current, result.plant]);
+      const chosenFlower = inventory.find((flower) => flower.id === flowerId);
+      setPlants((current) => [...current, { ...result.plant, name: chosenFlower?.name || 'Flower' }]);
       setInventory((current) => current.map((flower) => flower.id === flowerId ? { ...flower, quantity: Math.max(0, Number(flower.quantity) - 1) } : flower));
       setSelectedId(result.plant.id);
       setNotice('Your flower has been planted!');
