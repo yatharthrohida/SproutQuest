@@ -40,7 +40,7 @@ export default function PlantUnlockCard({ streakDays = NEXT_PLANT_UNLOCK.current
   return (
     <section
       aria-label="Next Plant Unlock"
-      className="bg-[var(--sq-cream)] rounded-[24px] border border-[var(--sq-border)] p-4 sm:p-5 shadow-[var(--sq-shadow-card)]"
+      className="relative overflow-hidden rounded-[24px] border border-[#D8C7AF] bg-[linear-gradient(145deg,#FBF4E8_0%,#EFE1CE_100%)] p-4 shadow-[0_12px_32px_-22px_rgba(68,43,33,.4)] sm:p-5"
     >
       <div className="flex items-center gap-4">
         <CherryBlossomPreview />
