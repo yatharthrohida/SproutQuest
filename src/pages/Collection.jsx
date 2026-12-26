@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import PageLayout from '../components/PageLayout';
 import { flowersApi } from '../services/api';
 
-const FLOWER_ART = { 'Pink Peony': '🌸', 'Violet Iris': '🪻', 'Golden Lily': '🌼', Moonflower: '🌙' };
+const FLOWER_ART = { 'Pink Peony': '🌸', 'Violet Iris': '🪻', 'Golden Lily': '🌼', Moonflower: '🌙', Bluebell: '🔹', Lavender: '💜', 'Cherry Blossom': '🌸', 'Firefly Orchid': '🪷', 'Starlight Lotus': '✨', 'Frost Fern': '❄️', Sunpetal: '🌻', 'Aurora Rose': '🌹' };
 const RARITY_ORDER = { common: 0, uncommon: 1, rare: 2, epic: 3, legendary: 4 };
 const RARITY_STYLE = {
   common: 'border-[#D9DDCC] bg-[#EEF2E7] text-[#687665]',
