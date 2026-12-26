@@ -297,3 +297,38 @@ button:not(:disabled) { cursor: pointer; }
 .sq-heat-2 { background: var(--sq-heat-2); }
 .sq-heat-3 { background: var(--sq-heat-3); }
 .sq-heat-4 { background: var(--sq-heat-4); }
+
+
+/* Bring legacy hard-coded botanical cards into the selected appearance too. */
+:root[data-theme="meadow"] [class~="bg-[#FBFAF2]"],
+:root[data-theme="meadow"] [class~="bg-[#FBFAF2]/80"] { background-color: var(--sq-cream) !important; }
+:root[data-theme="meadow"] [class~="bg-[#EEF2E7]"],
+:root[data-theme="meadow"] [class~="bg-[#E2E9D8]"] { background-color: var(--sq-sage-soft) !important; }
+:root[data-theme="meadow"] [class~="text-[#183D30]"],
+:root[data-theme="meadow"] [class~="text-[#365B43]"] { color: var(--sq-burgundy) !important; }
+:root[data-theme="meadow"] [class~="text-[#687665]"] { color: var(--sq-text-muted) !important; }
+:root[data-theme="meadow"] [class~="border-[#CBD5C0]"],
+:root[data-theme="meadow"] [class~="border-[#D9DDCC]"] { border-color: var(--sq-border) !important; }
+
+:root[data-theme="moonlit"] [class~="bg-[#FBFAF2]"],
+:root[data-theme="moonlit"] [class~="bg-[#FBFAF2]/80"],
+:root[data-theme="moonlit"] [class~="bg-[#F4F2E8]"],
+:root[data-theme="moonlit"] [class~="bg-[#F0F0E4]"],
+:root[data-theme="moonlit"] [class~="bg-[#EEF2E7]"],
+:root[data-theme="moonlit"] [class~="bg-[#EAECE2]"],
+:root[data-theme="moonlit"] [class~="bg-[#E2E9D8]"] {
+  background-color: #292D38 !important;
+}
+:root[data-theme="moonlit"] [class~="text-[#183D30]"],
+:root[data-theme="moonlit"] [class~="text-[#365B43]"],
+:root[data-theme="moonlit"] [class~="text-[#496B4C]"],
+:root[data-theme="moonlit"] [class~="text-[#687665]"],
+:root[data-theme="moonlit"] [class~="text-[#8A9584]"] {
+  color: #E5DDEB !important;
+}
+:root[data-theme="moonlit"] [class~="border-[#CBD5C0]"],
+:root[data-theme="moonlit"] [class~="border-[#D9DDCC]"],
+:root[data-theme="moonlit"] [class~="border-[#BEC8B1]"] {
+  border-color: #4A405C !important;
+}
+:root[data-theme="moonlit"] [class~="bg-[#E2EFF0]"] { background-color: #343849 !important; }
