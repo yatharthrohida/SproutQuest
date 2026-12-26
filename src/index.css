@@ -170,7 +170,7 @@ button:not(:disabled) { cursor: pointer; }
 .sq-button-primary {
   border: 1px solid var(--sq-burgundy);
   border-radius: 999px;
-  background: var(--sq-forest);
+  background: var(--sq-burgundy);
   color: var(--sq-text-on-dark);
   font-weight: 700;
   transition: background-color .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease;
