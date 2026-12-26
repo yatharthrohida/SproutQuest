@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Upload } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
 import DashboardHeader from '../components/DashboardHeader';
-import GardenScene from '../components/GardenScene';
+import IsometricGrove from '../components/IsometricGrove';
 import QuestPanel from '../components/QuestPanel';
 import WeeklyActivity from '../components/WeeklyActivity';
 import PlantUnlockCard from '../components/PlantUnlockCard';
@@ -345,12 +345,14 @@ export default function Dashboard() {
           <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[1.15fr_.9fr] xl:gap-6">
             {/* Left Column (~60%): Garden + Weekly Activity */}
             <div className="min-w-0 space-y-5">
-              <GardenScene
+              <IsometricGrove
                 habits={habits}
                 growthPoints={progress.totalGrowthPoints}
                 statusMessage={statusMessage}
                 rewards={rewards}
                 allCompleted={allCompleted}
+                onToggleHabit={handleToggleHabit}
+                busyHabitId={busyHabitId}
               />
               <WeeklyActivity weeklyActivity={progress.weeklyActivity} />
             </div>
