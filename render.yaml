@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: sproutquest
+    runtime: node
+    plan: free
+    branch: feature/phase-4-collection-achievements
+    buildCommand: npm install && npm --prefix server install && npm run build
+    startCommand: npm --prefix server start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: CLIENT_URL
+        sync: false
