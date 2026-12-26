@@ -215,3 +215,85 @@ button:not(:disabled) { cursor: pointer; }
 .sq-ripple { transform-box: fill-box; transform-origin: center; animation: sq-ripple 3.6s ease-out infinite; }
 .sq-reduce-motion *, .sq-reduce-motion *::before, .sq-reduce-motion *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+
+
+/* Theme-aware analytics intensity scale. */
+:root {
+  --sq-heat-0: #F0F0E4;
+  --sq-heat-1: #DCE5D1;
+  --sq-heat-2: #B8C49A;
+  --sq-heat-3: #718B63;
+  --sq-heat-4: #183D30;
+}
+:root[data-theme="meadow"] {
+  /* Meadow is intentionally warmer and brighter than Forest. */
+  --sq-burgundy: #4B5D43;
+  --sq-wine: #6F8050;
+  --sq-dark-wine: #344532;
+  --sq-dusty-rose: #D88B5D;
+  --sq-blush: #F1D4BE;
+  --sq-sage: #87965A;
+  --sq-sage-soft: #E8E8C9;
+  --sq-ivory: #F3F0DF;
+  --sq-beige: #E8DFC6;
+  --sq-cream: #FFFEF6;
+  --sq-cream-hover: #F8F1DD;
+  --sq-gold: #C88A43;
+  --sq-gold-soft: #F7E8CB;
+  --sq-terracotta: #D27F5B;
+  --sq-text: #354333;
+  --sq-text-muted: #72785F;
+  --sq-text-on-dark: #FFF9E9;
+  --sq-text-on-dark-muted: #E5E4CA;
+  --sq-border: #E1D9BF;
+  --sq-border-strong: #C7BD9D;
+  --sq-heat-0: #F3F0DF;
+  --sq-heat-1: #F1D4BE;
+  --sq-heat-2: #D8B078;
+  --sq-heat-3: #9D8954;
+  --sq-heat-4: #4B5D43;
+}
+:root[data-theme="moonlit"] {
+  --sq-heat-0: #292D38;
+  --sq-heat-1: #4A405C;
+  --sq-heat-2: #76668B;
+  --sq-heat-3: #B28BAF;
+  --sq-heat-4: #E6B8CB;
+}
+
+/* Utility classes that use the dark-mode surface token as text need the
+   readable foreground token instead. Keep the surface token dark for buttons. */
+:root[data-theme="moonlit"] [class~="text-[var(--sq-burgundy)]"] {
+  color: var(--sq-text) !important;
+}
+:root[data-theme="moonlit"] [class~="text-[var(--sq-ivory)]"] {
+  color: var(--sq-text-on-dark) !important;
+}
+:root[data-theme="moonlit"] .sq-button-primary {
+  background: #55466D;
+  border-color: #8B739F;
+  color: #FFF7F2;
+}
+:root[data-theme="moonlit"] .sq-button-primary:hover:not(:disabled) {
+  background: #6A557F;
+  border-color: #A98DB8;
+}
+:root[data-theme="moonlit"] .sq-button-secondary {
+  background: #292D38;
+  color: #E9DFF3;
+  border-color: #62566F;
+}
+:root[data-theme="moonlit"] .sq-button-secondary:hover:not(:disabled) {
+  background: #3A3448;
+}
+:root[data-theme="moonlit"] .sq-input {
+  background: #292D38;
+  color: #F2EDE7;
+  border-color: #62566F;
+}
+.sq-heat-cell { border: 1px solid color-mix(in srgb, var(--sq-border) 65%, transparent); }
+.sq-heat-0 { background: var(--sq-heat-0); }
+.sq-heat-1 { background: var(--sq-heat-1); }
+.sq-heat-2 { background: var(--sq-heat-2); }
+.sq-heat-3 { background: var(--sq-heat-3); }
+.sq-heat-4 { background: var(--sq-heat-4); }
