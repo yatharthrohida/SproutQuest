@@ -8,7 +8,7 @@ import WeeklyActivity from '../components/WeeklyActivity';
 import PlantUnlockCard from '../components/PlantUnlockCard';
 import TodoCoinPanel from '../components/TodoCoinPanel';
 import { useAuth } from '../context/useAuth';
-import { getLocalDateString, habitsApi } from '../services/api';
+import { getLocalDateString, habitsApi, walletApi } from '../services/api';
 import {
   getCompletionStatusMessage,
   getDashboardGreeting,
@@ -43,6 +43,7 @@ export default function Dashboard() {
   const [initialHour] = useState(() => new Date().getHours());
 
   const [habits, setHabits] = useState([]);
+  const [coinBalance, setCoinBalance] = useState(0);
   const [progress, setProgress] = useState({
     totalGrowthPoints: 0,
     currentStreak: 0,
@@ -66,10 +67,12 @@ export default function Dashboard() {
 
   const refreshDashboard = useCallback(async () => {
     try {
-      const [habitsRes, progressRes] = await Promise.all([
+      const [habitsRes, progressRes, walletRes] = await Promise.all([
         habitsApi.list(todayDate),
         habitsApi.getProgress(todayDate),
+        walletApi.get(),
       ]);
+      setCoinBalance(walletRes.balance || 0);
       setHabits(habitsRes.habits || []);
       if (progressRes.progress) {
         setProgress({
@@ -91,12 +94,14 @@ export default function Dashboard() {
     let active = true;
     async function loadInitial() {
       try {
-        const [habitsRes, progressRes] = await Promise.all([
+        const [habitsRes, progressRes, walletRes] = await Promise.all([
           habitsApi.list(todayDate),
           habitsApi.getProgress(todayDate),
+          walletApi.get(),
         ]);
         if (!active) return;
         setHabits(habitsRes.habits || []);
+        setCoinBalance(walletRes.balance || 0);
         if (progressRes.progress) {
           setProgress({
             totalGrowthPoints: progressRes.progress.totalGrowthPoints || 0,
@@ -293,6 +298,7 @@ export default function Dashboard() {
           <DashboardHeader
             greeting={greeting}
             streakDays={progress.currentStreak}
+            coinBalance={coinBalance}
           />
 
           {/* Optional non-destructive import banner for legacy localStorage habits */}
@@ -349,7 +355,7 @@ export default function Dashboard() {
                 onEditHabit={handleEditHabit}
                 onDeleteHabit={handleDeleteHabit}
               />
-              <TodoCoinPanel />
+              <TodoCoinPanel onBalanceChange={setCoinBalance} />
               <PlantUnlockCard streakDays={progress.currentStreak} />
             </div>
           </div>
