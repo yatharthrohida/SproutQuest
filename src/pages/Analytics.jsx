@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Activity, CalendarDays, Flame, RefreshCw, Sparkles, Target, TrendingUp, ChevronLeft, ChevronRight, Sprout } from 'lucide-react';
+import { Activity, Flame, RefreshCw, Sparkles, Target, TrendingUp, Sprout } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import PageLayout from '../components/PageLayout';
 import { getLocalDateString, habitsApi } from '../services/api';
@@ -108,7 +108,7 @@ export default function Analytics() {
   }, [today]);
   const weekTotal = weekDates.reduce((sum, date) => sum + activityFor(date), 0);
   const monthTotal = currentMonthDays.reduce((sum, date) => sum + (date ? activityFor(date) : 0), 0);
-  const bestMonthDay = currentMonthDays.filter(Boolean).reduce((best, date) => activityFor(date) > activityFor(best) ? date : best, null);
+  const bestMonthDay = currentMonthDays.filter(Boolean).reduce((best, date) => !best || activityFor(date) > activityFor(best) ? date : best, null);
 
   const periodTitle = period === 'week' ? 'This week' : period === 'month' ? MONTHS[today.getMonth()] : `The ${today.getFullYear()} growing season`;
   const periodTotal = period === 'week' ? weekTotal : period === 'month' ? monthTotal : yearCompletions;
