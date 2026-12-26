@@ -155,7 +155,7 @@ export default function GardenScene({ habits = [], growthPoints = 0, statusMessa
             <div className="min-w-0"><p className="text-[10px] font-extrabold tracking-[.16em] text-[#8A715C]">TEND THIS PLANT · {species.name.toUpperCase()}</p><h3 className="truncate font-display text-xl font-semibold text-[#4A2D36]">{selected.title}</h3><p className="text-xs text-[#796552]">{selected.target} · {selected.completionCount || 0} days of care · {selected.completed ? 'Watered today' : 'Ready for today’s care'}</p></div>
           </div>
           {onToggleHabit ? <button type="button" disabled={busy} onClick={() => onToggleHabit(selected.id)} className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#5D4538] bg-[#5B3A40] px-5 py-3 text-sm font-bold text-[#FFF7EB] shadow-[0_4px_0_#3D292B] transition hover:-translate-y-0.5 hover:bg-[#704650] disabled:cursor-wait disabled:opacity-55">
-            {selected.completed ? <Undo2 size={16}/> : <Droplets size={16}/ >}{busy ? 'Tending…' : selected.completed ? 'Undo today’s care' : 'Water this plant'}
+            {selected.completed ? <Undo2 size={16}/> : <Droplets size={16} />}{busy ? 'Tending…' : selected.completed ? 'Undo today’s care' : 'Water this plant'}
           </button> : <p className="text-xs font-medium text-[#796552]">Your first day in the grove is just ahead.</p>}
         </div> : <div className="relative flex items-center gap-3 text-sm text-[#796552]"><Leaf size={18}/>Your first seed is waiting to be planted.</div>}
       </div>
