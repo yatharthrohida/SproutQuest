@@ -1,4 +1,4 @@
-import { CalendarDays } from 'lucide-react';
+import { CalendarDays, Sprout } from 'lucide-react';
 
 const EMPTY_WEEK = [
   { day: 'Mon', completed: 0, total: 0, isToday: false },
@@ -11,95 +11,44 @@ const EMPTY_WEEK = [
 ];
 
 export default function WeeklyActivity({ weeklyActivity = EMPTY_WEEK }) {
-  const days =
-    Array.isArray(weeklyActivity) && weeklyActivity.length === 7
-      ? weeklyActivity
-      : EMPTY_WEEK;
-
-  const totalCompleted = days.reduce((sum, d) => sum + d.completed, 0);
-  const totalPossible = days.reduce((sum, d) => sum + d.total, 0);
-  const weeklyPercent =
-    totalPossible > 0
-      ? Math.min(100, Math.round((totalCompleted / totalPossible) * 100))
-      : 0;
+  const days = Array.isArray(weeklyActivity) && weeklyActivity.length === 7 ? weeklyActivity : EMPTY_WEEK;
+  const totalCompleted = days.reduce((sum, day) => sum + day.completed, 0);
+  const totalPossible = days.reduce((sum, day) => sum + day.total, 0);
+  const weeklyPercent = totalPossible > 0 ? Math.min(100, Math.round((totalCompleted / totalPossible) * 100)) : 0;
 
   return (
-    <section
-      aria-label="Weekly Activity"
-      className="bg-[var(--sq-cream)] rounded-[24px] border border-[var(--sq-border)] p-4 sm:p-5 shadow-[var(--sq-shadow-card)]"
-    >
-      <div className="flex items-center justify-between gap-2 mb-4">
+    <section aria-label="Weekly Activity" className="relative overflow-hidden rounded-[25px] border border-[#D8C7AF] bg-[linear-gradient(135deg,#FBF4E8_0%,#F1E5D3_100%)] p-4 shadow-[0_12px_32px_-24px_rgba(68,43,33,.4)] sm:p-5">
+      <svg viewBox="0 0 260 90" className="pointer-events-none absolute -right-2 -top-2 w-52 opacity-20" aria-hidden="true"><path d="M260 0C210 25 238 50 188 62S128 40 98 82" fill="none" stroke="#647C54" strokeWidth="4"/><path d="M221 28q-27-25-34-4q14 18 34 4M176 58q-24-19-31-1q13 15 31 1M122 67q-22-20-30-2q14 15 30 2" fill="#7F9368"/></svg>
+      <div className="relative z-10 mb-4 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-[var(--sq-blush)]/45 flex items-center justify-center text-[var(--sq-burgundy)]">
-            <CalendarDays className="w-4 h-4" />
-          </div>
-          <div>
-            <h2 className="font-display font-bold text-base sm:text-lg text-[var(--sq-burgundy)] leading-tight">
-              Weekly Activity
-            </h2>
-            <p className="text-xs text-[var(--sq-text-muted)] font-medium">
-              Consistency waters the roots
-            </p>
-          </div>
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#D8C6A9] bg-[#E8DDC9] text-[#637A55]"><CalendarDays className="h-4 w-4"/></div>
+          <div><h2 className="font-display text-base font-semibold leading-tight text-[#4A2D36] sm:text-lg">A week of tending</h2><p className="text-xs font-medium text-[#806B57]">Every little effort takes root</p></div>
         </div>
-
-        <div className="text-right">
-          <span className="font-display font-bold text-lg sm:text-xl text-[var(--sq-burgundy)]">
-            {weeklyPercent}%
-          </span>
-          <span className="block text-[11px] text-[var(--sq-text-muted)] font-medium">
-            This week
-          </span>
-        </div>
+        <div className="text-right"><span className="font-display text-lg font-bold text-[#4A2D36] sm:text-xl">{weeklyPercent}%</span><span className="block text-[11px] font-medium text-[#806B57]">This week</span></div>
       </div>
-
-      {/* 7-Day Botanical Bar Grid */}
-      <div className="grid grid-cols-7 gap-1 sm:gap-3">
+      <div className="relative z-10 grid grid-cols-7 gap-1.5 sm:gap-3">
         {days.map((entry) => {
           const ratio = entry.total > 0 ? Math.min(1, entry.completed / entry.total) : 0;
-          const heightPct = entry.completed === 0 ? 14 : Math.max(18, Math.round(ratio * 100));
+          const height = entry.completed === 0 ? 12 : Math.max(18, Math.round(ratio * 62));
           const isFull = entry.completed >= entry.total && entry.total > 0;
-
-          return (
-            <div
-              key={entry.day}
-              className={`flex flex-col items-center gap-1.5 py-2 px-1 sm:p-2 rounded-xl sm:rounded-2xl border transition-colors min-w-0 ${
-                entry.isToday
-                  ? 'bg-[var(--sq-blush)]/30 border-[var(--sq-dusty-rose)]'
-                  : 'bg-[var(--sq-ivory)]/75 border-transparent'
-              }`}
-            >
-              <div className="w-full h-14 flex items-end justify-center">
-                <div
-                  style={{ height: `${heightPct}%` }}
-                  className={`w-3.5 sm:w-4 rounded-full transition-all ${
-                    entry.completed === 0
-                      ? 'bg-[var(--sq-beige)]'
-                      : isFull
-                      ? 'bg-[var(--sq-burgundy)]'
-                      : 'bg-[var(--sq-dusty-rose)]'
-                  }`}
-                  title={`${entry.day}: ${entry.completed}/${entry.total} quests`}
-                />
-              </div>
-
-              <span
-                className={`text-xs font-semibold ${
-                  entry.isToday ? 'text-[var(--sq-burgundy)]' : 'text-[var(--sq-text-muted)]'
-                }`}
-              >
-                {entry.day}
-              </span>
-
-              <span
-                className={`w-1.5 h-1.5 rounded-full ${
-                  entry.isToday ? 'bg-[var(--sq-gold)]' : 'bg-transparent'
-                }`}
-              />
+          return <div key={entry.day} className={`flex min-w-0 flex-col items-center rounded-2xl border px-1 pb-2 pt-2 transition-colors ${entry.isToday ? 'border-[#C9A96F] bg-[#F8EBCF]' : 'border-[#E0D1BB]/70 bg-[#FFF9EF]/60'}`}>
+            <div className="relative flex h-[76px] w-full items-end justify-center">
+              <div className="absolute bottom-1 h-2.5 w-9 rounded-[50%] bg-[#A17A5A] shadow-[inset_0_2px_2px_rgba(255,255,255,.25)]"/>
+              <div className="absolute bottom-2 w-[3px] rounded-full bg-[#617C55] transition-all" style={{height:`${height}%`}}/>
+              {entry.completed > 0 && <svg viewBox="0 0 42 76" className="absolute bottom-2 h-[76px] w-full overflow-visible" aria-hidden="true">
+                <path d={`M21 68Q${entry.completed%2?8:34} 46 21 ${76-height}`} stroke="#617C55" strokeWidth="2.5" fill="none"/>
+                <path d={`M21 ${48-height/3}Q5 ${36-height/3} 5 ${48-height/3}Q12 ${60-height/3} 21 ${48-height/3}Z`} fill={isFull?'#82966A':'#A0A77A'}/>
+                <path d={`M21 ${62-height/2}Q36 ${50-height/2} 37 ${62-height/2}Q29 ${72-height/2} 21 ${62-height/2}Z`} fill="#6F895F"/>
+                {isFull && <circle cx="21" cy={Math.max(8,76-height)} r="5" fill="#D49AA2" stroke="#F8E8D8" strokeWidth="1.5"/>}
+              </svg>}
+              {entry.completed === 0 && <div className="absolute bottom-3 h-2 w-2 rounded-full bg-[#C5B49A]"/>}
             </div>
-          );
+            <span className={`mt-1 text-[11px] font-bold ${entry.isToday?'text-[#5B1F35]':'text-[#806B57]'}`}>{entry.day}</span>
+            <span className="mt-0.5 text-[9px] font-medium text-[#9A816A]">{entry.completed}/{entry.total}</span>
+          </div>;
         })}
       </div>
+      <p className="relative z-10 mt-3 flex items-center gap-1.5 text-[10px] font-medium text-[#806B57]"><Sprout size={12}/> {totalCompleted} completed habits this week</p>
     </section>
   );
 }
