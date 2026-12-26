@@ -6,7 +6,7 @@ const VARIANT_CLASSES = {
   gold: 'bg-[var(--sq-gold)]',
   sage: 'bg-[var(--sq-sage)]',
   // Aliases kept for backwards compatibility
-  forest: 'bg-[var(--sq-dusty-rose)]',
+  forest: 'bg-[var(--sq-pine)]',
   blossom: 'bg-[var(--sq-dusty-rose)]',
 };
 
@@ -15,7 +15,7 @@ const TRACK_CLASSES = {
   rose: 'bg-[var(--sq-beige)]',
   gold: 'bg-[var(--sq-gold-soft)]',
   sage: 'bg-[var(--sq-sage-soft)]',
-  forest: 'bg-[var(--sq-beige)]',
+  forest: 'bg-[var(--sq-sage-soft)]',
   blossom: 'bg-[var(--sq-blush)]/45',
 };
 
