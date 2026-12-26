@@ -1,5 +1,6 @@
 import { pool, query } from '../config/db.js';
 import { AppError } from '../utils/AppError.js';
+import { awardCoins } from './coinService.js';
 
 function toSafeHabit(row) {
   return {
@@ -128,27 +129,44 @@ export async function deleteHabit(userId, habitId) {
   return { id: rows[0].id };
 }
 
-export async function completeHabit(userId, habitId, completionDate) {
-  const habitCheck = await query(
-    `SELECT id, growth_points FROM habits WHERE id = $1 AND user_id = $2 AND is_active = TRUE LIMIT 1`,
-    [habitId, userId]
-  );
-  if (habitCheck.rows.length === 0) throw new AppError('Habit not found.', 404, 'HABIT_NOT_FOUND');
-  const points = Number(habitCheck.rows[0].growth_points);
-  const insertResult = await query(
-    `INSERT INTO habit_completions (habit_id, user_id, completion_date, status, growth_points_awarded)
-     VALUES ($1, $2, $3::date, 'completed', $4)
-     ON CONFLICT (habit_id, user_id, completion_date) DO NOTHING
-     RETURNING id, habit_id, completion_date::text AS completion_date, status, growth_points_awarded, created_at`,
-    [habitId, userId, completionDate, points]
-  );
-  if (insertResult.rows.length === 0) return { alreadyCompleted: true, growthPointsAwarded: 0, completion: null };
-  const row = insertResult.rows[0];
-  return {
-    alreadyCompleted: false,
-    growthPointsAwarded: Number(row.growth_points_awarded),
-    completion: { id: row.id, habitId: row.habit_id, date: row.completion_date, status: row.status, growthPointsAwarded: Number(row.growth_points_awarded), createdAt: row.created_at },
-  };
+export async function completeHabit(userId, habitId, completionDate, rewardEligible = false) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const habitCheck = await client.query(
+      `SELECT id, growth_points FROM habits WHERE id = $1 AND user_id = $2 AND is_active = TRUE FOR UPDATE`,
+      [habitId, userId]
+    );
+    if (!habitCheck.rowCount) throw new AppError('Habit not found.', 404, 'HABIT_NOT_FOUND');
+    const points = Number(habitCheck.rows[0].growth_points);
+    const result = await client.query(
+      `INSERT INTO habit_completions (habit_id, user_id, completion_date, status, growth_points_awarded)
+       VALUES ($1, $2, $3::date, 'completed', $4)
+       ON CONFLICT (habit_id, user_id, completion_date) DO NOTHING
+       RETURNING id, habit_id, completion_date::text AS completion_date, status, growth_points_awarded, created_at`,
+      [habitId, userId, completionDate, points]
+    );
+    if (!result.rowCount) {
+      await client.query('COMMIT');
+      return { alreadyCompleted: true, growthPointsAwarded: 0, coinsAwarded: 0, completion: null };
+    }
+    const coinsAwarded = rewardEligible
+      ? await awardCoins(client, userId, 'habit', `${habitId}:${completionDate}`, 10)
+      : 0;
+    await client.query('COMMIT');
+    const row = result.rows[0];
+    return {
+      alreadyCompleted: false,
+      growthPointsAwarded: Number(row.growth_points_awarded),
+      coinsAwarded,
+      completion: { id: row.id, habitId: row.habit_id, date: row.completion_date, status: row.status, growthPointsAwarded: Number(row.growth_points_awarded), createdAt: row.created_at },
+    };
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
 }
 
 export async function undoHabitCompletion(userId, habitId, completionDate) {
