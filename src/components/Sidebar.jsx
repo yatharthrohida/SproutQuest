@@ -15,7 +15,7 @@ export default function Sidebar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const handleLogout = async () => { await logout(); navigate('/login', { replace: true }); };
-  const initials = (user.name || user.email || 'SQ').split(/[\\s@]+/).filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join('');
+  const initials = (user.name || user.email || 'SQ').split(/[\s@]+/).filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join('');
   return <>
     <aside aria-label="Primary Navigation" className="sticky top-0 hidden min-h-screen w-20 shrink-0 flex-col justify-between border-r border-[var(--sq-dark-wine)]/80 bg-[var(--sq-burgundy)] px-3 py-6 shadow-[inset_-1px_0_0_rgba(255,255,255,.035)] md:flex lg:w-64 lg:px-5">
       <div>
