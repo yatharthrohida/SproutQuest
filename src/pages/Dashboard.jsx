@@ -302,6 +302,17 @@ export default function Dashboard() {
             coinBalance={coinBalance}
           />
 
+          <section aria-label="Your woodland at a glance" className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="relative overflow-hidden rounded-[20px] border border-[#CBD5C0] bg-[#FBFAF2] p-4 shadow-[0_10px_28px_-24px_rgba(24,61,48,.4)]">
+              <p className="text-[10px] font-extrabold uppercase tracking-[.15em] text-[#687665]">Today's progress</p>
+              <div className="mt-2 flex items-end justify-between gap-2"><p className="font-display text-3xl font-semibold text-[#183D30]">{completedCount}<span className="text-base text-[#8B9A84]">/{totalCount}</span></p><span className="text-xs font-bold text-[#365B43]">{totalCount ? Math.round(completedCount / totalCount * 100) : 0}%</span></div>
+              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#E2E9D8]"><div className="h-full rounded-full bg-[#365B43] transition-all" style={{width: `${totalCount ? completedCount / totalCount * 100 : 0}%`}}/></div>
+            </div>
+            <div className="rounded-[20px] border border-[#CBD5C0] bg-[#FBFAF2] p-4 shadow-[0_10px_28px_-24px_rgba(24,61,48,.4)]"><p className="text-[10px] font-extrabold uppercase tracking-[.15em] text-[#687665]">Growth gathered</p><p className="mt-2 font-display text-3xl font-semibold text-[#183D30]">{progress.totalGrowthPoints.toLocaleString()}</p><p className="mt-1 text-[11px] text-[#687665]">Your effort taking root</p></div>
+            <div className="rounded-[20px] border border-[#CBD5C0] bg-[#FBFAF2] p-4 shadow-[0_10px_28px_-24px_rgba(24,61,48,.4)]"><p className="text-[10px] font-extrabold uppercase tracking-[.15em] text-[#687665]">Current streak</p><p className="mt-2 font-display text-3xl font-semibold text-[#183D30]">{progress.currentStreak}<span className="ml-1 text-sm font-sans font-semibold text-[#687665]">days</span></p><p className="mt-1 text-[11px] text-[#687665]">Keep the rhythm growing</p></div>
+            <div className="rounded-[20px] border border-[#D8B66A]/45 bg-[#F5EEDB] p-4 shadow-[0_10px_28px_-24px_rgba(24,61,48,.4)]"><p className="text-[10px] font-extrabold uppercase tracking-[.15em] text-[#806D4B]">Woodland coins</p><p className="mt-2 font-display text-3xl font-semibold text-[#6E572C]">{coinBalance.toLocaleString()}</p><p className="mt-1 text-[11px] text-[#806D4B]">Ready for your next reward</p></div>
+          </section>
+
           {/* Optional non-destructive import banner for legacy localStorage habits */}
           {!isLoading && unimportedLegacyHabits.length > 0 && (
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[var(--sq-gold-soft)] border border-[var(--sq-gold)]/55 text-xs sm:text-sm text-[var(--sq-burgundy)]">
@@ -331,7 +342,7 @@ export default function Dashboard() {
           )}
 
           {/* Balanced 60% / 40% Desktop Grid */}
-          <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[1.2fr_.88fr] xl:gap-6">
+          <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[1.15fr_.9fr] xl:gap-6">
             {/* Left Column (~60%): Garden + Weekly Activity */}
             <div className="min-w-0 space-y-5">
               <GardenScene
