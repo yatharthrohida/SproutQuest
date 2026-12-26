@@ -197,6 +197,18 @@ export const walletApi = {
   },
 };
 
+export const flowersApi = {
+  list() {
+    return apiRequest('/flowers', { method: 'GET' });
+  },
+  purchase(flowerId) {
+    return apiRequest(`/flowers/${encodeURIComponent(flowerId)}/purchase`, {
+      method: 'POST',
+      requiresCsrf: true,
+    });
+  },
+};
+
 export const habitsApi = {
   list(date = getLocalDateString()) {
     return apiRequest(`/habits?date=${encodeURIComponent(date)}`, {
