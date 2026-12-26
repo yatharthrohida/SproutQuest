@@ -1,22 +1,45 @@
-import { useCallback,useEffect,useState } from 'react';
-import { Flower2, LockKeyhole, Sparkles, Sprout } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Flower2, Leaf, Sprout } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import PageLayout from '../components/PageLayout';
-import { getLocalDateString,habitsApi } from '../services/api';
+import { flowersApi } from '../services/api';
 
-const plants=[
- {name:'First Sprout',kind:'Starter plant',points:0,icon:'🌱',description:'Your first sign of growth.'},
- {name:'Daisy Patch',kind:'Wildflower',points:50,icon:'🌼',description:'A little consistency goes a long way.'},
- {name:'Lavender',kind:'Herb',points:150,icon:'🪻',description:'A calm garden grows from steady effort.'},
- {name:'Sunflower',kind:'Blooming plant',points:300,icon:'🌻',description:'Keep reaching for the light.'},
- {name:'Cherry Blossom',kind:'Ornamental tree',points:600,icon:'🌸',description:'A beautiful reward for showing up.'},
- {name:'Golden Oak',kind:'Rare tree',points:1000,icon:'🌳',description:'A mighty milestone in your journey.'},
-];
-export default function Collection(){
- const [progress,setProgress]=useState({totalGrowthPoints:0,currentStreak:0}),[loading,setLoading]=useState(true),[error,setError]=useState('');
- const load=useCallback(async()=>{setLoading(true);try{const r=await habitsApi.getProgress(getLocalDateString());setProgress(r.progress||{totalGrowthPoints:0,currentStreak:0});setError('');}catch(e){setError(e.message||'Could not load collection.');}finally{setLoading(false);}},[]);
- useEffect(()=>{load();},[load]);
- const points=progress.totalGrowthPoints||0,unlocked=plants.filter(p=>points>=p.points).length;
- return <PageLayout eyebrow="YOUR LITTLE WORLD" title="Plant Collection" description="A growing collection of plants, earned one completed habit at a time."><div className="grid grid-cols-2 gap-3 sm:grid-cols-3"><div className="rounded-2xl border border-[var(--sq-border)] bg-[var(--sq-cream)] p-4"><p className="text-xs text-[var(--sq-text-muted)]">Plants unlocked</p><p className="mt-1 font-display text-3xl font-bold text-[var(--sq-burgundy)]">{loading?'—':unlocked}/{plants.length}</p></div><div className="rounded-2xl border border-[var(--sq-border)] bg-[var(--sq-cream)] p-4"><p className="text-xs text-[var(--sq-text-muted)]">Growth points</p><p className="mt-1 font-display text-3xl font-bold text-[var(--sq-burgundy)]">{loading?'—':points.toLocaleString()}</p></div></div>{error&&<p role="alert" className="text-sm text-[var(--sq-error)]">{error}</p>}
- <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{plants.map((p,i)=>{const open=points>=p.points;const next=plants.find(x=>x.points>points);return <article key={p.name} className={`relative overflow-hidden rounded-3xl border p-5 shadow-[var(--sq-shadow-soft)] ${open?'border-[var(--sq-gold)]/50 bg-[var(--sq-cream)]':'border-[var(--sq-border)] bg-[var(--sq-cream)]/65'}`}><div className="flex items-start justify-between"><div className={`flex h-16 w-16 items-center justify-center rounded-2xl text-4xl ${open?'bg-[var(--sq-sage-soft)]':'bg-[var(--sq-blush)]/30 grayscale'}`}>{open?p.icon:'❔'}</div>{open?<span className="rounded-full bg-[var(--sq-sage-soft)] px-2.5 py-1 text-[10px] font-bold uppercase text-[var(--sq-burgundy)]"><Sparkles className="mr-1 inline h-3 w-3"/>Unlocked</span>:<LockKeyhole className="h-4 w-4 text-[var(--sq-text-muted)]"/>}</div><h2 className="mt-4 font-display text-lg font-bold text-[var(--sq-burgundy)]">{open?p.name:'Mystery plant'}</h2><p className="text-xs text-[var(--sq-text-muted)]">{open?p.kind:'Keep earning to discover this plant'}</p><p className="mt-3 text-sm text-[var(--sq-text-muted)]">{open?p.description:`Unlock at ${p.points.toLocaleString()} growth points`}</p></article>})}</div>
- {next&&<p className="text-center text-xs text-[var(--sq-text-muted)]"><Sprout className="mr-1 inline h-4 w-4"/>Next discovery at {next.points.toLocaleString()} growth points · {Math.max(0,next.points-points)} to go</p>}</PageLayout>;
+const FLOWER_ART = { 'Pink Peony': '🌸', 'Violet Iris': '🪻', 'Golden Lily': '🌼', Moonflower: '🌙' };
+
+export default function Collection() {
+  const [flowers, setFlowers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const loadCollection = useCallback(async () => {
+    setLoading(true);
+    try {
+      const result = await flowersApi.list();
+      setFlowers(Array.isArray(result.flowers) ? result.flowers : []);
+      setError('');
+    } catch (err) {
+      setError(err.message || 'Could not load your plant collection.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { loadCollection(); }, [loadCollection]);
+
+  const owned = flowers.filter((flower) => Number(flower.quantity) > 0);
+  const totalPlants = owned.reduce((sum, flower) => sum + Number(flower.quantity), 0);
+
+  return (
+    <PageLayout eyebrow="YOUR LITTLE WORLD" title="Plant Collection" description="Every flower you purchase is yours to keep. Your growing collection lives here."
+      action={<Link to="/shop" className="inline-flex items-center gap-2 rounded-full bg-[var(--sq-burgundy)] px-4 py-2.5 text-xs font-bold text-[var(--sq-ivory)] transition hover:bg-[var(--sq-dark-wine)]"><Flower2 size={15} /> Visit Flower Shop</Link>}>
+      <div className="grid grid-cols-2 gap-3">
+        <div className="rounded-2xl border border-[var(--sq-border)] bg-[var(--sq-cream)] p-4"><p className="text-xs text-[var(--sq-text-muted)]">Flower varieties</p><p className="mt-1 font-display text-3xl font-bold text-[var(--sq-burgundy)]">{loading ? '—' : owned.length}</p></div>
+        <div className="rounded-2xl border border-[var(--sq-border)] bg-[var(--sq-cream)] p-4"><p className="text-xs text-[var(--sq-text-muted)]">Total flowers owned</p><p className="mt-1 font-display text-3xl font-bold text-[var(--sq-burgundy)]">{loading ? '—' : totalPlants}</p></div>
+      </div>
+      {error && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--sq-error)]/30 bg-[var(--sq-cream)] px-4 py-3 text-sm text-[var(--sq-error)]"><span>{error}</span><button type="button" onClick={loadCollection} className="font-bold underline">Try again</button></div>}
+      {loading ? <div className="rounded-3xl border border-[var(--sq-border)] bg-[var(--sq-cream)] p-14 text-center text-sm text-[var(--sq-text-muted)]"><Sprout className="mx-auto mb-3 animate-pulse" size={28} />Gathering your flowers…</div> :
+        owned.length === 0 ? <div className="rounded-3xl border border-dashed border-[var(--sq-border-strong)] bg-[var(--sq-cream)] px-6 py-16 text-center"><Leaf className="mx-auto mb-3 text-[var(--sq-sage)]" size={34} /><h2 className="font-display text-2xl font-semibold text-[var(--sq-burgundy)]">Your collection is waiting</h2><p className="mx-auto mt-2 max-w-md text-sm text-[var(--sq-text-muted)]">Earn coins by completing habits and daily todos, then visit the Flower Shop to bring your first flower home.</p><Link to="/shop" className="mt-5 inline-flex rounded-full bg-[var(--sq-burgundy)] px-5 py-3 text-sm font-bold text-[var(--sq-ivory)] transition hover:bg-[var(--sq-dark-wine)]">Explore the Flower Shop</Link></div> :
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{owned.map((flower) => <article key={flower.id} className="rounded-3xl border border-[var(--sq-border)] bg-[var(--sq-cream)] p-5 shadow-[var(--sq-shadow-soft)]"><div className="flex items-center justify-between"><div className="grid h-16 w-16 place-items-center rounded-2xl bg-[var(--sq-sage-soft)] text-4xl">{FLOWER_ART[flower.name] || '🌷'}</div><span className="rounded-full bg-[var(--sq-gold-soft)] px-3 py-1 text-[10px] font-bold uppercase text-[var(--sq-burgundy)]">{flower.rarity}</span></div><h2 className="mt-4 font-display text-xl font-bold text-[var(--sq-burgundy)]">{flower.name}</h2><p className="mt-1 text-sm text-[var(--sq-text-muted)]">{flower.description}</p><p className="mt-4 text-xs font-bold text-[var(--sq-sage)]">Owned · {flower.quantity}</p></article>)}</div>}
+    </PageLayout>
+  );
 }
