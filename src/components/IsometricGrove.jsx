@@ -98,17 +98,24 @@ function IsoPlant({ habit, index, x, y, selected, onSelect }) {
 }
 
 function IsometricWorld({ habits, selectedId, onSelect, rewards }) {
-  const positions = useMemo(() => habits.map((habit, index) => {
-    const columns = 4;
-    const row = Math.floor(index / columns);
-    const col = index % columns;
-    return {
-      habit,
-      index,
-      x: 500 + (col - row) * 88,
-      y: 246 + (col + row) * 39,
-    };
-  }), [habits]);
+  const positions = useMemo(() => {
+    const columns = Math.min(5, Math.max(1, Math.ceil(Math.sqrt(habits.length))));
+    const rows = Math.ceil(habits.length / columns);
+    const spacing = Math.min(88, 300 / Math.max(columns - 1, rows - 1, 1));
+
+    return habits.map((habit, index) => {
+      const row = Math.floor(index / columns);
+      const col = index % columns;
+      const centeredCol = col - (columns - 1) / 2;
+      const centeredRow = row - (rows - 1) / 2;
+      return {
+        habit,
+        index,
+        x: 500 + (centeredCol - centeredRow) * spacing,
+        y: 296 + (centeredCol + centeredRow) * spacing * 0.44,
+      };
+    });
+  }, [habits]);
 
   return (
     <div className="relative overflow-hidden bg-[linear-gradient(180deg,#DCE8D5_0%,#C4D5B7_46%,#8FA77A_100%)]">
