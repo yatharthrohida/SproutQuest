@@ -18,7 +18,7 @@ function FlowerGlyph({ name }) {
 }
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-export default function CustomGarden() {
+export default function CustomGarden({ growthPoints = 0 }) {
   const [inventory, setInventory] = useState([]);
   const [plants, setPlants] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
@@ -122,6 +122,24 @@ export default function CustomGarden() {
           <g fill="#C6A981" stroke="#6C5943" strokeWidth="2" opacity=".9"><ellipse cx="90" cy="300" rx="24" ry="12" transform="rotate(-20 90 300)"/><ellipse cx="905" cy="340" rx="30" ry="13" transform="rotate(15 905 340)"/><ellipse cx="765" cy="85" rx="19" ry="9"/><ellipse cx="250" cy="370" rx="18" ry="8"/></g>
           <g fill="#E6D5B3" opacity=".55"><circle cx="84" cy="296" r="3"/><circle cx="901" cy="336" r="3"/><circle cx="765" cy="82" r="2"/></g>
           <g fill="#6C8056"><path d="M30 390q-15-30-23-7q7 21 23 7M50 398q11-34 22-14q-5 22-22 14M965 390q15-30 23-7q-7 21-23 7M945 398q-11-34-22-14q5 22 22 14"/></g>
+        </svg>
+        <svg viewBox="0 0 1000 420" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+          <g fill="none" stroke="#496847" strokeLinecap="round" strokeWidth={Math.min(7, 2.5 + Math.floor(growthPoints / 40))} opacity=".95">
+            {plants.map((plant) => {
+              const x = Number(plant.x) * 10;
+              const y = Number(plant.y) * 4.2;
+              const spread = Math.min(145, 22 + Math.floor(growthPoints / 20) * 9);
+              return <g key={plant.id}>
+                <path d={`M${x} ${y} C${x-spread*.35} ${y-18} ${x-spread*.8} ${y+8} ${Math.max(20,x-spread)} ${y-12} M${x} ${y} C${x+spread*.35} ${y-24} ${x+spread*.8} ${y+6} ${Math.min(980,x+spread)} ${y-14}`}/>
+                {growthPoints >= 20 && <g fill="#9BAA78" stroke="#496847" strokeWidth="1.5">
+                  <path d={`M${x-spread*.55} ${y-8}q-18-24-30-8q12 20 30 8M${x+spread*.55} ${y-10}q18-24 30-8q-12 20-30 8`}/>
+                </g>}
+                {growthPoints >= 60 && <g fill="#718B5F" stroke="#496847" strokeWidth="1.5">
+                  <path d={`M${x-spread*.9} ${y-12}q-17-22-27-7q11 18 27 7M${x+spread*.9} ${y-14}q17-22 27-7q-11 18-27 7`}/>
+                </g>}
+              </g>;
+            })}
+          </g>
         </svg>
         {plants.map((plant) => <button key={plant.id} type="button" onClick={() => setSelectedId(plant.id)} aria-pressed={selectedId === plant.id} title={plant.name} className={`absolute z-10 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border text-3xl transition hover:scale-110 sm:h-[68px] sm:w-[68px] sm:text-4xl ${selectedId === plant.id ? 'border-[#F5DCA5] bg-[#FFF5D8]/75 shadow-[0_0_0_5px_rgba(242,211,151,.25),0_8px_16px_rgba(42,32,24,.3)]' : 'border-[#E4D4B6]/45 bg-[#F5E8CF]/35 shadow-[0_5px_12px_rgba(42,32,24,.2)] hover:bg-[#FFF4DC]/65'}`} style={{left:`${plant.x}%`,top:`${plant.y}%`}}><FlowerGlyph name={plant.name}/></button>)}
         {plants.length === 0 && <div className="absolute inset-0 grid place-items-center px-6 text-center text-sm font-semibold text-[#FFF3DB]"><div><Flower2 size={34} className="mx-auto mb-2"/>Your garden is waiting for its first flower.</div></div>}
