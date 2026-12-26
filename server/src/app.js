@@ -1,4 +1,6 @@
 import express from 'express';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import cors from 'cors';
 import helmet from 'helmet';
 import { env } from './config/env.js';
@@ -8,6 +10,8 @@ import apiRoutes from './routes/index.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
 const app = express();
+const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
+const clientBuildDirectory = path.resolve(currentDirectory, '../../dist');
 
 // Trust reverse proxy headers in hosted environments (e.g., Render)
 app.set('trust proxy', 1);
@@ -39,6 +43,23 @@ if (pool) {
 }
 
 app.use('/api', apiRoutes);
+
+// Serve the built React application from the same origin in production.
+if (env.isProduction) {
+  app.use(express.static(clientBuildDirectory));
+
+  // Let React Router handle client-side routes while keeping unknown API
+  // endpoints on the JSON not-found handler below.
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api/')) {
+      return next();
+    }
+
+    res.sendFile(path.join(clientBuildDirectory, 'index.html'), (err) => {
+      if (err) next(err);
+    });
+  });
+}
 
 app.use(notFoundHandler);
 app.use(errorHandler);
