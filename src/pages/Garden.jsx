@@ -55,7 +55,7 @@ export default function Garden() {
   const statusMessage = getCompletionStatusMessage(completedCount, habits.length);
 
   return (
-    <div className="flex min-h-screen overflow-x-hidden bg-[var(--sq-ivory)] text-[var(--sq-text)]">
+    <div className="sq-page-backdrop flex min-h-screen overflow-x-hidden text-[var(--sq-text)]">
       <Sidebar />
       <main className="min-w-0 flex-1 px-4 py-6 pb-24 sm:px-7 lg:px-10 lg:py-9 md:pb-8">
         <div className="mx-auto max-w-[1280px] space-y-7">
