@@ -1,10 +1,10 @@
 import { NavLink, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Flower2, CheckSquare, BookMarked, BarChart3, Trophy, Settings, LogOut } from 'lucide-react';
+import { LayoutDashboard, Flower2, CheckSquare, BookMarked, BarChart3, Trophy, Settings, LogOut, ShoppingBag } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
 import { NAV_ITEMS } from '../data/mockData';
 import BrandMark from './BrandMark';
 
-const ICON_MAP = { dashboard: LayoutDashboard, garden: Flower2, habits: CheckSquare, collection: BookMarked, analytics: BarChart3, achievements: Trophy, settings: Settings };
+const ICON_MAP = { dashboard: LayoutDashboard, garden: Flower2, habits: CheckSquare, collection: BookMarked, shop: ShoppingBag, analytics: BarChart3, achievements: Trophy, settings: Settings };
 
 function NavigationItem({ item, mobile = false }) {
   const Icon = ICON_MAP[item.id];
