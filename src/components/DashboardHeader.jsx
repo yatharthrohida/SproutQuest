@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Calendar, Coins, LogOut, Sparkles, Leaf } from 'lucide-react';
+import { Calendar, Coins, LogOut, Sparkles } from 'lucide-react';
 import StreakIndicator from './StreakIndicator';
 import { useAuth } from '../context/useAuth';
 import BrandMark from './BrandMark';
