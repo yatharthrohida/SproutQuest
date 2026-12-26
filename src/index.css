@@ -168,7 +168,7 @@ button:not(:disabled) { cursor: pointer; }
   text-transform: uppercase;
 }
 .sq-button-primary {
-  border: 1px solid var(--sq-forest);
+  border: 1px solid var(--sq-burgundy);
   border-radius: 999px;
   background: var(--sq-forest);
   color: var(--sq-text-on-dark);
