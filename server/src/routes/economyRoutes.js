@@ -6,6 +6,7 @@ import { AppError } from '../utils/AppError.js';
 import { getTodayIsoDate, isValidIsoDate, isValidUuid } from '../utils/validation.js';
 import { createTodo, listTodos, updateTodo, deleteTodo, setTodoCompletion } from '../services/todoService.js';
 import { getWallet, getFlowerCatalog, purchaseFlower } from '../services/coinService.js';
+import { listGardenPlants, plantFlower, moveGardenPlant, uprootGardenPlant } from '../services/gardenService.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -59,5 +60,35 @@ router.get('/flowers', asyncHandler(async (req, res) => {
 router.post('/flowers/:id/purchase', requireCsrf, asyncHandler(async (req, res) => {
   const result = await purchaseFlower(req.userId, req.params.id);
   res.status(201).json({ status: 'ok', ...result });
+}));
+
+function positionValue(value, min, max, field) {
+  const number = Number(value);
+  if (!Number.isFinite(number) || number < min || number > max) {
+    throw new AppError(`${field} must be between ${min} and ${max}.`, 400, 'INVALID_POSITION');
+  }
+  return number;
+}
+function plantId(req) {
+  if (!isValidUuid(req.params.id)) throw new AppError('Invalid garden plant ID.', 400, 'INVALID_GARDEN_PLANT_ID');
+  return req.params.id;
+}
+router.get('/garden/plants', asyncHandler(async (req, res) => {
+  res.json({ status: 'ok', plants: await listGardenPlants(req.userId) });
+}));
+router.post('/garden/plants', requireCsrf, asyncHandler(async (req, res) => {
+  const flowerId = req.body?.flowerId;
+  if (typeof flowerId !== 'string' || !flowerId.trim()) throw new AppError('Choose a flower to plant.', 400, 'INVALID_FLOWER_ID');
+  const x = positionValue(req.body?.x ?? 50, 5, 95, 'x');
+  const y = positionValue(req.body?.y ?? 50, 10, 90, 'y');
+  res.status(201).json({ status: 'ok', plant: await plantFlower(req.userId, flowerId, x, y) });
+}));
+router.patch('/garden/plants/:id', requireCsrf, asyncHandler(async (req, res) => {
+  const x = positionValue(req.body?.x, 5, 95, 'x');
+  const y = positionValue(req.body?.y, 10, 90, 'y');
+  res.json({ status: 'ok', plant: await moveGardenPlant(req.userId, plantId(req), x, y) });
+}));
+router.delete('/garden/plants/:id', requireCsrf, asyncHandler(async (req, res) => {
+  res.json({ status: 'ok', ...await uprootGardenPlant(req.userId, plantId(req)) });
 }));
 export default router;
