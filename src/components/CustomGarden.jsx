@@ -2,7 +2,20 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Flower2, Leaf, Move, Plus, RefreshCw, Shovel } from 'lucide-react';
 import { flowersApi, gardenApi } from '../services/api';
 
-const FLOWER_ART = { 'Pink Peony': '🌸', 'Violet Iris': '🪻', 'Golden Lily': '🌼', Moonflower: '🌙' };
+const FLOWER_STYLES = {
+  'Pink Peony': { petals: 10, color: '#D8899A', center: '#D7AE5E' },
+  'Violet Iris': { petals: 6, color: '#8874A8', center: '#E8C66F' },
+  'Golden Lily': { petals: 6, color: '#E6B95F', center: '#7C4C3B' },
+  Moonflower: { petals: 8, color: '#E9E0D0', center: '#D7B86C' },
+};
+function FlowerGlyph({ name }) {
+  const style = FLOWER_STYLES[name] || { petals: 7, color: '#D78D9A', center: '#D7B86C' };
+  return <svg viewBox="0 0 64 64" className="h-12 w-12 overflow-visible drop-shadow-[0_3px_3px_rgba(40,28,20,.3)] sm:h-14 sm:w-14" aria-hidden="true">
+    <path d="M31 40Q16 48 11 39Q22 31 31 40M34 42Q47 29 54 38Q45 49 34 42" fill="#71865A" stroke="#4F6848" strokeWidth="1.5"/>
+    {Array.from({ length: style.petals }, (_, index) => <ellipse key={index} cx="32" cy="17" rx="7" ry="13" fill={style.color} stroke="#FFF3E2" strokeOpacity=".7" strokeWidth="1.2" transform={`rotate(${index * 360 / style.petals} 32 32)`}/>)}
+    <circle cx="32" cy="32" r="7" fill={style.center}/><circle cx="29.5" cy="29.5" r="2" fill="#FFF7E6" opacity=".8"/>
+  </svg>;
+}
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 export default function CustomGarden() {
@@ -110,7 +123,7 @@ export default function CustomGarden() {
           <g fill="#E6D5B3" opacity=".55"><circle cx="84" cy="296" r="3"/><circle cx="901" cy="336" r="3"/><circle cx="765" cy="82" r="2"/></g>
           <g fill="#6C8056"><path d="M30 390q-15-30-23-7q7 21 23 7M50 398q11-34 22-14q-5 22-22 14M965 390q15-30 23-7q-7 21-23 7M945 398q-11-34-22-14q5 22 22 14"/></g>
         </svg>
-        {plants.map((plant) => <button key={plant.id} type="button" onClick={() => setSelectedId(plant.id)} aria-pressed={selectedId === plant.id} title={plant.name} className={`absolute z-10 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border text-3xl transition hover:scale-110 sm:h-[68px] sm:w-[68px] sm:text-4xl ${selectedId === plant.id ? 'border-[#F5DCA5] bg-[#FFF5D8]/75 shadow-[0_0_0_5px_rgba(242,211,151,.25),0_8px_16px_rgba(42,32,24,.3)]' : 'border-[#E4D4B6]/45 bg-[#F5E8CF]/35 shadow-[0_5px_12px_rgba(42,32,24,.2)] hover:bg-[#FFF4DC]/65'}`} style={{left:`${plant.x}%`,top:`${plant.y}%`}}>{FLOWER_ART[plant.name] || '🌷'}</button>)}
+        {plants.map((plant) => <button key={plant.id} type="button" onClick={() => setSelectedId(plant.id)} aria-pressed={selectedId === plant.id} title={plant.name} className={`absolute z-10 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border text-3xl transition hover:scale-110 sm:h-[68px] sm:w-[68px] sm:text-4xl ${selectedId === plant.id ? 'border-[#F5DCA5] bg-[#FFF5D8]/75 shadow-[0_0_0_5px_rgba(242,211,151,.25),0_8px_16px_rgba(42,32,24,.3)]' : 'border-[#E4D4B6]/45 bg-[#F5E8CF]/35 shadow-[0_5px_12px_rgba(42,32,24,.2)] hover:bg-[#FFF4DC]/65'}`} style={{left:`${plant.x}%`,top:`${plant.y}%`}}><FlowerGlyph name={plant.name}/></button>)}
         {plants.length === 0 && <div className="absolute inset-0 grid place-items-center px-6 text-center text-sm font-semibold text-[#FFF3DB]"><div><Flower2 size={34} className="mx-auto mb-2"/>Your garden is waiting for its first flower.</div></div>}
       </div>
       <div className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-center">
