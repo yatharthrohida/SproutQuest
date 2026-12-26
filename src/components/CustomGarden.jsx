@@ -95,7 +95,7 @@ export default function CustomGarden({ growthPoints = 0 }) {
 
   return <section className="space-y-4 rounded-[28px] border border-[#D7C4A8] bg-[linear-gradient(145deg,#FBF5E9_0%,#F0E4D2_100%)] p-4 shadow-[0_14px_34px_-22px_rgba(61,42,31,.42)] sm:p-6">
     <div className="flex flex-wrap items-end justify-between gap-3">
-      <div><p className="text-[10px] font-bold tracking-[.2em] text-[#75815D]">MAKE IT YOURS</p><h2 className="mt-1 font-display text-2xl font-semibold text-[#4A2D36]">Your flower garden</h2><p className="mt-1 text-sm text-[#806B57]">A little patch of earth for the flowers you have collected.</p></div>
+      <div><p className="text-[10px] font-bold tracking-[.2em] text-[#75815D]">MAKE IT YOURS</p><h2 className="mt-1 font-display text-2xl font-semibold text-[#183D30]">Your flower garden</h2><p className="mt-1 text-sm text-[#806B57]">A little patch of earth for the flowers you have collected.</p></div>
       <button type="button" onClick={load} disabled={loading} className="inline-flex items-center gap-2 rounded-full border border-[var(--sq-border)] px-3 py-2 text-xs font-bold text-[var(--sq-burgundy)]"><RefreshCw size={13} className={loading ? 'animate-spin' : ''}/>Refresh</button>
     </div>
     {error && <p role="alert" className="rounded-xl bg-[var(--sq-blush)]/30 px-3 py-2 text-sm text-[var(--sq-error)]">{error}</p>}
