@@ -6,8 +6,8 @@ import { useAuth } from '../context/useAuth';
 
 const THEMES = [
   { id: 'forest', name: 'Forest', detail: 'Deep pine, moss and warm parchment', icon: Sun, swatches: ['#E9E8D8', '#183D30', '#718B63'] },
-  { id: 'meadow', name: 'Meadow', detail: 'Soft greens and warm stone', icon: Palette, swatches: ['#F2F5EA', '#25483A', '#C98D85'] },
-  { id: 'moonlit', name: 'Moonlit', detail: 'A quieter dark garden', icon: MoonStar, swatches: ['#171A21', '#40334F', '#D7A4BA'] },
+  { id: 'meadow', name: 'Meadow', detail: 'Sun-warmed cream, olive and wildflower clay', icon: Palette, swatches: ['#F3F0DF', '#4B5D43', '#D88B5D'] },
+  { id: 'moonlit', name: 'Moonlit', detail: 'Midnight slate, violet shadows and starlight', icon: MoonStar, swatches: ['#171A24', '#55466D', '#E6B8CB'] },
 ];
 
 export default function Settings() {
