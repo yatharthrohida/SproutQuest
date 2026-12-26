@@ -290,7 +290,7 @@ export default function Dashboard() {
   const statusMessage = getCompletionStatusMessage(completedCount, totalCount);
 
   return (
-    <div className="min-h-screen flex bg-[var(--sq-ivory)] text-[var(--sq-text)] overflow-x-hidden">
+    <div className="relative min-h-screen flex overflow-x-hidden bg-[radial-gradient(ellipse_at_75%_8%,#E9DDC9_0%,transparent_34%),linear-gradient(135deg,#F7F0E5_0%,#EFE5D7_55%,#F8F1E9_100%)] text-[var(--sq-text)]">
       <Sidebar />
 
       <main className="flex-1 min-w-0 px-4 py-5 sm:px-6 lg:px-8 lg:py-6 pb-24 md:pb-8 overflow-x-hidden">
@@ -330,9 +330,9 @@ export default function Dashboard() {
           )}
 
           {/* Balanced 60% / 40% Desktop Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-[1.45fr_1fr] gap-5 items-start">
+          <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[1.2fr_.88fr] xl:gap-6">
             {/* Left Column (~60%): Garden + Weekly Activity */}
-            <div className="space-y-5 min-w-0">
+            <div className="min-w-0 space-y-5">
               <GardenScene
                 habits={habits}
                 growthPoints={progress.totalGrowthPoints}
