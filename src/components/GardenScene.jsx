@@ -112,7 +112,7 @@ export default function GardenScene({ habits = [], growthPoints = 0, statusMessa
   return (
     <section className="overflow-hidden rounded-[30px] border border-[#C8B69D] bg-[#E9DDC9] shadow-[0_18px_45px_-25px_rgba(49,34,27,.48)]">
       <div className="relative overflow-hidden bg-[linear-gradient(180deg,#F1E6D4_0%,#E4D6C0_100%)] px-4 pb-5 pt-5 sm:px-7 sm:pt-6">
-        <DecorativeVines/>
+        <g fill="none" strokeLinecap="round"><path d="M0 18Q55 58 44 105T90 170M1000 8Q945 50 960 102T910 170" stroke="#536D4D" strokeWidth="7"/><path d="M0 18Q55 58 44 105T90 170M1000 8Q945 50 960 102T910 170" stroke="#9AAA78" strokeWidth="2.5"/></g><g fill="#6E875D"><path d="M34 55q-27-28-26-3q12 18 26 3M60 105q28-28 31-4q-13 19-31 4M966 52q27-28 26-3q-12 18-26 3M940 105q-28-28-31-4q13 19 31 4"/></g>
         <div className="relative z-10 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-[10px] font-extrabold tracking-[.24em] text-[#63734F]">YOUR PERSONAL HABIT ECOSYSTEM</p>
