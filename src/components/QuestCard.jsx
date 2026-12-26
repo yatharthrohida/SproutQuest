@@ -75,7 +75,7 @@ export default function QuestCard({
     return (
       <form
         onSubmit={handleSaveEdit}
-        className="p-3 rounded-2xl bg-[var(--sq-ivory)] border border-[var(--sq-dusty-rose)] space-y-2"
+        className="p-3 rounded-2xl bg-[#FBFAF2] border border-[#B8C49A] space-y-2"
       >
         <input
           type="text"
@@ -83,7 +83,7 @@ export default function QuestCard({
           onChange={(e) => setEditTitle(e.target.value)}
           placeholder="Quest name"
           maxLength={120}
-          className="w-full px-3 py-1.5 rounded-xl bg-[var(--sq-cream)] border border-[var(--sq-border)] text-sm text-[var(--sq-text)] focus:outline-none focus:border-[var(--sq-burgundy)]"
+          className="w-full px-3 py-1.5 rounded-xl bg-[var(--sq-cream)] border border-[var(--sq-border)] text-sm text-[var(--sq-text)] focus:outline-none focus:border-[#718B63]"
           autoFocus
         />
         <div className="flex gap-2">
@@ -98,7 +98,7 @@ export default function QuestCard({
           <button
             type="submit"
             disabled={isBusy}
-            className="px-3 py-1.5 rounded-xl bg-[var(--sq-burgundy)] hover:bg-[var(--sq-dark-wine)] disabled:opacity-60 text-[var(--sq-ivory)] font-semibold text-xs cursor-pointer"
+            className="px-3 py-1.5 rounded-xl bg-[#183D30] hover:bg-[#365B43] disabled:opacity-60 text-[var(--sq-ivory)] font-semibold text-xs cursor-pointer"
           >
             Save
           </button>
@@ -106,7 +106,7 @@ export default function QuestCard({
             type="button"
             onClick={() => setIsEditing(false)}
             aria-label="Cancel edit"
-            className="p-1.5 rounded-xl bg-[var(--sq-beige)]/70 hover:bg-[var(--sq-beige)] text-[var(--sq-burgundy)] cursor-pointer"
+            className="p-1.5 rounded-xl bg-[#E2E9D8] hover:bg-[#DCE5D1] text-[#183D30] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -125,8 +125,8 @@ export default function QuestCard({
       whileTap={prefersReducedMotion ? undefined : { scale: 0.99 }}
       className={`w-full flex items-center justify-between gap-2 p-3 sm:p-3.5 rounded-2xl border transition-all duration-200 group ${
         habit.completed
-          ? 'bg-[var(--sq-blush)]/35 border-[var(--sq-dusty-rose)] shadow-none'
-          : 'bg-[var(--sq-cream)] border-[var(--sq-border)] hover:border-[var(--sq-dusty-rose)] hover:bg-[var(--sq-cream-hover)] shadow-[var(--sq-shadow-soft)]'
+          ? 'bg-[#E2E9D8]/70 border-[#B8C49A] shadow-none'
+          : 'bg-[#FBFAF2] border-[#D9DDCC] hover:border-[#718B63] hover:bg-[#F2F3E7] shadow-[0_5px_18px_-14px_rgba(24,61,48,.35)]'
       } ${isBusy ? 'opacity-70' : ''}`}
     >
       {/* Main toggle button */}
@@ -140,8 +140,8 @@ export default function QuestCard({
         <div
           className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
             habit.completed
-              ? 'bg-[var(--sq-burgundy)] text-[var(--sq-ivory)]'
-              : 'bg-[var(--sq-ivory)] text-[var(--sq-terracotta)] border border-[var(--sq-border)] group-hover:bg-[var(--sq-beige)]/70'
+              ? 'bg-[#183D30] text-[#F4F2E6]'
+              : 'bg-[#E2E9D8] text-[#496B4C] border border-[#CBD5C0] group-hover:bg-[#DCE5D1]'
           }`}
         >
           <Icon className="w-5 h-5" />
@@ -151,8 +151,8 @@ export default function QuestCard({
           <p
             className={`font-semibold text-sm sm:text-[15px] truncate transition-colors ${
               habit.completed
-                ? 'text-[var(--sq-wine)] line-through decoration-[var(--sq-dusty-rose)] decoration-2'
-                : 'text-[var(--sq-burgundy)]'
+                ? 'text-[#687665] line-through decoration-[#718B63] decoration-2'
+                : 'text-[#183D30]'
             }`}
           >
             {habit.title}
@@ -212,8 +212,8 @@ export default function QuestCard({
           }
           className={`w-6 h-6 rounded-full flex items-center justify-center border-2 transition-all cursor-pointer disabled:cursor-wait ${
             habit.completed
-              ? 'bg-[var(--sq-burgundy)] border-[var(--sq-burgundy)] text-[var(--sq-ivory)]'
-              : 'bg-[var(--sq-cream)] border-[var(--sq-border-strong)] hover:border-[var(--sq-burgundy)]'
+              ? 'bg-[#183D30] border-[#183D30] text-[#F4F2E6]'
+              : 'bg-[#FBFAF2] border-[#BEC8B1] hover:border-[#365B43]'
           }`}
         >
           {habit.completed && (
