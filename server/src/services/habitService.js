@@ -228,5 +228,20 @@ export async function getHabitsProgress(userId, todayStr) {
     return { day, date, completed: weekCounts.get(date) || 0, total: totalActiveHabits, isToday: date === todayStr };
   });
 
-  return { date: todayStr, totalGrowthPoints, currentStreak, completedToday, totalActiveHabits, weeklyActivity };
+  const yearStartStr = `${todayStr.slice(0, 4)}-01-01`;
+  const { rows: activityRows } = await query(
+    `SELECT completion_date::text AS date, COUNT(*)::int AS completed
+     FROM habit_completions
+     WHERE user_id = $1 AND status = 'completed'
+       AND completion_date BETWEEN $2::date AND $3::date
+     GROUP BY completion_date
+     ORDER BY completion_date ASC`,
+    [userId, yearStartStr, todayStr]
+  );
+  const dailyActivity = activityRows.map((row) => ({
+    date: row.date,
+    completed: Number(row.completed) || 0,
+  }));
+
+  return { date: todayStr, totalGrowthPoints, currentStreak, completedToday, totalActiveHabits, weeklyActivity, dailyActivity };
 }
