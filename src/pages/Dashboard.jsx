@@ -6,6 +6,7 @@ import GardenScene from '../components/GardenScene';
 import QuestPanel from '../components/QuestPanel';
 import WeeklyActivity from '../components/WeeklyActivity';
 import PlantUnlockCard from '../components/PlantUnlockCard';
+import TodoCoinPanel from '../components/TodoCoinPanel';
 import { useAuth } from '../context/useAuth';
 import { getLocalDateString, habitsApi } from '../services/api';
 import {
@@ -348,6 +349,7 @@ export default function Dashboard() {
                 onEditHabit={handleEditHabit}
                 onDeleteHabit={handleDeleteHabit}
               />
+              <TodoCoinPanel />
               <PlantUnlockCard streakDays={progress.currentStreak} />
             </div>
           </div>
