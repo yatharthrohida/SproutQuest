@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Award, Flame, Flower2, Leaf, RefreshCw, ShieldCheck, Sparkles, Sprout, Star, Target, Trophy } from 'lucide-react';
+import { Award, Flame, Flower2, Leaf, MoonStar, RefreshCw, ShieldCheck, Sparkles, Sprout, Star, Target, Trophy } from 'lucide-react';
 import PageLayout from '../components/PageLayout';
 import { getLocalDateString, habitsApi } from '../services/api';
 
@@ -8,16 +8,24 @@ const MILESTONES = [
   { id: 'points50', name: 'Growing Strong', description: 'Gather 50 growth points through your daily rituals.', category: 'Growth', icon: Sprout, target: 50, unit: 'growth points', value: (progress) => Number(progress.totalGrowthPoints) || 0, tone: 'sage' },
   { id: 'points250', name: 'Garden Keeper', description: 'Build a reserve of 250 growth points.', category: 'Growth', icon: Leaf, target: 250, unit: 'growth points', value: (progress) => Number(progress.totalGrowthPoints) || 0, tone: 'gold' },
   { id: 'points500', name: 'Forest Guardian', description: 'Reach 500 growth points. Your care is shaping a whole woodland.', category: 'Growth', icon: ShieldCheck, target: 500, unit: 'growth points', value: (progress) => Number(progress.totalGrowthPoints) || 0, tone: 'gold' },
+  { id: 'points1000', name: 'Deep Roots', description: 'Grow your garden with 1,000 lifetime growth points.', category: 'Growth', icon: Sprout, target: 1000, unit: 'growth points', value: (progress) => Number(progress.totalGrowthPoints) || 0, tone: 'sage' },
+  { id: 'points2000', name: 'Heart of the Forest', description: 'Reach 2,000 growth points and become a true keeper of the grove.', category: 'Growth', icon: Trophy, target: 2000, unit: 'growth points', value: (progress) => Number(progress.totalGrowthPoints) || 0, tone: 'gold' },
   { id: 'streak3', name: 'Three-Day Rhythm', description: 'Return to your rituals for three days in a row.', category: 'Consistency', icon: Flame, target: 3, unit: 'day streak', value: (progress) => Number(progress.currentStreak) || 0, tone: 'rose' },
   { id: 'streak7', name: 'A Whole Week', description: 'Keep your momentum alive for seven consecutive days.', category: 'Consistency', icon: Trophy, target: 7, unit: 'day streak', value: (progress) => Number(progress.currentStreak) || 0, tone: 'gold' },
   { id: 'streak14', name: 'Unstoppable', description: 'Reach a two-week streak. That is a habit taking root.', category: 'Consistency', icon: Star, target: 14, unit: 'day streak', value: (progress) => Number(progress.currentStreak) || 0, tone: 'rose' },
   { id: 'streak30', name: 'Rooted for a Month', description: 'Stay consistent for thirty days in a row.', category: 'Consistency', icon: Award, target: 30, unit: 'day streak', value: (progress) => Number(progress.currentStreak) || 0, tone: 'gold' },
+  { id: 'streak60', name: 'Two Moons', description: 'Keep your daily rhythm alive for sixty consecutive days.', category: 'Consistency', icon: MoonStar, target: 60, unit: 'day streak', value: (progress) => Number(progress.currentStreak) || 0, tone: 'rose' },
+  { id: 'streak100', name: 'Century of Care', description: 'Reach one hundred consecutive days of showing up.', category: 'Consistency', icon: Star, target: 100, unit: 'day streak', value: (progress) => Number(progress.currentStreak) || 0, tone: 'gold' },
+  { id: 'active7', name: 'A Week in the Grove', description: 'Show up on seven different days this year.', category: 'Presence', icon: Leaf, target: 7, unit: 'active days this year', value: (progress) => (progress.dailyActivity || []).filter((day) => Number(day.completed) > 0).length, tone: 'sage' },
+  { id: 'active30', name: 'A Month of Care', description: 'Build thirty active days across the growing season.', category: 'Presence', icon: Flower2, target: 30, unit: 'active days this year', value: (progress) => (progress.dailyActivity || []).filter((day) => Number(day.completed) > 0).length, tone: 'teal' },
+  { id: 'active90', name: 'Seasoned Gardener', description: 'Reach ninety active days in the current year.', category: 'Presence', icon: Award, target: 90, unit: 'active days this year', value: (progress) => (progress.dailyActivity || []).filter((day) => Number(day.completed) > 0).length, tone: 'gold' },
 ];
 
 const TONES = {
   sage: { icon: 'bg-[#E2E9D8] text-[#365B43]', line: 'from-[#718B63] to-[#B8C49A]', ring: 'border-[#B8C49A]', tag: 'bg-[#E2E9D8] text-[#365B43]' },
   gold: { icon: 'bg-[#F5EEDB] text-[#80632B]', line: 'from-[#B18B43] to-[#D8B66A]', ring: 'border-[#D8B66A]', tag: 'bg-[#F5EEDB] text-[#80632B]' },
   rose: { icon: 'bg-[#F4E7E5] text-[#8A5B56]', line: 'from-[#A56F68] to-[#D3A59A]', ring: 'border-[#D3A59A]', tag: 'bg-[#F4E7E5] text-[#8A5B56]' },
+  teal: { icon: 'bg-[#E2EFF0] text-[#426879]', line: 'from-[#6C9DA2] to-[#A9D0CB]', ring: 'border-[#9CB8C6]', tag: 'bg-[#E2EFF0] text-[#426879]' },
 };
 
 export default function Achievements() {
@@ -48,7 +56,7 @@ export default function Achievements() {
 
   const earnedCount = evaluated.filter((milestone) => milestone.earned).length;
   const nextMilestone = evaluated.filter((milestone) => !milestone.earned).sort((a, b) => (a.remaining / a.target) - (b.remaining / b.target))[0];
-  const categories = ['Growth', 'Consistency'];
+  const categories = ['Growth', 'Consistency', 'Presence'];
 
   return (
     <PageLayout eyebrow="MILESTONES & MOMENTUM" title="The Hall of Achievements" description="Every milestone marks a moment when your small actions became something bigger. Keep showing up; the woodland remembers.">
