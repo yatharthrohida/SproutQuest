@@ -16,6 +16,7 @@ export const NAV_ITEMS=[
  {id:'garden',label:'My Garden',path:'/garden',available:true},
  {id:'habits',label:'My Habits',path:'/habits',available:true},
  {id:'collection',label:'Plant Collection',path:'/collection',available:true},
+ {id:'shop',label:'Flower Shop',path:'/shop',available:true},
  {id:'analytics',label:'Analytics',path:'/analytics',available:true},
  {id:'achievements',label:'Achievements',path:'/achievements',available:true},
  {id:'settings',label:'Settings',path:'/settings',available:true},
