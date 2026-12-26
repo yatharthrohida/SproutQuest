@@ -29,22 +29,16 @@ function Metric({ icon: Icon, label, value, detail }) {
 }
 function HeatCell({ date, count, compact = false }) {
   const level = count === 0 ? 0 : count === 1 ? 1 : count === 2 ? 2 : count <= 4 ? 3 : 4;
-  const colors = [
-    'bg-[#e9e2d3]',
-    'bg-[#d6c5a1]',
-    'bg-[#b5bd91]',
-    'bg-[#7f956c]',
-    'bg-[#405d43]',
-  ];
+  const colorClass = `sq-heat-${level}`;
   const label = date ? `${date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}: ${count} habit ${count === 1 ? 'completion' : 'completions'}` : 'Future date';
   return <div
     title={label}
     aria-label={label}
-    className={`rounded-[4px] ${colors[level]} ${compact ? 'h-[10px] w-[10px] sm:h-[11px] sm:w-[11px]' : 'aspect-square w-full'} ${date ? 'transition-transform hover:scale-125 hover:ring-2 hover:ring-[var(--sq-gold)]' : 'opacity-35'}`}
+    className={`sq-heat-cell ${colorClass} rounded-[4px] ${compact ? 'h-[10px] w-[10px] sm:h-[11px] sm:w-[11px]' : 'aspect-square w-full'} ${date ? 'transition-transform hover:scale-125 hover:ring-2 hover:ring-[var(--sq-gold)]' : 'opacity-35'}`}
   />;
 }
 function HeatLegend() {
-  return <div className="flex items-center gap-1.5 text-[10px] text-[var(--sq-text-muted)]"><span>Less</span>{[0,1,2,3,4].map((level) => <span key={level} className={`h-[11px] w-[11px] rounded-[3px] ${['bg-[#e9e2d3]','bg-[#d6c5a1]','bg-[#b5bd91]','bg-[#7f956c]','bg-[#405d43]'][level]}`} />)}<span>More</span></div>;
+  return <div className="flex items-center gap-1.5 text-[10px] text-[var(--sq-text-muted)]"><span>Less</span>{[0,1,2,3,4].map((level) => <span key={level} aria-label={`Activity level ${level}`} className={`sq-heat-cell sq-heat-${level} h-[11px] w-[11px] rounded-[3px] border border-[var(--sq-border)]/60`} />)}<span>More</span></div>;
 }
 
 export default function Analytics() {
