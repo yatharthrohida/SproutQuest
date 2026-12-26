@@ -80,24 +80,42 @@ export default function CustomGarden() {
     finally { setBusy(false); }
   };
 
-  return <section className="space-y-4 rounded-[28px] border border-[var(--sq-border)] bg-[var(--sq-cream)] p-4 shadow-[var(--sq-shadow-card)] sm:p-6">
+  return <section className="space-y-4 rounded-[28px] border border-[#D7C4A8] bg-[linear-gradient(145deg,#FBF5E9_0%,#F0E4D2_100%)] p-4 shadow-[0_14px_34px_-22px_rgba(61,42,31,.42)] sm:p-6">
     <div className="flex flex-wrap items-end justify-between gap-3">
-      <div><p className="text-[10px] font-bold tracking-[.2em] text-[var(--sq-sage)]">MAKE IT YOURS</p><h2 className="mt-1 font-display text-2xl font-semibold text-[var(--sq-burgundy)]">Your flower garden</h2><p className="mt-1 text-sm text-[var(--sq-text-muted)]">Plant flowers you own, then arrange them in your own little space.</p></div>
+      <div><p className="text-[10px] font-bold tracking-[.2em] text-[#75815D]">MAKE IT YOURS</p><h2 className="mt-1 font-display text-2xl font-semibold text-[#4A2D36]">Your flower garden</h2><p className="mt-1 text-sm text-[#806B57]">A little patch of earth for the flowers you have collected.</p></div>
       <button type="button" onClick={load} disabled={loading} className="inline-flex items-center gap-2 rounded-full border border-[var(--sq-border)] px-3 py-2 text-xs font-bold text-[var(--sq-burgundy)]"><RefreshCw size={13} className={loading ? 'animate-spin' : ''}/>Refresh</button>
     </div>
     {error && <p role="alert" className="rounded-xl bg-[var(--sq-blush)]/30 px-3 py-2 text-sm text-[var(--sq-error)]">{error}</p>}
     {notice && <p role="status" className="rounded-xl bg-[var(--sq-sage-soft)] px-3 py-2 text-sm text-[var(--sq-burgundy)]">{notice}</p>}
     {loading ? <div className="py-12 text-center text-sm text-[var(--sq-text-muted)]"><Leaf className="mx-auto mb-2 animate-pulse"/>Loading your garden…</div> : <>
-      <div className="relative min-h-[310px] overflow-hidden rounded-[26px] border-[8px] border-[#B5A184] bg-[radial-gradient(ellipse_at_center,#9EB28A_0%,#71896F_65%,#566F5B_100%)] shadow-inner sm:min-h-[390px]">
-        <div className="pointer-events-none absolute inset-4 rounded-[22px] border border-white/20"/>
-        <div className="pointer-events-none absolute left-1/2 top-0 h-full w-px bg-white/10"/>
-        <div className="pointer-events-none absolute left-0 top-1/2 h-px w-full bg-white/10"/>
-        {plants.map((plant) => <button key={plant.id} type="button" onClick={() => setSelectedId(plant.id)} aria-pressed={selectedId === plant.id} title={plant.name} className={`absolute z-10 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-2xl text-3xl transition hover:scale-110 sm:h-16 sm:w-16 sm:text-4xl ${selectedId === plant.id ? 'bg-white/35 ring-2 ring-[#F6D99B] shadow-xl' : 'bg-white/10 hover:bg-white/25'}`} style={{left:`${plant.x}%`,top:`${plant.y}%`}}>{FLOWER_ART[plant.name] || '🌷'}</button>)}
-        {plants.length === 0 && <div className="absolute inset-0 grid place-items-center px-6 text-center text-sm font-semibold text-white/90"><div><Flower2 size={34} className="mx-auto mb-2"/>Your garden is waiting for its first flower.</div></div>}
+      <div className="relative min-h-[310px] overflow-hidden rounded-[26px] border-[7px] border-[#9C7959] bg-[radial-gradient(ellipse_at_22%_20%,#A6A17A_0%,transparent_24%),radial-gradient(ellipse_at_78%_75%,#87906A_0%,transparent_27%),linear-gradient(135deg,#8B7958_0%,#746349_48%,#62553F_100%)] shadow-[inset_0_3px_12px_rgba(39,29,21,.35),0_7px_0_#6B4E3C] sm:min-h-[390px]">
+        <svg viewBox="0 0 1000 420" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+          <defs>
+            <pattern id="sq-topsoil" width="46" height="38" patternUnits="userSpaceOnUse"><circle cx="8" cy="9" r="2" fill="#D6BD91" opacity=".26"/><circle cx="31" cy="26" r="1.5" fill="#342D23" opacity=".32"/><path d="M18 32l5-2M37 6l4 2" stroke="#E0C89D" strokeOpacity=".22" strokeWidth="2"/></pattern>
+            <linearGradient id="sq-path" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#C9B48F"/><stop offset="1" stopColor="#8D795E"/></linearGradient>
+          </defs>
+          <rect width="1000" height="420" fill="url(#sq-topsoil)" opacity=".9"/>
+          <path d="M-40 345C150 260 230 370 390 290S630 190 740 275S900 340 1040 210" fill="none" stroke="#554633" strokeWidth="104" opacity=".45"/>
+          <path d="M-40 337C150 252 230 362 390 282S630 182 740 267S900 332 1040 202" fill="none" stroke="url(#sq-path)" strokeWidth="78" opacity=".9"/>
+          <path d="M-40 337C150 252 230 362 390 282S630 182 740 267S900 332 1040 202" fill="none" stroke="#E1D0AD" strokeWidth="2" strokeDasharray="3 13" opacity=".5"/>
+          <g fill="none" strokeLinecap="round">
+            <path d="M0 38C110 80 58 126 145 145S205 205 145 245M1000 22C900 72 948 120 860 145S805 205 865 248" stroke="#435D40" strokeWidth="11"/>
+            <path d="M0 38C110 80 58 126 145 145S205 205 145 245M1000 22C900 72 948 120 860 145S805 205 865 248" stroke="#91A176" strokeWidth="3"/>
+            <path d="M145 145Q260 110 310 185T450 210M865 145Q750 110 690 185T550 210" stroke="#526B47" strokeWidth="5"/>
+          </g>
+          <g fill="#84966A" stroke="#4F6748" strokeWidth="2">
+            <path d="M45 70q-45-42-52-7q21 33 52 7M95 112q43-41 51-7q-21 33-51 7M148 177q-42-35-48-2q23 29 48 2M950 70q45-42 52-7q-21 33-52 7M905 112q-43-41-51-7q21 33 51 7M852 177q42-35 48-2q-23 29-48 2"/>
+          </g>
+          <g fill="#C6A981" stroke="#6C5943" strokeWidth="2" opacity=".9"><ellipse cx="90" cy="300" rx="24" ry="12" transform="rotate(-20 90 300)"/><ellipse cx="905" cy="340" rx="30" ry="13" transform="rotate(15 905 340)"/><ellipse cx="765" cy="85" rx="19" ry="9"/><ellipse cx="250" cy="370" rx="18" ry="8"/></g>
+          <g fill="#E6D5B3" opacity=".55"><circle cx="84" cy="296" r="3"/><circle cx="901" cy="336" r="3"/><circle cx="765" cy="82" r="2"/></g>
+          <g fill="#6C8056"><path d="M30 390q-15-30-23-7q7 21 23 7M50 398q11-34 22-14q-5 22-22 14M965 390q15-30 23-7q-7 21-23 7M945 398q-11-34-22-14q5 22 22 14"/></g>
+        </svg>
+        {plants.map((plant) => <button key={plant.id} type="button" onClick={() => setSelectedId(plant.id)} aria-pressed={selectedId === plant.id} title={plant.name} className={`absolute z-10 grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border text-3xl transition hover:scale-110 sm:h-[68px] sm:w-[68px] sm:text-4xl ${selectedId === plant.id ? 'border-[#F5DCA5] bg-[#FFF5D8]/75 shadow-[0_0_0_5px_rgba(242,211,151,.25),0_8px_16px_rgba(42,32,24,.3)]' : 'border-[#E4D4B6]/45 bg-[#F5E8CF]/35 shadow-[0_5px_12px_rgba(42,32,24,.2)] hover:bg-[#FFF4DC]/65'}`} style={{left:`${plant.x}%`,top:`${plant.y}%`}}>{FLOWER_ART[plant.name] || '🌷'}</button>)}
+        {plants.length === 0 && <div className="absolute inset-0 grid place-items-center px-6 text-center text-sm font-semibold text-[#FFF3DB]"><div><Flower2 size={34} className="mx-auto mb-2"/>Your garden is waiting for its first flower.</div></div>}
       </div>
       <div className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-center">
         <div className="flex flex-wrap items-end gap-2">
-          <label className="min-w-0 flex-1 text-xs font-semibold text-[var(--sq-text-muted)]">Choose an unplanted flower
+          <label className="min-w-0 flex-1 text-xs font-semibold text-[#806B57]">Choose an unplanted flower
             <select value={flowerId} onChange={(event) => setFlowerId(event.target.value)} disabled={!available.length || busy} className="mt-1 block w-full rounded-xl border border-[var(--sq-border)] bg-white px-3 py-3 text-sm text-[var(--sq-burgundy)]">
               {available.length ? available.map((flower) => <option key={flower.id} value={flower.id}>{flower.name} · {flower.quantity} available</option>) : <option value="">No unplanted flowers</option>}
             </select>
@@ -115,7 +133,7 @@ export default function CustomGarden() {
           <button type="button" onClick={handleUproot} disabled={busy} className="inline-flex items-center gap-1 rounded-lg border border-[var(--sq-error)]/30 px-3 py-2 text-xs font-bold text-[var(--sq-error)]"><Shovel size={13}/>Uproot</button>
         </div>}
       </div>
-      <p className="flex items-center gap-2 text-xs text-[var(--sq-text-muted)]"><Move size={13}/> Select a flower, then use the arrow controls to arrange it. Uprooting returns it to your unplanted collection.</p>
+      <p className="flex items-center gap-2 text-xs text-[#806B57]"><Move size={13}/> Select a flower, then use the arrow controls to arrange it. Uprooting returns it to your unplanted collection.</p>
     </>}
   </section>;
 }
