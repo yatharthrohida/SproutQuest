@@ -3,6 +3,7 @@ import { Flame, Flower2, Leaf, RefreshCw, Sparkles, Sprout } from 'lucide-react'
 import { Link } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import GardenScene from '../components/GardenScene';
+import CustomGarden from '../components/CustomGarden';
 import { getCompletionStatusMessage } from '../data/mockData';
 import { getLocalDateString, habitsApi } from '../services/api';
 
@@ -78,7 +79,8 @@ export default function Garden() {
 
           {isLoading ? <div className="rounded-3xl border border-[var(--sq-border)] bg-[var(--sq-cream)] p-16 text-center text-sm text-[var(--sq-text-muted)]"><Sprout className="mx-auto mb-3 animate-pulse" size={28} />The grove is waking up…</div> : habits.length === 0 ? <div className="rounded-3xl border border-dashed border-[var(--sq-border-strong)] bg-[var(--sq-cream)] px-6 py-16 text-center"><Leaf className="mx-auto mb-3 text-[var(--sq-sage)]" size={34} /><h2 className="font-display text-2xl font-semibold text-[var(--sq-burgundy)]">Plant your first seed</h2><p className="mx-auto mt-2 max-w-md text-sm text-[var(--sq-text-muted)]">Add a habit and it will become a plant in your grove. Every completed day helps it grow.</p><Link to="/habits" className="mt-5 inline-flex rounded-full bg-[var(--sq-burgundy)] px-5 py-3 text-sm font-bold text-[var(--sq-ivory)] transition hover:bg-[var(--sq-dark-wine)]">Create a habit</Link></div> : <GardenScene habits={habits} growthPoints={progress.totalGrowthPoints || 0} statusMessage={statusMessage} onToggleHabit={handleToggleHabit} busyHabitId={busyHabitId} />}
 
-          <p className="flex items-center gap-2 text-xs text-[var(--sq-text-muted)]"><Leaf size={13} /> Your plant species are assigned by the order you planted your habits. Growth stages use your recorded completion history.</p>
+          <CustomGarden />
+          <p className="flex items-center gap-2 text-xs text-[var(--sq-text-muted)]"><Leaf size={13} /> Your habit grove grows as you complete habits. Your flower garden is yours to arrange, and planted flowers can always be returned to your collection.</p>
         </div>
       </main>
     </div>
