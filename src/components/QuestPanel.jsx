@@ -54,16 +54,16 @@ export default function QuestPanel({
   return (
     <section
       aria-label="Today's Quests"
-      className="bg-[var(--sq-cream)] rounded-[26px] border border-[var(--sq-border)] p-4 sm:p-5 shadow-[var(--sq-shadow-card)] flex flex-col justify-between"
+      className="relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-[#D8C7AF] bg-[radial-gradient(circle_at_100%_0%,rgba(198,174,133,.18),transparent_34%),linear-gradient(145deg,#FFF9EF_0%,#F4EBDD_100%)] p-4 shadow-[0_12px_32px_-22px_rgba(68,43,33,.45)] sm:p-5"
     >
       <div>
         {/* Panel Header */}
-        <div className="flex items-center justify-between gap-2 mb-3">
+        <div className="mb-3 flex items-center justify-between gap-2">
           <div>
-            <h2 className="font-display font-bold text-xl text-[var(--sq-burgundy)] leading-tight">
+            <h2 className="font-display text-xl font-semibold leading-tight text-[#4A2D36]">
               Today&apos;s Quests
             </h2>
-            <p className="text-xs sm:text-sm text-[var(--sq-text-muted)] font-medium mt-0.5">
+            <p className="mt-0.5 text-xs font-medium text-[#806B57] sm:text-sm">
               {completedCount} of {totalCount} completed ({percentage}%)
             </p>
           </div>
@@ -121,7 +121,7 @@ export default function QuestPanel({
               onSubmit={handleSubmit}
               className="overflow-hidden mb-3"
             >
-              <div className="p-3 rounded-2xl bg-[var(--sq-ivory)] border border-[var(--sq-border)] space-y-2.5">
+              <div className="p-3 rounded-2xl bg-[#F7EEDF] border border-[#E1D1BA] space-y-2.5">
                 <input
                   type="text"
                   value={newTitle}
