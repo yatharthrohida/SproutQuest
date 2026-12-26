@@ -8,6 +8,7 @@ import Dashboard from './pages/Dashboard';
 import Garden from './pages/Garden';
 import Habits from './pages/Habits';
 import Collection from './pages/Collection';
+import FlowerShop from './pages/FlowerShop';
 import Analytics from './pages/Analytics';
 import Achievements from './pages/Achievements';
 import Settings from './pages/Settings';
@@ -61,6 +62,7 @@ export default function App() {
     <Route path="/garden" element={<ProtectedDashboardRoute><Garden /></ProtectedDashboardRoute>} />
     <Route path="/habits" element={<ProtectedDashboardRoute><Habits /></ProtectedDashboardRoute>} />
     <Route path="/collection" element={<ProtectedDashboardRoute><Collection /></ProtectedDashboardRoute>} />
+    <Route path="/shop" element={<ProtectedDashboardRoute><FlowerShop /></ProtectedDashboardRoute>} />
     <Route path="/analytics" element={<ProtectedDashboardRoute><Analytics /></ProtectedDashboardRoute>} />
     <Route path="/achievements" element={<ProtectedDashboardRoute><Achievements /></ProtectedDashboardRoute>} />
     <Route path="/settings" element={<ProtectedDashboardRoute><Settings /></ProtectedDashboardRoute>} />
