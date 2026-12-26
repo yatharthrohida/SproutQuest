@@ -293,8 +293,9 @@ export default function Dashboard() {
     <div className="relative min-h-screen flex overflow-x-hidden bg-[radial-gradient(ellipse_at_75%_8%,#E9DDC9_0%,transparent_34%),linear-gradient(135deg,#F7F0E5_0%,#EFE5D7_55%,#F8F1E9_100%)] text-[var(--sq-text)]">
       <Sidebar />
 
-      <main className="flex-1 min-w-0 px-4 py-5 sm:px-6 lg:px-8 lg:py-6 pb-24 md:pb-8 overflow-x-hidden">
-        <div className="max-w-[1320px] mx-auto">
+      <main className="relative isolate flex-1 min-w-0 overflow-x-hidden px-4 py-5 pb-24 sm:px-6 lg:px-8 lg:py-7 md:pb-8">
+        <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true"><svg viewBox="0 0 1200 900" preserveAspectRatio="none" className="h-full w-full opacity-[.18]"><path d="M0 0C80 110 28 190 110 245S170 355 105 430M1200 0C1110 120 1170 190 1090 255S1030 355 1100 430" fill="none" stroke="#667B55" strokeWidth="5"/><g fill="#84956A"><path d="M55 150q-48-50-54-9q24 35 54 9M104 245q47-48 55-8q-24 35-55 8M1140 160q48-50 54-9q-24 35-54 9M1090 250q-47-48-55-8q24 35 55 8"/></g></svg></div>
+        <div className="relative z-10 mx-auto max-w-[1380px]">
           <DashboardHeader
             greeting={greeting}
             streakDays={progress.currentStreak}
