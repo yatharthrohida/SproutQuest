@@ -209,6 +209,21 @@ export const flowersApi = {
   },
 };
 
+export const gardenApi = {
+  list() {
+    return apiRequest('/garden/plants', { method: 'GET' });
+  },
+  plant(flowerId, x = 50, y = 50) {
+    return apiRequest('/garden/plants', { method: 'POST', body: { flowerId, x, y }, requiresCsrf: true });
+  },
+  move(plantId, x, y) {
+    return apiRequest(`/garden/plants/${encodeURIComponent(plantId)}`, { method: 'PATCH', body: { x, y }, requiresCsrf: true });
+  },
+  uproot(plantId) {
+    return apiRequest(`/garden/plants/${encodeURIComponent(plantId)}`, { method: 'DELETE', requiresCsrf: true });
+  },
+};
+
 export const habitsApi = {
   list(date = getLocalDateString()) {
     return apiRequest(`/habits?date=${encodeURIComponent(date)}`, {
