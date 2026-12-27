@@ -185,6 +185,9 @@ export default function Dashboard() {
           if (!result.alreadyCompleted && result.growthPointsAwarded > 0) {
             triggerRewardAnimation(habitId, result.growthPointsAwarded, targetIndex);
           }
+          if (!result.alreadyCompleted && result.coinsAwarded < 10) {
+            setError('Daily coin limit reached');
+          }
         } else {
           await habitsApi.undoCompletion(habitId, todayDate);
           mutated = true;
