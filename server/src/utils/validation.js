@@ -1,3 +1,5 @@
+import { AppError } from './AppError.js';
+
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const PASSWORD_MIN_LENGTH = 8;
@@ -179,6 +181,21 @@ export function getTodayIsoDate(timeZone, now = new Date()) {
   const day = parts.find((p) => p.type === 'day')?.value;
 
   return `${year}-${month}-${day}`;
+}
+
+export function isTodayIsoDate(value, timeZone, now = new Date()) {
+  return isValidIsoDate(value) && value === getTodayIsoDate(timeZone, now);
+}
+
+export function assertTodayIsoDate(value, timeZone, now = new Date()) {
+  if (!isTodayIsoDate(value, timeZone, now)) {
+    throw new AppError(
+      'Habit completions can only be changed for today.',
+      400,
+      'INVALID_DATE'
+    );
+  }
+  return value;
 }
 
 export function validateCreateHabitInput(body = {}) {

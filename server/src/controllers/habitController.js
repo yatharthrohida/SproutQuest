@@ -11,6 +11,7 @@ import {
 import { AppError } from '../utils/AppError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import {
+  assertTodayIsoDate,
   getTodayIsoDate,
   isValidIsoDate,
   isValidUuid,
@@ -30,6 +31,10 @@ function resolveDate(rawDate, req) {
     );
   }
   return rawDate;
+}
+
+function assertTodayDate(dateStr, req) {
+  assertTodayIsoDate(dateStr, req?.get('X-Time-Zone'));
 }
 
 function assertValidHabitId(habitId) {
@@ -142,8 +147,8 @@ export const removeHabit = asyncHandler(async (req, res) => {
 export const markHabitComplete = asyncHandler(async (req, res) => {
   assertValidHabitId(req.params.id);
   const dateStr = resolveDate(req.body?.date, req);
-  const today = getTodayIsoDate(req.get('X-Time-Zone'));
-  const result = await completeHabit(req.userId, req.params.id, dateStr, dateStr === today);
+  assertTodayDate(dateStr, req);
+  const result = await completeHabit(req.userId, req.params.id, dateStr, true);
 
   res.status(result.alreadyCompleted ? 200 : 201).json({
     status: 'ok',
@@ -154,6 +159,7 @@ export const markHabitComplete = asyncHandler(async (req, res) => {
 export const removeHabitCompletion = asyncHandler(async (req, res) => {
   assertValidHabitId(req.params.id);
   const dateStr = resolveDate(req.params.date, req);
+  assertTodayDate(dateStr, req);
   const result = await undoHabitCompletion(req.userId, req.params.id, dateStr);
 
   res.status(200).json({
