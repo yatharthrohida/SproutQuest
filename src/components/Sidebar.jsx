@@ -1,7 +1,8 @@
+import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Flower2, CheckSquare, BookMarked, BarChart3,
-  Trophy, Settings, LogOut, ShoppingBag,
+  Trophy, Settings, LogOut, ShoppingBag, MoreHorizontal,
 } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
 import BrandMark from './BrandMark';
@@ -29,13 +30,14 @@ const ICON_MAP = {
   settings: Settings,
 };
 
-function NavigationItem({ item, mobile = false }) {
+function NavigationItem({ item, mobile = false, onNavigate }) {
   const Icon = ICON_MAP[item.id];
   return (
     <NavLink
       to={item.path}
       end={item.path === '/'}
       title={item.label}
+      onClick={onNavigate}
       className={({ isActive }) => [
         'relative flex rounded-xl font-semibold transition-colors duration-150',
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
@@ -57,6 +59,7 @@ function NavigationItem({ item, mobile = false }) {
 export default function Sidebar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [moreOpen, setMoreOpen] = useState(false);
 
   const handleLogout = async () => {
     await logout();
@@ -124,9 +127,42 @@ export default function Sidebar() {
         className="fixed inset-x-0 bottom-0 z-40 flex items-stretch gap-1 border-t border-[var(--sq-border)] bg-[var(--sq-surface)] px-2 pt-1.5 shadow-[0_-4px_18px_rgba(23,33,28,0.07)] md:hidden"
         style={{ paddingBottom: 'max(0.375rem, env(safe-area-inset-bottom))' }}
       >
-        {NAV_ITEMS.slice(0, 5).map((item) => (
+        {NAV_ITEMS.slice(0, 4).map((item) => (
           <NavigationItem key={item.id} item={item} mobile />
         ))}
+        <div className="relative flex min-w-0 flex-1">
+          <button
+            type="button"
+            aria-label="More pages"
+            aria-haspopup="true"
+            aria-expanded={moreOpen}
+            aria-controls="mobile-more-pages"
+            onClick={() => setMoreOpen((open) => !open)}
+            className="flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-sm font-semibold text-[var(--sq-muted)] hover:bg-[var(--sq-surface-subtle)] hover:text-[var(--sq-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent)]"
+          >
+            <MoreHorizontal className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span className="max-w-full truncate">More</span>
+          </button>
+          {moreOpen && (
+            <div
+              id="mobile-more-pages"
+              className="absolute bottom-full right-0 mb-2 w-52 rounded-xl border border-[var(--sq-border)] bg-[var(--sq-surface)] p-2 shadow-[var(--sq-shadow-raised)]"
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') setMoreOpen(false);
+              }}
+            >
+              <nav aria-label="More pages" className="space-y-1">
+                {NAV_ITEMS.slice(4).map((item) => (
+                  <NavigationItem
+                    key={item.id}
+                    item={item}
+                    onNavigate={() => setMoreOpen(false)}
+                  />
+                ))}
+              </nav>
+            </div>
+          )}
+        </div>
       </nav>
     </>
   );
