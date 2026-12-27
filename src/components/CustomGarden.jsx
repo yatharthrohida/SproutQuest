@@ -142,7 +142,7 @@ export default function CustomGarden({ growthPoints = 0 }) {
       <div className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-center">
         <div className="flex flex-wrap items-end gap-2">
           <label className="min-w-0 flex-1 text-xs font-semibold text-[var(--sq-muted)]">Choose an unplanted flower
-            <select value={flowerId} onChange={(event) => setFlowerId(event.target.value)} disabled={!available.length || busy} className="mt-1 block w-full rounded-xl border border-[var(--sq-border)] bg-white px-3 py-3 text-sm text-[var(--sq-burgundy)]">
+            <select value={flowerId} onChange={(event) => setFlowerId(event.target.value)} disabled={!available.length || busy} className="mt-1 block w-full rounded-xl border border-[var(--sq-border)] bg-[var(--sq-surface)] px-3 py-3 text-sm text-[var(--sq-text)]">
               {available.length ? available.map((flower) => <option key={flower.id} value={flower.id}>{flower.name} · {flower.quantity} available</option>) : <option value="">No unplanted flowers</option>}
             </select>
           </label>

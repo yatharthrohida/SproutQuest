@@ -355,7 +355,7 @@ export default function Onboarding() {
 
                 <IsometricGrove
                   habits={previewHabits}
-                  growthPoints={240}
+                  growthPoints={0}
                   statusMessage="Your sprouts are ready!"
                   allCompleted={false}
                 />
@@ -366,11 +366,11 @@ export default function Onboarding() {
                     return (
                       <span
                         key={habit.id}
-                        className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-[var(--sq-border)] bg-[var(--sq-surface-subtle)] px-3 py-1.5 text-sm font-medium text-[var(--sq-text)]"
+                        className="inline-flex min-h-9 max-w-full min-w-0 flex-wrap items-center gap-2 rounded-lg border border-[var(--sq-border)] bg-[var(--sq-surface-subtle)] px-3 py-1.5 text-sm font-medium text-[var(--sq-text)]"
                       >
                         <Icon className="h-4 w-4 text-[var(--sq-accent)]" aria-hidden="true" />
-                        <span>{habit.title}</span>
-                        <span className="text-[var(--sq-muted)]">· {habit.target}</span>
+                        <span className="min-w-0 break-words">{habit.title}</span>
+                        <span className="min-w-0 break-words text-[var(--sq-muted)]">· {habit.target}</span>
                       </span>
                     );
                   })}

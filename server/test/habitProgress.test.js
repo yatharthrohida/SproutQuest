@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getHabitsProgress } from '../src/services/habitService.js';
+import { calculateCurrentStreak, getHabitsProgress } from '../src/services/habitService.js';
 
 test('historical weekly completions include deleted habits without lowering the total', async () => {
   const calls = [];
@@ -76,4 +76,35 @@ test('today weekly progress stays limited to active habits when historical total
     total: 1,
     isToday: true,
   });
+});
+
+test('streak includes today when today has a completion', () => {
+  assert.equal(calculateCurrentStreak([
+    '2026-12-28', '2026-12-27', '2026-12-26',
+  ], '2026-12-28'), 3);
+});
+
+test('streak continues from yesterday when today is not complete yet', () => {
+  assert.equal(calculateCurrentStreak([
+    '2026-12-27', '2026-12-26',
+  ], '2026-12-28'), 2);
+});
+
+test('a missing calendar day breaks the streak', () => {
+  assert.equal(calculateCurrentStreak([
+    '2026-12-28', '2026-12-26', '2026-12-25',
+  ], '2026-12-28'), 1);
+});
+
+test('streak is zero when neither today nor yesterday has a completion', () => {
+  assert.equal(calculateCurrentStreak([
+    '2026-12-25', '2026-12-24',
+  ], '2026-12-28'), 0);
+  assert.equal(calculateCurrentStreak([], '2026-12-28'), 0);
+});
+
+test('future completion dates do not inflate the current streak', () => {
+  assert.equal(calculateCurrentStreak([
+    '2026-12-29', '2026-12-28', '2026-12-27',
+  ], '2026-12-28'), 2);
 });

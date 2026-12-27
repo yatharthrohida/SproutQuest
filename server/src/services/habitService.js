@@ -36,6 +36,19 @@ function getMondayOfWeek(isoDate) {
 
 const WEEKDAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
+export function calculateCurrentStreak(completionDates, todayStr) {
+  const dateSet = new Set(completionDates);
+  let currentStreak = 0;
+  let cursor = dateSet.has(todayStr) ? todayStr : addDaysUtc(todayStr, -1);
+
+  while (dateSet.has(cursor)) {
+    currentStreak += 1;
+    cursor = addDaysUtc(cursor, -1);
+  }
+
+  return currentStreak;
+}
+
 export async function listHabitsForUser(userId, dateStr) {
   const { rows } = await query(
     `SELECT h.id, h.name, h.icon, h.target, h.frequency, h.growth_points, h.is_active,
@@ -208,10 +221,10 @@ export async function getHabitsProgress(userId, todayStr, queryFn = query) {
      WHERE user_id = $1 AND status = 'completed' AND completion_date <= $2::date ORDER BY d DESC`,
     [userId, todayStr]
   );
-  const dateSet = new Set(dateRows.map((row) => row.d));
-  let currentStreak = 0;
-  let cursor = dateSet.has(todayStr) ? todayStr : addDaysUtc(todayStr, -1);
-  while (dateSet.has(cursor)) { currentStreak += 1; cursor = addDaysUtc(cursor, -1); }
+  const currentStreak = calculateCurrentStreak(
+    dateRows.map((row) => row.d),
+    todayStr
+  );
 
   const mondayStr = getMondayOfWeek(todayStr);
   const sundayStr = addDaysUtc(mondayStr, 6);
