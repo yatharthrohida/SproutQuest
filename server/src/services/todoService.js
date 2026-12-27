@@ -36,7 +36,7 @@ export async function setTodoCompletion(userId, id, completed, today) {
     if (!rows.length) throw new AppError('Todo not found.', 404, 'TODO_NOT_FOUND');
     const todo = rows[0];
     if (completed && todo.date !== today) throw new AppError('Only today\'s todos can be completed.', 400, 'INVALID_DATE');
-    let coinsAwarded = 0;
+    let coinReward = { amount: 0, limitReached: false };
     let updated = todo;
     if (Boolean(todo.completed_at) !== completed) {
       const result = await client.query(
@@ -44,10 +44,10 @@ export async function setTodoCompletion(userId, id, completed, today) {
          WHERE user_id = $1 AND id = $2 RETURNING ${fields}`, [userId, id, completed]
       );
       updated = result.rows[0];
-      if (completed) coinsAwarded = await awardCoins(client, userId, 'todo', id, TODO_REWARD);
+      if (completed) coinReward = await awardCoins(client, userId, 'todo', id, TODO_REWARD);
     }
     await client.query('COMMIT');
-    return { todo: toTodo(updated), coinsAwarded };
+    return { todo: toTodo(updated), coinsAwarded: coinReward.amount, coinLimitReached: coinReward.limitReached };
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;
