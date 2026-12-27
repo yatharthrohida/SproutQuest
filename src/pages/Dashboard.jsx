@@ -9,9 +9,7 @@ import TodoCoinPanel from '../components/TodoCoinPanel';
 import { useAuth } from '../context/useAuth';
 import { getLocalDateString, habitsApi, walletApi } from '../services/api';
 import { getMillisecondsUntilNextLocalMidnight } from '../utils/localDate';
-import {
-  getCompletionStatusMessage,
-} from '../data/mockData';
+import { getCompletionStatusMessage } from '../utils/habitMessages';
 
 const REWARD_POSITIONS = [
   { x: 36, y: 58 },
