@@ -181,6 +181,10 @@ export function getTodayIsoDate(timeZone, now = new Date()) {
   return `${year}-${month}-${day}`;
 }
 
+export function isTodayIsoDate(value, timeZone, now = new Date()) {
+  return isValidIsoDate(value) && value === getTodayIsoDate(timeZone, now);
+}
+
 export function validateCreateHabitInput(body = {}) {
   const errors = {};
   const rawTitle = typeof body.title === 'string' ? body.title : body.name;
