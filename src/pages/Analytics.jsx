@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Activity, Flame, RefreshCw, Sparkles, Target, TrendingUp, Sprout } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import PageLayout from '../components/PageLayout';
+import Button from '../components/Button';
+import Card from '../components/Card';
 import { getLocalDateString, habitsApi } from '../services/api';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -21,11 +23,16 @@ function mondayIndex(date) {
   return (date.getDay() + 6) % 7;
 }
 function Metric({ icon: Icon, label, value, detail }) {
-  return <div className="border-b border-[var(--sq-border)] py-4 sm:border-b-0 sm:border-l sm:pl-5 first:border-l-0 first:pl-0">
-    <div className="flex items-center gap-2 text-[var(--sq-text-muted)]"><Icon size={15} /><span className="text-[10px] font-bold uppercase tracking-[.13em]">{label}</span></div>
-    <p className="mt-2 font-display text-3xl font-semibold text-[var(--sq-burgundy)]">{value}</p>
-    <p className="mt-1 text-[11px] text-[var(--sq-text-muted)]">{detail}</p>
-  </div>;
+  return (
+    <Card padding="sm" className="min-w-0">
+      <div className="flex items-center gap-2 text-sm font-medium text-[var(--sq-muted)]">
+        <Icon size={16} className="text-[var(--sq-accent)]" aria-hidden="true" />
+        <span>{label}</span>
+      </div>
+      <p className="mt-3 font-display text-2xl font-bold tabular-nums text-[var(--sq-text)]">{value}</p>
+      <p className="mt-1 text-sm leading-5 text-[var(--sq-muted)]">{detail}</p>
+    </Card>
+  );
 }
 function HeatCell({ date, count, compact = false }) {
   const level = count === 0 ? 0 : count === 1 ? 1 : count === 2 ? 2 : count <= 4 ? 3 : 4;
@@ -111,10 +118,10 @@ export default function Analytics() {
     <PageLayout eyebrow="THE RECORD OF YOUR RETURN" title="Your progress" description="Every small action leaves a mark. Watch your consistency take root over time.">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-[var(--sq-text-muted)]">Your activity, grown one day at a time</p>
-        <button type="button" onClick={load} disabled={loading} className="inline-flex items-center gap-2 rounded-full border border-[var(--sq-border)] bg-[var(--sq-cream)] px-4 py-2 text-xs font-bold text-[var(--sq-burgundy)] transition hover:border-[var(--sq-gold)] disabled:opacity-50"><RefreshCw size={13} className={loading ? 'animate-spin' : ''} /> Refresh report</button>
+        <Button variant="secondary" size="sm" onClick={load} disabled={loading}><RefreshCw size={15} className={loading ? 'animate-spin' : ''} aria-hidden="true" /> Refresh report</Button>
       </div>
 
-      {error && <div role="alert" className="rounded-2xl border border-[var(--sq-error)]/30 bg-[var(--sq-cream)] p-5 text-sm text-[var(--sq-error)]"><p className="font-bold">Your report could not be loaded.</p><p className="mt-1">{error}</p><button type="button" onClick={load} className="mt-3 font-bold underline">Try again</button></div>}
+      {error && <Card padding="sm" className="border-[var(--sq-error)]/35"><p role="alert" className="text-sm font-semibold text-[var(--sq-error)]">Your report could not be loaded.</p><p className="mt-1 text-sm text-[var(--sq-muted)]">{error}</p><Button variant="secondary" size="sm" onClick={load} className="mt-3">Try again</Button></Card>}
 
       <section className="grid grid-cols-2 gap-x-5 sm:grid-cols-4">
         <Metric icon={Sparkles} label="Lifetime growth" value={loading ? '—' : (progress?.totalGrowthPoints || 0).toLocaleString()} detail="Growth points earned" />
@@ -124,12 +131,12 @@ export default function Analytics() {
       </section>
 
       {!loading && !error && Number(progress?.totalActiveHabits || 0) === 0 && yearCompletions === 0 ? (
-        <div className="rounded-3xl border border-dashed border-[var(--sq-border-strong)] bg-[var(--sq-cream)] px-6 py-12 text-center">
-          <Sprout className="mx-auto mb-3 text-[var(--sq-sage)]" size={32} />
-          <h2 className="font-display text-2xl font-semibold text-[var(--sq-burgundy)]">Your first leaf starts with one habit.</h2>
-          <p className="mt-2 text-sm text-[var(--sq-text-muted)]">Create a habit and your activity will begin appearing here.</p>
-          <Link to="/habits" className="mt-5 inline-flex rounded-full bg-[var(--sq-burgundy)] px-5 py-3 text-sm font-bold text-[var(--sq-ivory)]">Create a habit</Link>
-        </div>
+        <Card className="px-6 py-12 text-center">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-[var(--sq-surface-subtle)] text-[var(--sq-accent)]"><Sprout size={24} aria-hidden="true" /></span>
+          <h2 className="mt-4 font-display text-xl font-bold text-[var(--sq-text)]">Your first leaf starts with one habit.</h2>
+          <p className="mt-2 text-sm text-[var(--sq-muted)]">Create a habit and your activity will begin appearing here.</p>
+          <Link to="/habits" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-[var(--sq-accent)] px-4 text-sm font-semibold text-[var(--sq-accent-contrast)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent)]">Create a habit</Link>
+        </Card>
       ) : (
         <section className="rounded-[28px] border border-[var(--sq-border)] bg-[var(--sq-cream)] p-5 shadow-[var(--sq-shadow-card)] sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-4">
@@ -139,7 +146,7 @@ export default function Analytics() {
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
             <div className="inline-flex rounded-full border border-[var(--sq-border)] bg-[var(--sq-ivory)] p-1" role="tablist" aria-label="Analytics time range">
-              {['week','month','year'].map((item) => <button key={item} type="button" role="tab" aria-selected={period === item} onClick={() => setPeriod(item)} className={`rounded-full px-4 py-2 text-xs font-bold capitalize transition ${period === item ? 'bg-[var(--sq-burgundy)] text-[var(--sq-ivory)] shadow-sm' : 'text-[var(--sq-text-muted)] hover:text-[var(--sq-burgundy)]'}`}>{item}</button>)}
+              {['week','month','year'].map((item) => <Button key={item} type="button" role="tab" size="sm" variant={period === item ? 'primary' : 'ghost'} aria-selected={period === item} onClick={() => setPeriod(item)} className="capitalize">{item}</Button>)}
             </div>
             <HeatLegend />
           </div>
