@@ -97,47 +97,6 @@ function IsoPlant({ habit, index, x, y, selected, onSelect }) {
   );
 }
 
-function GroveVines() {
-  const leaves = [
-    [42, 466, -38, 1.05], [83, 414, 28, .9], [56, 350, -32, 1.1],
-    [91, 286, 34, .95], [70, 220, -28, 1.05], [111, 154, 34, .9],
-    [958, 462, 38, 1.05], [917, 410, -28, .9], [944, 348, 32, 1.1],
-    [909, 282, -34, .95], [930, 216, 28, 1.05], [889, 150, -34, .9],
-  ];
-  return (
-    <g className="sq-grove-vines" pointerEvents="none" strokeLinecap="round" strokeLinejoin="round">
-      <defs>
-        
-        <filter id="sq-vine-glow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-      </defs>
-      <g fill="none" filter="var(--sq-surface-subtle)">
-        <path d="M18 548C80 500 18 438 76 389S104 316 61 270S42 194 96 151S125 93 101 48" stroke="var(--sq-text)" strokeWidth="23" opacity=".9"/>
-        <path d="M18 548C80 500 18 438 76 389S104 316 61 270S42 194 96 151S125 93 101 48" stroke="var(--sq-surface-subtle)" strokeWidth="12"/>
-        <path d="M982 544C920 496 982 435 924 386S896 314 939 268S958 192 904 149S875 92 899 48" stroke="var(--sq-text)" strokeWidth="23" opacity=".9"/>
-        <path d="M982 544C920 496 982 435 924 386S896 314 939 268S958 192 904 149S875 92 899 48" stroke="var(--sq-surface-subtle)" strokeWidth="12"/>
-      </g>
-      <g fill="none" stroke="var(--sq-accent)" strokeWidth="7">
-        <path d="M62 424Q126 412 144 360M66 273Q128 276 149 226M99 154Q158 159 177 111"/>
-        <path d="M938 421Q874 409 856 357M934 271Q872 274 851 224M901 152Q842 157 823 109"/>
-      </g>
-      {leaves.map(([x,y,angle,scale], i) => (
-        <g key={i} transform={`translate(${x} ${y}) rotate(${angle}) scale(${scale})`}>
-          <path d="M0 0C-25-38-62-35-65-10C-46 17-19 17 0 0Z" fill="var(--sq-accent)" stroke="var(--sq-text)" strokeWidth="3"/>
-          <path d="M0 0C25-38 62-35 65-10C46 17 19 17 0 0Z" fill="var(--sq-accent)" stroke="var(--sq-text)" strokeWidth="3"/>
-          <path d="M-56-12Q-30-5 0 0Q30-5 56-12" fill="none" stroke="var(--sq-accent)" strokeWidth="2.5" opacity=".85"/>
-          <path d="M-30-8L-18-2M30-8L18-2" stroke="var(--sq-accent)" strokeWidth="1.5" opacity=".8"/>
-        </g>
-      ))}
-      <g fill="var(--sq-coins)" stroke="var(--sq-accent)" strokeWidth="2">
-        <circle cx="76" cy="389" r="7"/><circle cx="61" cy="270" r="6"/><circle cx="96" cy="151" r="7"/>
-        <circle cx="924" cy="386" r="7"/><circle cx="939" cy="268" r="6"/><circle cx="904" cy="149" r="7"/>
-      </g>
-      <g fill="var(--sq-coins)" opacity=".9">
-        <circle cx="139" cy="355" r="3"/><circle cx="153" cy="221" r="3"/><circle cx="861" cy="352" r="3"/><circle cx="847" cy="219" r="3"/>
-      </g>
-    </g>
-  );
-}
 function IsometricWorld({ habits, selectedId, onSelect, rewards }) {
   const positions = useMemo(() => {
     const columns = Math.min(5, Math.max(1, Math.ceil(Math.sqrt(habits.length))));
@@ -215,7 +174,7 @@ function IsometricWorld({ habits, selectedId, onSelect, rewards }) {
           <circle cx="625" cy="460" r="3" /><circle cx="390" cy="390" r="2.5" />
         </g>
 
-        {/* Decorative vines removed for a cleaner, quieter scene. */}\n\n        {positions.map(({ habit, index, x, y }) => (
+\n\n        {positions.map(({ habit, index, x, y }) => (
           <IsoPlant
             key={habit.id}
             habit={habit}
