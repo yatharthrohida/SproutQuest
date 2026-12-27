@@ -62,7 +62,7 @@ export default function TodoCoinPanel({ onBalanceChange }) {
     setError('');
     try {
       const result = await todosApi.setCompleted(todo.id, !todo.completed);
-      if (!todo.completed && result.coinsAwarded < 15) {
+      if (!todo.completed && result.coinLimitReached) {
         setError('Daily coin limit reached');
       }
       if (result.coinsAwarded > 0) {
