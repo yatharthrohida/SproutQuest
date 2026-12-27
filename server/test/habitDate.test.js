@@ -42,3 +42,17 @@ test('browser local date helper follows local calendar fields across midnight', 
   assert.equal(getLocalDateString(afterMidnight), '2026-12-28');
   assert.equal(getMillisecondsUntilNextLocalMidnight(beforeMidnight), 125);
 });
+
+test('invalid date formats and impossible dates are rejected', () => {
+  for (const date of ['2026-2-28', '28-12-2026', '', '2026-13-01']) {
+    assert.throws(
+      () => assertTodayIsoDate(date, 'Asia/Kolkata', instant),
+      (error) => error.statusCode === 400 && error.code === 'INVALID_DATE'
+    );
+  }
+});
+
+test('an invalid timezone falls back to UTC for date evaluation', () => {
+  assert.equal(getTodayIsoDate('Not/A-Timezone', instant), '2026-12-28');
+  assert.equal(isTodayIsoDate('2026-12-28', 'Not/A-Timezone', instant), true);
+});
