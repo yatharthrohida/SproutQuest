@@ -150,15 +150,16 @@ export async function completeHabit(userId, habitId, completionDate, rewardEligi
       await client.query('COMMIT');
       return { alreadyCompleted: true, growthPointsAwarded: 0, coinsAwarded: 0, completion: null };
     }
-    const coinsAwarded = rewardEligible
+    const coinReward = rewardEligible
       ? await awardCoins(client, userId, 'habit', `${habitId}:${completionDate}`, 10)
-      : 0;
+      : { amount: 0, limitReached: false };
     await client.query('COMMIT');
     const row = result.rows[0];
     return {
       alreadyCompleted: false,
       growthPointsAwarded: Number(row.growth_points_awarded),
-      coinsAwarded,
+      coinsAwarded: coinReward.amount,
+      coinLimitReached: coinReward.limitReached,
       completion: { id: row.id, habitId: row.habit_id, date: row.completion_date, status: row.status, growthPointsAwarded: Number(row.growth_points_awarded), createdAt: row.created_at },
     };
   } catch (err) {
