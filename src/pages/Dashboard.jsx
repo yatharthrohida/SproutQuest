@@ -178,12 +178,16 @@ export default function Dashboard() {
       setBusyHabitId(habitId);
       setError('');
       let mutated = false;
+      let coinLimitReached = false;
       try {
         if (!target.completed) {
           const result = await habitsApi.complete(habitId, todayDate);
           mutated = true;
           if (!result.alreadyCompleted && result.growthPointsAwarded > 0) {
             triggerRewardAnimation(habitId, result.growthPointsAwarded, targetIndex);
+          }
+          if (!result.alreadyCompleted && result.coinLimitReached) {
+            coinLimitReached = true;
           }
         } else {
           await habitsApi.undoCompletion(habitId, todayDate);
@@ -198,6 +202,8 @@ export default function Dashboard() {
           const refreshResult = await refreshDashboard();
           if (!refreshResult.ok) {
             setError(REFRESH_AFTER_MUTATION_ERROR);
+          } else if (coinLimitReached) {
+            setError('Daily coin limit reached');
           }
         }
       } finally {
