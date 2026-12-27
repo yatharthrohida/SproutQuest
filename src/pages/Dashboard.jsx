@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Upload } from 'lucide-react';
+import { CalendarDays, Coins, Flame, Upload } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
-import DashboardHeader from '../components/DashboardHeader';
 import IsometricGrove from '../components/IsometricGrove';
 import QuestPanel from '../components/QuestPanel';
 import WeeklyActivity from '../components/WeeklyActivity';
@@ -12,7 +11,6 @@ import { getLocalDateString, habitsApi, walletApi } from '../services/api';
 import { getMillisecondsUntilNextLocalMidnight } from '../utils/localDate';
 import {
   getCompletionStatusMessage,
-  getDashboardGreeting,
 } from '../data/mockData';
 
 const REWARD_POSITIONS = [
@@ -41,7 +39,6 @@ function getLegacyHabitsForUser(userId) {
 export default function Dashboard() {
   const { user } = useAuth();
   const [todayDate, setTodayDate] = useState(() => getLocalDateString());
-  const [initialHour] = useState(() => new Date().getHours());
 
   const [habits, setHabits] = useState([]);
   const [coinBalance, setCoinBalance] = useState(0);
@@ -325,90 +322,49 @@ export default function Dashboard() {
   const totalCount = habits.length;
   const allCompleted = totalCount > 0 && completedCount === totalCount;
 
-  const greeting = getDashboardGreeting(allCompleted, initialHour);
   const statusMessage = getCompletionStatusMessage(completedCount, totalCount);
 
   return (
     <div className="relative sq-page-backdrop min-h-screen flex overflow-x-hidden text-[var(--sq-text)]">
       <Sidebar />
-
-      <main className="relative isolate flex-1 min-w-0 overflow-x-hidden px-4 py-5 pb-24 sm:px-6 lg:px-8 lg:py-7 md:pb-8">
-        <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true"><svg viewBox="0 0 1200 900" preserveAspectRatio="none" className="h-full w-full opacity-[.18]"><path d="M0 0C80 110 28 190 110 245S170 355 105 430M1200 0C1110 120 1170 190 1090 255S1030 355 1100 430" fill="none" stroke="var(--sq-accent)" strokeWidth="5"/><g fill="var(--sq-accent)"><path d="M55 150q-48-50-54-9q24 35 54 9M104 245q47-48 55-8q-24 35-55 8M1140 160q48-50 54-9q-24 35-54 9M1090 250q-47-48-55-8q24 35 55 8"/></g></svg></div>
-        <div className="relative z-10 mx-auto max-w-[1380px]">
-          <DashboardHeader
-            greeting={greeting}
-            streakDays={progress.currentStreak}
-            coinBalance={coinBalance}
-          />
-
-          <section aria-label="Your woodland at a glance" className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <div className="sq-stat-card relative overflow-hidden rounded-[20px] border border-[var(--sq-border)] bg-[var(--sq-surface)] p-4 shadow-[0_10px_28px_-24px_rgba(24,61,48,.4)]">
-              <p className="text-[10px] font-extrabold uppercase tracking-[.15em] text-[var(--sq-muted)]">Today's progress</p>
-              <div className="mt-2 flex items-end justify-between gap-2"><p className="font-display text-3xl font-semibold text-[var(--sq-text)]">{completedCount}<span className="text-base text-[var(--sq-accent)]">/{totalCount}</span></p><span className="text-xs font-bold text-[var(--sq-accent)]">{totalCount ? Math.round(completedCount / totalCount * 100) : 0}%</span></div>
-              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--sq-surface-subtle)]"><div className="h-full rounded-full bg-[var(--sq-accent)] transition-all" style={{width: `${totalCount ? completedCount / totalCount * 100 : 0}%`}}/></div>
+      <main className="relative flex-1 min-w-0 overflow-x-hidden px-3 py-3 pb-24 sm:px-5 sm:py-4 md:pb-8 lg:px-6">
+        <div className="mx-auto max-w-[1440px]">
+          <header className="mb-3 flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-xl border border-[var(--sq-border)] bg-[var(--sq-surface)] px-3 py-2.5 shadow-[var(--sq-shadow-soft)] sm:px-4">
+            <div className="flex min-w-0 items-center gap-2 text-sm font-semibold text-[var(--sq-text)]">
+              <CalendarDays size={17} className="shrink-0 text-[var(--sq-accent)]" />
+              <time dateTime={todayDate}>{new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(todayDate + 'T12:00:00'))}</time>
             </div>
-            <div className="sq-stat-card rounded-[20px] border border-[var(--sq-border)] bg-[var(--sq-surface)] p-4 shadow-[0_10px_28px_-24px_rgba(24,61,48,.4)]"><p className="text-[10px] font-extrabold uppercase tracking-[.15em] text-[var(--sq-muted)]">Growth gathered</p><p className="mt-2 font-display text-3xl font-semibold text-[var(--sq-text)]">{progress.totalGrowthPoints.toLocaleString()}</p><p className="mt-1 text-[11px] text-[var(--sq-muted)]">Your effort taking root</p></div>
-            <div className="rounded-[20px] border border-[var(--sq-border)] bg-[var(--sq-surface)] p-4 shadow-[0_10px_28px_-24px_rgba(24,61,48,.4)]"><p className="text-[10px] font-extrabold uppercase tracking-[.15em] text-[var(--sq-muted)]">Current streak</p><p className="mt-2 font-display text-3xl font-semibold text-[var(--sq-text)]">{progress.currentStreak}<span className="ml-1 text-sm font-sans font-semibold text-[var(--sq-muted)]">days</span></p><p className="mt-1 text-[11px] text-[var(--sq-muted)]">Keep the rhythm growing</p></div>
-            <div className="sq-stat-card sq-stat-card-gold rounded-[20px] border border-[var(--sq-coins)]/45 bg-[var(--sq-surface-subtle)] p-4 shadow-[0_10px_28px_-24px_rgba(24,61,48,.4)]"><p className="text-[10px] font-extrabold uppercase tracking-[.15em] text-[var(--sq-muted)]">Woodland coins</p><p className="mt-2 font-display text-3xl font-semibold text-[var(--sq-muted)]">{coinBalance.toLocaleString()}</p><p className="mt-1 text-[11px] text-[var(--sq-muted)]">Ready for your next reward</p></div>
-          </section>
+            <div className="flex shrink-0 items-center gap-2">
+              <div className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--sq-border)] bg-[var(--sq-surface-subtle)] px-2.5 text-sm font-semibold text-[var(--sq-text)]" aria-label={progress.currentStreak + ' day streak'}>
+                <Flame size={16} className="text-[var(--sq-accent)]" />
+                <span>{progress.currentStreak}</span><span className="text-[var(--sq-muted)]">day streak</span>
+              </div>
+              <div className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--sq-border)] bg-[var(--sq-surface-subtle)] px-2.5 text-sm font-semibold text-[var(--sq-coins)]" aria-label={coinBalance + ' coins'}>
+                <Coins size={16} /><span>{coinBalance.toLocaleString()}</span>
+              </div>
+            </div>
+          </header>
 
-          {/* Optional non-destructive import banner for legacy localStorage habits */}
           {!isLoading && unimportedLegacyHabits.length > 0 && (
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[var(--sq-gold-soft)] border border-[var(--sq-gold)]/55 text-xs sm:text-sm text-[var(--sq-burgundy)]">
-              <span className="font-medium">
-                Found <strong>{unimportedLegacyHabits.length}</strong> saved
-                local habit(s) from an earlier session. Import them into your
-                account?
-              </span>
-              <button
-                type="button"
-                onClick={handleImportLegacy}
-                disabled={isImportingLegacy}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--sq-burgundy)] hover:bg-[var(--sq-dark-wine)] disabled:opacity-60 text-[var(--sq-ivory)] font-semibold text-xs cursor-pointer"
-              >
-                <Upload className="w-3.5 h-3.5" />
-                <span>
-                  {isImportingLegacy ? 'Importing...' : 'Import to Account'}
-                </span>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--sq-coins)]/40 bg-[var(--sq-gold-soft)] px-3 py-2.5 text-sm text-[var(--sq-text)]">
+              <span>Found <strong>{unimportedLegacyHabits.length}</strong> saved habit(s) from an earlier session. Import them?</span>
+              <button type="button" onClick={handleImportLegacy} disabled={isImportingLegacy} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-[var(--sq-accent)] px-3 text-sm font-semibold text-[var(--sq-accent-contrast)] disabled:opacity-60">
+                <Upload size={15} />{isImportingLegacy ? 'Importing…' : 'Import habits'}
               </button>
             </div>
           )}
+          {legacyImportMsg && <p role="status" className="mb-3 rounded-lg border border-[var(--sq-border)] bg-[var(--sq-surface)] px-3 py-2 text-sm text-[var(--sq-text)]">{legacyImportMsg}</p>}
 
-          {legacyImportMsg && (
-            <div className="mb-4 px-4 py-2.5 rounded-2xl bg-[var(--sq-blush)]/35 border border-[var(--sq-dusty-rose)] text-xs sm:text-sm font-semibold text-[var(--sq-burgundy)]">
-              {legacyImportMsg}
-            </div>
-          )}
-
-          {/* Balanced 60% / 40% Desktop Grid */}
-          <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[1.15fr_.9fr] xl:gap-6">
-            {/* Left Column (~60%): Garden + Weekly Activity */}
-            <div className="min-w-0 space-y-5">
-              <IsometricGrove
-                habits={habits}
-                growthPoints={progress.totalGrowthPoints}
-                statusMessage={statusMessage}
-                rewards={rewards}
-                allCompleted={allCompleted}
-                onToggleHabit={handleToggleHabit}
-                busyHabitId={busyHabitId}
-              />
-              <WeeklyActivity weeklyActivity={progress.weeklyActivity} />
-            </div>
-
-            {/* Right Column (~40%): Today's Quests + Next Plant Unlock */}
-            <div className="space-y-5 min-w-0">
-              <QuestPanel
-                habits={habits}
-                isLoading={isLoading}
-                error={error}
-                busyHabitId={busyHabitId}
-                onToggleHabit={handleToggleHabit}
-                onAddHabit={handleAddHabit}
-                onEditHabit={handleEditHabit}
-                onDeleteHabit={handleDeleteHabit}
-              />
+          <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1.2fr)_minmax(300px,.85fr)] lg:gap-4 xl:gap-5">
+            <div className="min-w-0 space-y-3">
+              <QuestPanel habits={habits} isLoading={isLoading} error={error} busyHabitId={busyHabitId} onToggleHabit={handleToggleHabit} onAddHabit={handleAddHabit} onEditHabit={handleEditHabit} onDeleteHabit={handleDeleteHabit} />
               <TodoCoinPanel onBalanceChange={setCoinBalance} />
+            </div>
+            <div className="min-w-0 space-y-3">
+              <div className="sq-dashboard-garden">
+                <IsometricGrove habits={habits} growthPoints={progress.totalGrowthPoints} statusMessage={statusMessage} rewards={rewards} allCompleted={allCompleted} onToggleHabit={handleToggleHabit} busyHabitId={busyHabitId} />
+              </div>
+              <WeeklyActivity weeklyActivity={progress.weeklyActivity} />
               <PlantUnlockCard streakDays={progress.currentStreak} />
             </div>
           </div>

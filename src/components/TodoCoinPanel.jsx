@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CalendarDays, Check, Circle, Coins, Plus, Trash2, AlertCircle } from 'lucide-react';
+import { CalendarDays, Check, Circle, Plus, Trash2, AlertCircle } from 'lucide-react';
 import { getLocalDateString, todosApi, walletApi } from '../services/api';
 
-const inputClass = 'min-w-0 rounded-xl border border-[var(--sq-border)] bg-[var(--sq-surface)] px-3 py-2 text-sm text-[var(--sq-text)] outline-none focus:border-[var(--sq-coins)]';
+const inputClass = 'min-w-0 rounded-lg border border-[var(--sq-border)] bg-[var(--sq-surface)] px-2.5 text-sm text-[var(--sq-text)] outline-none focus:border-[var(--sq-accent)]';
 
 export default function TodoCoinPanel({ onBalanceChange }) {
   const [date, setDate] = useState(() => getLocalDateString());
   const [todos, setTodos] = useState([]);
-  const [balance, setBalance] = useState(0);
   const [title, setTitle] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -15,12 +14,8 @@ export default function TodoCoinPanel({ onBalanceChange }) {
   const [error, setError] = useState('');
 
   const refresh = useCallback(async () => {
-    const [todoResult, walletResult] = await Promise.all([
-      todosApi.list(date),
-      walletApi.get(),
-    ]);
+    const [todoResult, walletResult] = await Promise.all([todosApi.list(date), walletApi.get()]);
     setTodos(todoResult.todos || []);
-    setBalance(walletResult.balance || 0);
     onBalanceChange?.(walletResult.balance || 0);
   }, [date, onBalanceChange]);
 
@@ -31,7 +26,6 @@ export default function TodoCoinPanel({ onBalanceChange }) {
       .then(([todoResult, walletResult]) => {
         if (!active) return;
         setTodos(todoResult.todos || []);
-        setBalance(walletResult.balance || 0);
         onBalanceChange?.(walletResult.balance || 0);
         setError('');
       })
@@ -62,12 +56,9 @@ export default function TodoCoinPanel({ onBalanceChange }) {
     setError('');
     try {
       const result = await todosApi.setCompleted(todo.id, !todo.completed);
-      if (!todo.completed && result.coinLimitReached) {
-        setError('Daily coin limit reached');
-      }
+      if (!todo.completed && result.coinLimitReached) setError('Daily coin limit reached');
       if (result.coinsAwarded > 0) {
         const nextBalance = (await walletApi.get()).balance || 0;
-        setBalance(nextBalance);
         onBalanceChange?.(nextBalance);
       }
       await refresh();
@@ -95,50 +86,45 @@ export default function TodoCoinPanel({ onBalanceChange }) {
   const completed = todos.filter((todo) => todo.completed).length;
 
   return (
-    <section className="relative overflow-hidden rounded-[26px] border border-[var(--sq-border)] bg-[var(--sq-surface)] p-4 shadow-[0_12px_32px_-22px_rgba(68,43,33,.4)] sm:p-5">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <section className="rounded-xl border border-[var(--sq-border)] bg-[var(--sq-surface)] p-3 shadow-[var(--sq-shadow-soft)] sm:p-4">
+      <div className="mb-2.5 flex items-center justify-between gap-2">
         <div>
-          <p className="text-[10px] font-bold tracking-[.18em] text-[var(--sq-accent)]">SMALL STEPS, REAL PROGRESS</p>
-          <h2 className="mt-1 font-display text-xl font-bold text-[var(--sq-text)]">One-time tasks</h2>
-          <p className="mt-0.5 text-xs text-[var(--sq-muted)]">{completed} of {todos.length} completed · +15 coins per task</p>
-        </div>
-        <div className="inline-flex items-center gap-2 rounded-full border border-[var(--sq-gold)]/50 bg-[var(--sq-gold-soft)] px-3 py-2 text-sm font-bold text-[var(--sq-burgundy)]">
-          <Coins size={17} className="text-[var(--sq-gold)]" /> {balance.toLocaleString()} coins
+          <h2 className="text-lg font-bold text-[var(--sq-text)]">One-time tasks</h2>
+          <p className="mt-0.5 text-sm text-[var(--sq-muted)]">{completed} of {todos.length} done · +15 coins each</p>
         </div>
       </div>
 
-      <form onSubmit={addTodo} className="mb-4 flex flex-col gap-2 sm:flex-row">
-        <input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={160} placeholder="Add a one-time task…" className={inputClass + ' flex-1'} aria-label="Task title" />
-        <input type="date" value={date} onChange={(event) => setDate(event.target.value)} className={inputClass} aria-label="Task due date" />
-        <button type="submit" disabled={saving || !title.trim()} className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--sq-burgundy)] px-4 py-2 text-sm font-semibold text-[var(--sq-ivory)] transition hover:bg-[var(--sq-dark-wine)] disabled:opacity-50">
-          <Plus size={16} /> {saving ? 'Adding…' : 'Add task'}
+      <form onSubmit={addTodo} className="mb-2.5 flex gap-1.5">
+        <input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={160} placeholder="Add a task…" aria-label="Task title" className={inputClass + ' min-h-11 flex-1'} />
+        <input type="date" value={date} onChange={(event) => setDate(event.target.value)} className={inputClass + ' min-h-11 w-[108px]'} aria-label="Task due date" />
+        <button type="submit" disabled={saving || !title.trim()} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-lg bg-[var(--sq-accent)] px-2.5 text-sm font-semibold text-[var(--sq-accent-contrast)] disabled:opacity-50">
+          <Plus size={15} />{saving ? '…' : 'Add'}
         </button>
       </form>
 
-      {error && <div role="alert" className="mb-3 flex items-center gap-2 rounded-xl border border-[var(--sq-error)]/30 bg-[var(--sq-blush)]/35 px-3 py-2 text-xs font-medium text-[var(--sq-error)]"><AlertCircle size={15} />{error}</div>}
+      {error && <div role="alert" className="mb-2 flex items-start gap-2 rounded-lg border border-[var(--sq-error)]/30 bg-[var(--sq-surface-subtle)] px-3 py-2 text-sm text-[var(--sq-error)]"><AlertCircle size={15} className="mt-0.5 shrink-0" />{error}</div>}
 
-      <div className="mb-2 flex items-center justify-between text-xs font-semibold text-[var(--sq-muted)]">
-        <span className="inline-flex items-center gap-1.5"><CalendarDays size={14} /> {isToday ? "Today's tasks" : 'Tasks for selected date'}</span>
-        {!isToday && <span>Completion available on the due date</span>}
+      <div className="mb-2 flex items-center justify-between text-sm font-semibold text-[var(--sq-muted)]">
+        <span className="inline-flex items-center gap-1.5"><CalendarDays size={14} />{isToday ? "Today's tasks" : 'Selected date'}</span>
+        {!isToday && <span>Complete on due date</span>}
       </div>
 
       {loading ? (
-        <div className="h-16 animate-pulse rounded-2xl bg-[var(--sq-ivory)]" />
+        <div className="h-12 animate-pulse rounded-lg bg-[var(--sq-surface-subtle)]" aria-busy="true" aria-label="Loading tasks" />
       ) : todos.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[var(--sq-border-strong)] bg-[var(--sq-surface)]/65 px-4 py-7 text-center">
-          <p className="font-display text-sm font-bold text-[var(--sq-burgundy)]">Nothing on your list yet.</p>
-          <p className="mt-1 text-xs text-[var(--sq-muted)]">Add a task and earn coins when you complete it.</p>
+        <div className="rounded-lg border border-dashed border-[var(--sq-border)] px-3 py-4 text-center">
+          <p className="text-sm font-semibold text-[var(--sq-text)]">Nothing on your list yet.</p>
+          <p className="mt-1 text-sm text-[var(--sq-muted)]">Add a task and earn coins when you complete it.</p>
         </div>
       ) : (
-        <ul className="space-y-2">
+        <ul className="space-y-1.5">
           {todos.map((todo) => (
-            <li key={todo.id} className="flex items-center gap-3 rounded-2xl border border-[var(--sq-border)] bg-[var(--sq-surface)]/75 p-3">
-              <button type="button" onClick={() => toggleTodo(todo)} disabled={!isToday || busyId === todo.id} aria-label={todo.completed ? 'Task completed' : 'Complete task for 15 coins'} className="shrink-0 text-[var(--sq-burgundy)] disabled:cursor-not-allowed disabled:opacity-60">
-                {todo.completed ? <Check size={19} className="rounded-full bg-[var(--sq-burgundy)] p-0.5 text-white" /> : <Circle size={19} />}
+            <li key={todo.id} className="flex min-h-12 items-center gap-1.5 rounded-lg border border-[var(--sq-border)] bg-[var(--sq-surface)] px-1.5 py-1">
+              <button type="button" onClick={() => toggleTodo(todo)} disabled={!isToday || busyId === todo.id} aria-label={todo.completed ? 'Undo task completion' : 'Complete task for 15 coins'} className="grid min-h-10 min-w-10 shrink-0 place-items-center rounded-lg text-[var(--sq-accent)] disabled:cursor-not-allowed disabled:opacity-60">
+                {todo.completed ? <Check size={18} className="rounded-full bg-[var(--sq-accent)] p-0.5 text-white" /> : <Circle size={18} />}
               </button>
-              <span className={'min-w-0 flex-1 text-sm font-medium ' + (todo.completed ? 'text-[var(--sq-text-muted)] line-through' : 'text-[var(--sq-text)]')}>{todo.title}</span>
-              {todo.completed && <span className="text-[10px] font-bold text-[var(--sq-sage)]">DONE</span>}
-              <button type="button" onClick={() => removeTodo(todo.id)} disabled={busyId === todo.id} aria-label="Delete task" className="rounded-lg p-1.5 text-[var(--sq-muted)] transition hover:bg-[var(--sq-blush)]/50 hover:text-[var(--sq-error)] disabled:opacity-50"><Trash2 size={15} /></button>
+              <span className={'min-w-0 flex-1 truncate text-sm font-medium ' + (todo.completed ? 'text-[var(--sq-muted)] line-through' : 'text-[var(--sq-text)]')}>{todo.title}</span>
+              <button type="button" onClick={() => removeTodo(todo.id)} disabled={busyId === todo.id} aria-label="Delete task" className="grid min-h-10 min-w-10 place-items-center rounded-lg text-[var(--sq-muted)] transition hover:bg-[var(--sq-surface-subtle)] hover:text-[var(--sq-error)] disabled:opacity-50"><Trash2 size={15} /></button>
             </li>
           ))}
         </ul>

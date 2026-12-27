@@ -9,7 +9,7 @@ export const INITIAL_HABITS = [
 export const WEEKLY_ACTIVITY = [
  {day:'Mon',completed:5,total:5,isToday:false},{day:'Tue',completed:4,total:5,isToday:false},{day:'Wed',completed:5,total:5,isToday:false},{day:'Thu',completed:3,total:5,isToday:false},{day:'Fri',completed:4,total:5,isToday:true},{day:'Sat',completed:0,total:5,isToday:false},{day:'Sun',completed:0,total:5,isToday:false},
 ];
-export const NEXT_PLANT_UNLOCK={id:'cherry-blossom',name:'Cherry Blossom',badgeText:'New plant just dropped!',requirementText:'Unlock at a 14-day streak',currentStreak:9,targetStreak:14};
+export const NEXT_PLANT_UNLOCK={id:'cherry-blossom',name:'Cherry Blossom',badgeText:'Next unlock',requirementText:'Unlock at a 14-day streak',currentStreak:9,targetStreak:14};
 export const USER_PROFILE={name:'Alex',title:'Gardener',initials:'AX',baseGrowthPoints:0,currentStreak:0};
 export const NAV_ITEMS=[
  {id:'dashboard',label:'Dashboard',path:'/',available:true},

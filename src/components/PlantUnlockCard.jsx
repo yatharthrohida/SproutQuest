@@ -1,5 +1,4 @@
 import { Sparkles } from 'lucide-react';
-import ProgressBar from './ProgressBar';
 import { NEXT_PLANT_UNLOCK } from '../data/mockData';
 
 function CherryBlossomPreview() {
@@ -60,22 +59,10 @@ export default function PlantUnlockCard({ streakDays = NEXT_PLANT_UNLOCK.current
         </div>
       </div>
 
-      <div className="mt-4 space-y-1.5">
-        <div className="flex items-center justify-between text-xs font-semibold">
-          <span className="text-[var(--sq-burgundy)]">
-            {streakDays} / {targetStreak} days
-          </span>
-          <span className="text-[var(--sq-muted)]">
-            {remaining === 0 ? 'Ready to unlock!' : `${remaining} days to go`}
-          </span>
-        </div>
-        <ProgressBar
-          value={streakDays}
-          max={targetStreak}
-          variant="rose"
-          height="sm"
-          label="Next plant unlock progress"
-        />
+      <div className="mt-2 flex items-center justify-end">
+        <span className="text-sm font-semibold text-[var(--sq-muted)]">
+          {remaining === 0 ? 'Ready to unlock!' : remaining + ' days to go'}
+        </span>
       </div>
     </section>
   );

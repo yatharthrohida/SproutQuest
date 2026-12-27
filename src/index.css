@@ -214,3 +214,47 @@ button:not(:disabled) { cursor: pointer; }
   color: var(--sq-text) !important;
   border-color: var(--sq-border) !important;
 }
+
+
+/* Dashboard: keep the garden supportive, not taller than the habits list. */
+.sq-dashboard-garden .sq-grove > header {
+  padding: 10px 12px !important;
+}
+.sq-dashboard-garden .sq-grove > header .relative > div > div:last-child {
+  display: none !important;
+}
+.sq-dashboard-garden .sq-grove > header .relative > div > div:first-child > p {
+  display: none !important;
+}
+.sq-dashboard-garden .sq-grove > header h2 {
+  margin: 0 !important;
+  font-size: 16px !important;
+  line-height: 1.35 !important;
+}
+.sq-dashboard-garden .sq-grove-art {
+  min-height: 0 !important;
+  max-height: 220px;
+}
+.sq-dashboard-garden .sq-grove-footer {
+  padding: 10px 12px !important;
+}
+.sq-dashboard-garden .sq-grove-footer > div:first-child {
+  display: none !important;
+}
+.sq-dashboard-garden .sq-grove-footer .relative {
+  gap: 8px !important;
+}
+.sq-dashboard-garden .sq-grove-footer .relative > div:first-child > div {
+  width: 34px !important;
+  height: 34px !important;
+}
+.sq-dashboard-garden .sq-grove-footer .relative > div:first-child h3 {
+  font-size: 14px !important;
+}
+.sq-dashboard-garden .sq-grove-footer .relative > div:first-child p:last-child {
+  display: none !important;
+}
+.sq-dashboard-garden .sq-grove-footer button {
+  min-height: 40px !important;
+  padding: 8px 10px !important;
+}
