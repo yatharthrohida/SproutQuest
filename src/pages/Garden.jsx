@@ -6,7 +6,7 @@ import Button from '../components/Button';
 import Card from '../components/Card';
 import IsometricGrove from '../components/IsometricGrove';
 import CustomGarden from '../components/CustomGarden';
-import { getCompletionStatusMessage } from '../data/mockData';
+import { getCompletionStatusMessage } from '../utils/habitMessages';
 import { getLocalDateString, habitsApi } from '../services/api';
 
 function Stat({ icon: Icon, label, value, detail }) {
