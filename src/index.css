@@ -167,7 +167,7 @@ button:not(:disabled) { cursor: pointer; }
 /* Consistent, quiet component defaults. */
 [class*="rounded-"] { border-radius: 12px !important; }
 [class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], .text-xs { font-size: 14px !important; }
-[class*="uppercase"], .uppercase { text-transform: none !important; letter-spacing: normal !important; }
+[class*="uppercase"], .uppercase { text-transform: lowercase !important; letter-spacing: normal !important; }
 [class*="bg-[linear-gradient"], [class*="bg-[radial-gradient"], [class*="bg-gradient-to-"] { background: var(--sq-surface) !important; }
 .sq-heat-cell { border: 1px solid var(--sq-border); }
 .sq-heat-0 { background: var(--sq-heat-0); }
