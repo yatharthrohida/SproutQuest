@@ -1,12 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Coins, Flower2, Leaf, ShoppingBag, Sprout } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Coins, Flower2, Leaf, ShoppingBag, Sprout, RefreshCw } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import PageLayout from '../components/PageLayout';
+import Button from '../components/Button';
+import Card from '../components/Card';
 import { flowersApi, walletApi } from '../services/api';
 
-const FLOWER_ART = { 'Pink Peony': '🌸', 'Violet Iris': '🪻', 'Golden Lily': '🌼', Moonflower: '🌙', Bluebell: '🔹', Lavender: '💜', 'Cherry Blossom': '🌸', 'Firefly Orchid': '🪷', 'Starlight Lotus': '✨', 'Frost Fern': '❄️', Sunpetal: '🌻', 'Aurora Rose': '🌹' };
+const FLOWER_ART = {
+  'Pink Peony': '🌸', 'Violet Iris': '🪻', 'Golden Lily': '🌼', Moonflower: '🌙',
+  Bluebell: '🔹', Lavender: '💜', 'Cherry Blossom': '🌸', 'Firefly Orchid': '🪷',
+  'Starlight Lotus': '✨', 'Frost Fern': '❄️', Sunpetal: '🌻', 'Aurora Rose': '🌹',
+};
 
 export default function FlowerShop() {
+  const navigate = useNavigate();
   const [flowers, setFlowers] = useState([]);
   const [balance, setBalance] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -28,7 +35,9 @@ export default function FlowerShop() {
     }
   }, []);
 
-  useEffect(() => { loadShop(); }, [loadShop]);
+  useEffect(() => {
+    loadShop();
+  }, [loadShop]);
 
   const handlePurchase = async (flower) => {
     if (buyingId) return;
@@ -37,15 +46,18 @@ export default function FlowerShop() {
       setMessage('');
       return;
     }
-    if (!window.confirm(`Purchase ${flower.name} for ${flower.price} coins?`)) return;
+    if (!window.confirm('Purchase ' + flower.name + ' for ' + flower.price + ' coins?')) return;
+
     setBuyingId(flower.id);
     setError('');
     setMessage('');
     try {
       const result = await flowersApi.purchase(flower.id);
       setBalance(Number(result.balance) || 0);
-      setFlowers((current) => current.map((item) => item.id === flower.id ? { ...item, quantity: result.quantity } : item));
-      setMessage(`${flower.name} added to your collection!`);
+      setFlowers((current) => current.map((item) => (
+        item.id === flower.id ? { ...item, quantity: result.quantity } : item
+      )));
+      setMessage(flower.name + ' added to your collection!');
     } catch (err) {
       setError(err.message || 'Purchase failed. Please try again.');
     } finally {
@@ -54,14 +66,105 @@ export default function FlowerShop() {
   };
 
   return (
-    <PageLayout eyebrow="THE LITTLE MARKET" title="Flower Shop" description="Spend the coins you earn from showing up. Every purchase is saved to your collection."
-      action={<div className="inline-flex items-center gap-2 rounded-full border border-[var(--sq-gold)]/50 bg-[var(--sq-gold-soft)] px-4 py-2.5 text-sm font-bold text-[var(--sq-burgundy)]"><Coins size={16} />{balance.toLocaleString()} coins</div>}>
-      {error && <div role="alert" className="rounded-xl border border-[var(--sq-error)]/30 bg-[var(--sq-cream)] px-4 py-3 text-sm text-[var(--sq-error)]">{error}</div>}
-      {message && <div role="status" className="rounded-xl border border-[var(--sq-sage)]/30 bg-[var(--sq-sage-soft)] px-4 py-3 text-sm font-semibold text-[var(--sq-burgundy)]">{message} <Link to="/collection" className="ml-1 underline">View collection</Link></div>}
-      {loading ? <div className="rounded-3xl border border-[var(--sq-border)] bg-[var(--sq-cream)] p-14 text-center text-sm text-[var(--sq-text-muted)]"><Sprout className="mx-auto mb-3 animate-pulse" size={28} />Opening the flower shop…</div> :
-        flowers.length === 0 ? <div className="rounded-3xl border border-[var(--sq-border)] bg-[var(--sq-cream)] p-10 text-center text-sm text-[var(--sq-text-muted)]">No flowers are available right now.</div> :
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{flowers.map((flower) => { const canAfford = balance >= Number(flower.price); return <article key={flower.id} className="flex flex-col rounded-3xl border border-[var(--sq-border)] bg-[var(--sq-cream)] p-5 shadow-[var(--sq-shadow-soft)]"><div className="flex items-start justify-between gap-2"><div className="grid h-20 w-20 place-items-center rounded-2xl bg-[var(--sq-sage-soft)] text-5xl">{FLOWER_ART[flower.name] || '🌷'}</div><span className="rounded-full bg-[var(--sq-blush)]/40 px-2.5 py-1 text-[10px] font-bold uppercase text-[var(--sq-burgundy)]">{flower.rarity}</span></div><h2 className="mt-4 font-display text-lg font-bold text-[var(--sq-burgundy)]">{flower.name}</h2><p className="mt-1 min-h-10 text-xs leading-5 text-[var(--sq-text-muted)]">{flower.description}</p><div className="mt-4 flex items-center justify-between text-sm"><span className="inline-flex items-center gap-1.5 font-bold text-[var(--sq-burgundy)]"><Coins size={15} />{Number(flower.price).toLocaleString()}</span><span className="text-xs text-[var(--sq-text-muted)]">Owned: {flower.quantity || 0}</span></div><button type="button" onClick={() => handlePurchase(flower)} disabled={Boolean(buyingId) || !canAfford} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--sq-burgundy)] px-4 py-3 text-sm font-bold text-[var(--sq-ivory)] transition hover:bg-[var(--sq-dark-wine)] disabled:cursor-not-allowed disabled:opacity-45"><ShoppingBag size={15} />{buyingId === flower.id ? 'Purchasing…' : canAfford ? 'Purchase flower' : 'Not enough coins'}</button></article>; })}</div>}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--sq-border)] bg-[var(--sq-cream)] px-4 py-4"><div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--sq-sage-soft)] text-[var(--sq-sage)]"><Leaf size={19} /></div><div><p className="text-sm font-bold text-[var(--sq-burgundy)]">Your growing collection</p><p className="text-xs text-[var(--sq-text-muted)]">Purchased flowers stay yours.</p></div></div><Link to="/collection" className="inline-flex items-center gap-2 text-sm font-bold text-[var(--sq-burgundy)] hover:underline"><Flower2 size={16} />View collection</Link></div>
+    <PageLayout
+      eyebrow="Spend your coins"
+      title="Flower shop"
+      description="Use the coins you earn from completing habits. Every purchase is added to your collection."
+      action={(
+        <Card padding="sm" className="flex items-center gap-2">
+          <Coins size={17} className="text-[var(--sq-coins)]" aria-hidden="true" />
+          <span className="text-sm font-semibold tabular-nums text-[var(--sq-text)]">{balance.toLocaleString()} coins</span>
+        </Card>
+      )}
+    >
+      {error && (
+        <Card padding="sm" className="flex flex-wrap items-center justify-between gap-3 border-[var(--sq-error)]/35">
+          <p role="alert" className="text-sm text-[var(--sq-error)]">{error}</p>
+          <Button variant="secondary" size="sm" onClick={loadShop}>
+            <RefreshCw size={15} aria-hidden="true" />
+            Try again
+          </Button>
+        </Card>
+      )}
+
+      {message && (
+        <Card padding="sm" className="flex flex-wrap items-center justify-between gap-3 border-[var(--sq-accent)]/35">
+          <p role="status" className="text-sm font-medium text-[var(--sq-accent)]">{message}</p>
+          <Button variant="secondary" size="sm" onClick={() => navigate('/collection')}>
+            View collection
+            <Flower2 size={15} aria-hidden="true" />
+          </Button>
+        </Card>
+      )}
+
+      {loading ? (
+        <Card className="py-14 text-center" aria-live="polite">
+          <p className="text-sm text-[var(--sq-muted)]">Opening the flower shop…</p>
+        </Card>
+      ) : flowers.length === 0 ? (
+        <Card className="px-6 py-12 text-center">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-[var(--sq-surface-subtle)] text-[var(--sq-accent)]">
+            <Sprout size={24} aria-hidden="true" />
+          </span>
+          <h2 className="mt-4 font-display text-lg font-bold text-[var(--sq-text)]">No flowers available yet</h2>
+          <p className="mt-1 text-sm text-[var(--sq-muted)]">Check back later for new additions to the shop.</p>
+        </Card>
+      ) : (
+        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" aria-label="Available flowers">
+          {flowers.map((flower) => {
+            const canAfford = balance >= Number(flower.price);
+            const isBuying = buyingId === flower.id;
+            return (
+              <Card key={flower.id} padding="md" className="flex min-w-0 flex-col">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="grid h-16 w-16 place-items-center rounded-xl border border-[var(--sq-border)] bg-[var(--sq-surface-subtle)] text-4xl" aria-hidden="true">
+                    {FLOWER_ART[flower.name] || '🌷'}
+                  </div>
+                  <span className="rounded-lg border border-[var(--sq-border)] bg-[var(--sq-surface-subtle)] px-2.5 py-1 text-sm font-medium capitalize text-[var(--sq-muted)]">
+                    {flower.rarity}
+                  </span>
+                </div>
+
+                <h2 className="mt-4 font-display text-lg font-bold text-[var(--sq-text)]">{flower.name}</h2>
+                <p className="mt-1 min-h-10 text-sm leading-5 text-[var(--sq-muted)]">{flower.description}</p>
+
+                <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--sq-border)] pt-3 text-sm">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--sq-text)]">
+                    <Coins size={15} className="text-[var(--sq-coins)]" aria-hidden="true" />
+                    {Number(flower.price).toLocaleString()} coins
+                  </span>
+                  <span className="text-sm text-[var(--sq-muted)]">Owned: {flower.quantity || 0}</span>
+                </div>
+
+                <Button
+                  onClick={() => handlePurchase(flower)}
+                  disabled={Boolean(buyingId) || !canAfford}
+                  className="mt-4 w-full"
+                >
+                  <ShoppingBag size={15} aria-hidden="true" />
+                  {isBuying ? 'Purchasing…' : canAfford ? 'Purchase flower' : 'Not enough coins'}
+                </Button>
+              </Card>
+            );
+          })}
+        </section>
+      )}
+
+      <Card padding="sm" className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="grid h-10 w-10 place-items-center rounded-lg bg-[var(--sq-surface-subtle)] text-[var(--sq-accent)]">
+            <Leaf size={19} aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-sm font-semibold text-[var(--sq-text)]">Your collection is always yours</p>
+            <p className="text-sm text-[var(--sq-muted)]">Purchased flowers stay in your collection.</p>
+          </div>
+        </div>
+        <Button variant="secondary" onClick={() => navigate('/collection')}>
+          <Flower2 size={16} aria-hidden="true" />
+          View collection
+        </Button>
+      </Card>
     </PageLayout>
   );
 }

@@ -6,25 +6,19 @@ export default function PasswordInput({
   label,
   value,
   onChange,
-  placeholder = '••••••••',
+  placeholder = 'Enter your password',
   error,
   autoComplete,
 }) {
   const [visible, setVisible] = useState(false);
 
   return (
-    <div>
-      <label
-        htmlFor={id}
-        className="block font-semibold text-sm text-[var(--sq-burgundy)] mb-1.5"
-      >
+    <div className="grid gap-1.5">
+      <label htmlFor={id} className="text-sm font-medium text-[var(--sq-text)]">
         {label}
       </label>
       <div className="relative">
-        <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--sq-dusty-rose)]">
-          <Lock className="w-4 h-4" />
-        </span>
-
+        <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--sq-muted)]" aria-hidden="true" />
         <input
           id={id}
           type={visible ? 'text' : 'password'}
@@ -33,24 +27,25 @@ export default function PasswordInput({
           placeholder={placeholder}
           autoComplete={autoComplete}
           aria-invalid={Boolean(error)}
-          className={`w-full pl-10 pr-11 py-2.5 rounded-2xl bg-[var(--sq-ivory)]/75 border text-sm text-[var(--sq-text)] placeholder:text-[var(--sq-text-muted)]/60 transition-colors focus:outline-none focus:bg-[var(--sq-cream)] ${
-            error
-              ? 'border-[var(--sq-error)] focus:border-[var(--sq-error)]'
-              : 'border-[var(--sq-border)] focus:border-[var(--sq-burgundy)]'
-          }`}
+          aria-describedby={error ? id + '-error' : undefined}
+          className={[
+            'min-h-11 w-full rounded-xl border bg-[var(--sq-surface)] py-2.5 pl-10 pr-12',
+            'text-sm text-[var(--sq-text)] placeholder:text-[var(--sq-muted)]/80',
+            'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent)]',
+            error ? 'border-[var(--sq-error)]' : 'border-[var(--sq-border)]',
+          ].join(' ')}
         />
-
         <button
           type="button"
           onClick={() => setVisible((prev) => !prev)}
-          aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
-          className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-lg text-[var(--sq-text-muted)] hover:text-[var(--sq-burgundy)] hover:bg-[var(--sq-blush)]/40 transition-colors cursor-pointer"
+          aria-label={visible ? 'Hide password' : 'Show password'}
+          className="absolute right-2 top-1/2 grid min-h-9 min-w-9 -translate-y-1/2 place-items-center rounded-lg text-[var(--sq-muted)] hover:bg-[var(--sq-surface-subtle)] hover:text-[var(--sq-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--sq-accent)]"
         >
-          {visible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+          {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>
       </div>
       {error && (
-        <p className="mt-1 text-xs font-medium text-[var(--sq-error)]" role="alert">
+        <p id={id + '-error'} className="text-sm text-[var(--sq-error)]" role="alert">
           {error}
         </p>
       )}
