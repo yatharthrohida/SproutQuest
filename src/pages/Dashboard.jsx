@@ -4,7 +4,6 @@ import Sidebar from '../components/Sidebar';
 import IsometricGrove from '../components/IsometricGrove';
 import QuestPanel from '../components/QuestPanel';
 import WeeklyActivity from '../components/WeeklyActivity';
-import PlantUnlockCard from '../components/PlantUnlockCard';
 import TodoCoinPanel from '../components/TodoCoinPanel';
 import { useAuth } from '../context/useAuth';
 import { getLocalDateString, habitsApi, walletApi } from '../services/api';
@@ -363,7 +362,6 @@ export default function Dashboard() {
                 <IsometricGrove habits={habits} growthPoints={progress.totalGrowthPoints} statusMessage={statusMessage} rewards={rewards} allCompleted={allCompleted} onToggleHabit={handleToggleHabit} busyHabitId={busyHabitId} />
               </div>
               <WeeklyActivity weeklyActivity={progress.weeklyActivity} />
-              <PlantUnlockCard streakDays={progress.currentStreak} />
             </div>
           </div>
         </div>
