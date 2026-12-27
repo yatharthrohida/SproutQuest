@@ -1,3 +1,7 @@
+import { getLocalDateString } from '../utils/localDate.js';
+
+export { getLocalDateString };
+
 const RAW_API_URL = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
 const API_BASE = RAW_API_URL
   ? RAW_API_URL.endsWith('/api')
@@ -153,17 +157,6 @@ export const profileApi = {
     });
   },
 };
-
-/**
- * Returns today's date in YYYY-MM-DD format using the user's local timezone
- * so completions stay consistent across timezones.
- */
-export function getLocalDateString(date = new Date()) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
 
 export const todosApi = {
   list(date = getLocalDateString()) {
