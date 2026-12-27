@@ -186,7 +186,7 @@ export default function Dashboard() {
           if (!result.alreadyCompleted && result.growthPointsAwarded > 0) {
             triggerRewardAnimation(habitId, result.growthPointsAwarded, targetIndex);
           }
-          if (!result.alreadyCompleted && result.coinsAwarded < 10) {
+          if (!result.alreadyCompleted && result.coinLimitReached) {
             coinLimitReached = true;
           }
         } else {
