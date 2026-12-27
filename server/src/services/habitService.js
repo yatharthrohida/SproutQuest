@@ -180,21 +180,21 @@ export async function undoHabitCompletion(userId, habitId, completionDate) {
   return { removed: rowCount > 0 };
 }
 
-export async function getHabitsProgress(userId, todayStr) {
-  const { rows: [habitCountRow] } = await query(
+export async function getHabitsProgress(userId, todayStr, queryFn = query) {
+  const { rows: [habitCountRow] } = await queryFn(
     `SELECT COUNT(*)::int AS active_count FROM habits WHERE user_id = $1 AND is_active = TRUE`,
     [userId]
   );
   const totalActiveHabits = habitCountRow?.active_count || 0;
 
-  const { rows: [pointsRow] } = await query(
+  const { rows: [pointsRow] } = await queryFn(
     `SELECT COALESCE(SUM(growth_points_awarded), 0)::int AS total_points
      FROM habit_completions WHERE user_id = $1 AND status = 'completed'`,
     [userId]
   );
   const totalGrowthPoints = pointsRow?.total_points || 0;
 
-  const { rows: [todayRow] } = await query(
+  const { rows: [todayRow] } = await queryFn(
     `SELECT COUNT(*)::int AS completed_today
      FROM habit_completions hc INNER JOIN habits h ON h.id = hc.habit_id
      WHERE hc.user_id = $1 AND hc.completion_date = $2::date
@@ -203,7 +203,7 @@ export async function getHabitsProgress(userId, todayStr) {
   );
   const completedToday = todayRow?.completed_today || 0;
 
-  const { rows: dateRows } = await query(
+  const { rows: dateRows } = await queryFn(
     `SELECT DISTINCT completion_date::text AS d FROM habit_completions
      WHERE user_id = $1 AND status = 'completed' AND completion_date <= $2::date ORDER BY d DESC`,
     [userId, todayStr]
@@ -215,22 +215,34 @@ export async function getHabitsProgress(userId, todayStr) {
 
   const mondayStr = getMondayOfWeek(todayStr);
   const sundayStr = addDaysUtc(mondayStr, 6);
-  const { rows: weekRows } = await query(
+  const { rows: weekRows } = await queryFn(
     `SELECT hc.completion_date::text AS d, COUNT(*)::int AS count
-     FROM habit_completions hc INNER JOIN habits h ON h.id = hc.habit_id
+     FROM habit_completions hc
      WHERE hc.user_id = $1 AND hc.status = 'completed'
-       AND h.is_active = TRUE AND hc.completion_date BETWEEN $2::date AND $3::date
+       AND hc.completion_date BETWEEN $2::date AND $3::date
+       AND hc.completion_date <= $4::date
+       AND (
+         hc.completion_date < $4::date
+         OR EXISTS (
+           SELECT 1 FROM habits h
+           WHERE h.id = hc.habit_id AND h.user_id = $1 AND h.is_active = TRUE
+         )
+       )
      GROUP BY hc.completion_date`,
-    [userId, mondayStr, sundayStr]
+    [userId, mondayStr, sundayStr, todayStr]
   );
-  const weekCounts = new Map(weekRows.map((row) => [row.d, row.count]));
+  const weekCounts = new Map(weekRows.map((row) => [row.d, Number(row.count) || 0]));
   const weeklyActivity = WEEKDAY_LABELS.map((day, index) => {
     const date = addDaysUtc(mondayStr, index);
-    return { day, date, completed: weekCounts.get(date) || 0, total: totalActiveHabits, isToday: date === todayStr };
+    const completed = weekCounts.get(date) || 0;
+    const total = date < todayStr
+      ? Math.max(totalActiveHabits, completed)
+      : totalActiveHabits;
+    return { day, date, completed, total, isToday: date === todayStr };
   });
 
   const yearStartStr = `${todayStr.slice(0, 4)}-01-01`;
-  const { rows: activityRows } = await query(
+  const { rows: activityRows } = await queryFn(
     `SELECT completion_date::text AS date, COUNT(*)::int AS completed
      FROM habit_completions
      WHERE user_id = $1 AND status = 'completed'
