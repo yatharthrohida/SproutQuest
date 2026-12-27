@@ -11,6 +11,7 @@ import {
 import { AppError } from '../utils/AppError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import {
+  assertTodayIsoDate,
   getTodayIsoDate,
   isValidIsoDate,
   isValidUuid,
@@ -33,14 +34,7 @@ function resolveDate(rawDate, req) {
 }
 
 function assertTodayDate(dateStr, req) {
-  const today = getTodayIsoDate(req?.get('X-Time-Zone'));
-  if (dateStr !== today) {
-    throw new AppError(
-      'Habit completions can only be changed for today.',
-      400,
-      'INVALID_DATE'
-    );
-  }
+  assertTodayIsoDate(dateStr, req?.get('X-Time-Zone'));
 }
 
 function assertValidHabitId(habitId) {
