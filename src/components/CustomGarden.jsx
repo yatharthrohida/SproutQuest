@@ -10,7 +10,7 @@ const FLOWER_STYLES = {
 };
 function FlowerGlyph({ name }) {
   const style = FLOWER_STYLES[name] || { petals: 7, color: '#B8C49A', center: '#D7B86C' };
-  return <svg viewBox="0 0 64 64" className="h-12 w-12 overflow-visible drop-shadow-[0_3px_3px_rgba(40,28,20,.3)] sm:h-14 sm:w-14" aria-hidden="true">
+  return <svg viewBox="0 0 64 64" className="sq-flower-glyph h-12 w-12 overflow-visible drop-shadow-[0_3px_3px_rgba(0,0,0,.55)] sm:h-14 sm:w-14" aria-hidden="true">
     <path d="M31 40Q16 48 11 39Q22 31 31 40M34 42Q47 29 54 38Q45 49 34 42" fill="#718B63" stroke="#365B43" strokeWidth="1.5"/>
     {Array.from({ length: style.petals }, (_, index) => <ellipse key={index} cx="32" cy="17" rx="7" ry="13" fill={style.color} stroke="#FFF3E2" strokeOpacity=".7" strokeWidth="1.2" transform={`rotate(${index * 360 / style.petals} 32 32)`}/>)}
     <circle cx="32" cy="32" r="7" fill={style.center}/><circle cx="29.5" cy="29.5" r="2" fill="#FFF7E6" opacity=".8"/>
@@ -102,7 +102,7 @@ export default function CustomGarden({ growthPoints = 0 }) {
     {notice && <p role="status" className="rounded-xl bg-[var(--sq-sage-soft)] px-3 py-2 text-sm text-[var(--sq-burgundy)]">{notice}</p>}
     {loading ? <div className="py-12 text-center text-sm text-[var(--sq-text-muted)]"><Leaf className="mx-auto mb-2 animate-pulse"/>Loading your garden…</div> : <>
       <div className="sq-flower-meadow relative min-h-[310px] overflow-hidden rounded-[26px] border-[7px] border-[#536B4B] bg-[radial-gradient(ellipse_at_22%_20%,#A8B88D_0%,transparent_24%),radial-gradient(ellipse_at_78%_75%,#718B63_0%,transparent_27%),linear-gradient(135deg,#536B4B_0%,#496B4C_48%,#344E3C_100%)] shadow-[inset_0_3px_12px_rgba(39,29,21,.35),0_7px_0_#344E3C] sm:min-h-[390px]">
-        <svg viewBox="0 0 1000 420" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+        <svg viewBox="0 0 1000 420" preserveAspectRatio="none" className="sq-flower-meadow-art pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
           <defs>
             <pattern id="sq-topsoil" width="46" height="38" patternUnits="userSpaceOnUse"><circle cx="8" cy="9" r="2" fill="#D6BD91" opacity=".26"/><circle cx="31" cy="26" r="1.5" fill="#342D23" opacity=".32"/><path d="M18 32l5-2M37 6l4 2" stroke="#E0C89D" strokeOpacity=".22" strokeWidth="2"/></pattern>
             <linearGradient id="sq-path" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#B8C49A"/><stop offset="1" stopColor="#718B63"/></linearGradient>
@@ -123,7 +123,7 @@ export default function CustomGarden({ growthPoints = 0 }) {
           <g fill="#E9E8D8" opacity=".55"><circle cx="84" cy="296" r="3"/><circle cx="901" cy="336" r="3"/><circle cx="765" cy="82" r="2"/></g>
           <g fill="#718B63"><path d="M30 390q-15-30-23-7q7 21 23 7M50 398q11-34 22-14q-5 22-22 14M965 390q15-30 23-7q-7 21-23 7M945 398q-11-34-22-14q5 22 22 14"/></g>
         </svg>
-        <svg viewBox="0 0 1000 420" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+        <svg viewBox="0 0 1000 420" preserveAspectRatio="none" className="sq-flower-meadow-growth pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
           <g fill="none" stroke="#365B43" strokeLinecap="round" strokeWidth={Math.min(7, 2.5 + Math.floor(growthPoints / 40))} opacity=".95">
             {plants.map((plant) => {
               const x = Number(plant.x) * 10;
