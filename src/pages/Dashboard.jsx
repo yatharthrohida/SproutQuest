@@ -362,7 +362,7 @@ export default function Dashboard() {
             </div>
             <div className="min-w-0 space-y-3">
               <div className="sq-dashboard-garden">
-                <IsometricGrove habits={habits} growthPoints={progress.totalGrowthPoints} statusMessage={statusMessage} rewards={rewards} allCompleted={allCompleted} onToggleHabit={handleToggleHabit} busyHabitId={busyHabitId} compact />
+                <IsometricGrove habits={habits} growthPoints={progress.totalGrowthPoints} statusMessage={statusMessage} rewards={rewards} allCompleted={allCompleted} onToggleHabit={handleToggleHabit} busyHabitId={busyHabitId} />
               </div>
               <WeeklyActivity weeklyActivity={progress.weeklyActivity} />
               <PlantUnlockCard streakDays={progress.currentStreak} />
