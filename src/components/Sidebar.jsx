@@ -4,9 +4,19 @@ import {
   Trophy, Settings, LogOut, ShoppingBag,
 } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
-import { NAV_ITEMS } from '../data/mockData';
 import BrandMark from './BrandMark';
 import Button from './Button';
+
+const NAV_ITEMS = [
+  { id: 'dashboard', label: 'Dashboard', path: '/' },
+  { id: 'garden', label: 'My Garden', path: '/garden' },
+  { id: 'habits', label: 'My Habits', path: '/habits' },
+  { id: 'collection', label: 'Plant Collection', path: '/collection' },
+  { id: 'shop', label: 'Flower Shop', path: '/shop' },
+  { id: 'analytics', label: 'Analytics', path: '/analytics' },
+  { id: 'achievements', label: 'Achievements', path: '/achievements' },
+  { id: 'settings', label: 'Settings', path: '/settings' },
+];
 
 const ICON_MAP = {
   dashboard: LayoutDashboard,
