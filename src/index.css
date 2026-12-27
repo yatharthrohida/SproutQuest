@@ -381,3 +381,136 @@ button:not(:disabled) { cursor: pointer; }
   color: #B7AEBB;
   opacity: 1;
 }
+
+
+/* Moonlit refresh: a softer forest-at-night palette with consistent contrast. */
+:root[data-theme="moonlit"] {
+  --sq-ivory: #171E1B;
+  --sq-beige: #222B27;
+  --sq-cream: #252F2A;
+  --sq-cream-hover: #2D3932;
+  --sq-sage-soft: #34443A;
+  --sq-text: #F1EFE5;
+  --sq-text-muted: #B9C5B9;
+  --sq-text-on-dark: #F5F2E8;
+  --sq-text-on-dark-muted: #D0D8CC;
+  --sq-burgundy: #293A31;
+  --sq-wine: #3B5545;
+  --sq-dark-wine: #1B2A23;
+  --sq-moss: #9EB58F;
+  --sq-sage: #AFC4A2;
+  --sq-gold: #D8B66F;
+  --sq-gold-soft: #3A3528;
+  --sq-border: #3B4940;
+  --sq-border-strong: #56665A;
+  --sq-shadow-card: 0 14px 34px -18px rgba(0,0,0,.58);
+  --sq-shadow-soft: 0 4px 18px -8px rgba(0,0,0,.35);
+}
+:root[data-theme="moonlit"] html,
+:root[data-theme="moonlit"] body {
+  background-color: #171E1B;
+  color: #F1EFE5;
+}
+:root[data-theme="moonlit"] body {
+  background-image:
+    radial-gradient(ellipse at 12% 0%, rgba(91,125,96,.16), transparent 38rem),
+    radial-gradient(ellipse at 88% 18%, rgba(177,151,100,.07), transparent 34rem);
+}
+:root[data-theme="moonlit"] .sq-page-backdrop {
+  background-color: #171E1B;
+  background-image:
+    radial-gradient(ellipse at 0% 0%, rgba(91,125,96,.14), transparent 34rem),
+    radial-gradient(ellipse at 100% 18%, rgba(177,151,100,.06), transparent 28rem);
+}
+:root[data-theme="moonlit"] .sq-surface,
+:root[data-theme="moonlit"] .sq-surface-raised {
+  background: linear-gradient(145deg, #252F2A, #202923);
+  border-color: #3B4940;
+  box-shadow: 0 10px 28px -16px rgba(0,0,0,.55);
+}
+:root[data-theme="moonlit"] .sq-eyebrow { color: #B8C99D; }
+:root[data-theme="moonlit"] .sq-button-primary {
+  background: #365541;
+  border-color: #66866A;
+  color: #F7F4E9;
+}
+:root[data-theme="moonlit"] .sq-button-primary:hover:not(:disabled) {
+  background: #456B50;
+  border-color: #87A887;
+}
+:root[data-theme="moonlit"] .sq-button-secondary {
+  background: #2B352F;
+  border-color: #596A5C;
+  color: #E7EBDD;
+}
+:root[data-theme="moonlit"] .sq-button-secondary:hover:not(:disabled) {
+  background: #35443A;
+}
+:root[data-theme="moonlit"] .sq-input,
+:root[data-theme="moonlit"] main input:not([type="checkbox"]),
+:root[data-theme="moonlit"] main input[type="date"],
+:root[data-theme="moonlit"] main textarea,
+:root[data-theme="moonlit"] main select {
+  background: #202923 !important;
+  color: #F1EFE5 !important;
+  border-color: #526257 !important;
+}
+:root[data-theme="moonlit"] main input::placeholder,
+:root[data-theme="moonlit"] main textarea::placeholder {
+  color: #AEBBAF !important;
+  opacity: 1;
+}
+/* Replace remaining legacy cream cards, banners and weekly panels. */
+:root[data-theme="moonlit"] main [class~="bg-[#FBFAF2]"],
+:root[data-theme="moonlit"] main [class~="bg-[#FBFAF2]/80"],
+:root[data-theme="moonlit"] main [class~="bg-[#F4F2E8]"],
+:root[data-theme="moonlit"] main [class~="bg-[#F0F0E4]"],
+:root[data-theme="moonlit"] main [class~="bg-[#EEF2E7]"],
+:root[data-theme="moonlit"] main [class~="bg-[#EAECE2]"],
+:root[data-theme="moonlit"] main [class~="bg-[#E2E9D8]"],
+:root[data-theme="moonlit"] main [class~="bg-[#F5F2E8]"],
+:root[data-theme="moonlit"] main [class~="bg-[#F5F3E9]"],
+:root[data-theme="moonlit"] main [class~="bg-[#F8F5EA]"],
+:root[data-theme="moonlit"] main [class~="bg-[#F7F4E9]"],
+:root[data-theme="moonlit"] main [class~="bg-[#F3F0E4]"] {
+  background-color: #252F2A !important;
+  color: #F1EFE5 !important;
+  border-color: #3B4940 !important;
+}
+:root[data-theme="moonlit"] main [class*="bg-[linear-gradient(145deg,#FBFAF2"],
+:root[data-theme="moonlit"] main [class*="bg-[linear-gradient(145deg,#FBF5E9"],
+:root[data-theme="moonlit"] main [class*="bg-[linear-gradient(145deg,#FBF4E8"] {
+  background: linear-gradient(145deg, #252F2A 0%, #202923 100%) !important;
+  border-color: #3B4940 !important;
+}
+/* Improve muted labels and hard-coded dark text without bleaching artwork. */
+:root[data-theme="moonlit"] main [class~="text-[#183D30]"],
+:root[data-theme="moonlit"] main [class~="text-[#365B43]"],
+:root[data-theme="moonlit"] main [class~="text-[#496B4C]"],
+:root[data-theme="moonlit"] main [class~="text-[#254B38]"],
+:root[data-theme="moonlit"] main [class~="text-[#4A2D36]"],
+:root[data-theme="moonlit"] main [class~="text-[#6E572C]"],
+:root[data-theme="moonlit"] main [class~="text-[#26382D]"] {
+  color: #F1EFE5 !important;
+}
+:root[data-theme="moonlit"] main [class~="text-[#687665]"],
+:root[data-theme="moonlit"] main [class~="text-[#8A9584]"],
+:root[data-theme="moonlit"] main [class~="text-[#8B9A84]"],
+:root[data-theme="moonlit"] main [class~="text-[#806B57]"],
+:root[data-theme="moonlit"] main [class~="text-[#75815D]"],
+:root[data-theme="moonlit"] main [class~="text-[#806D4B]"],
+:root[data-theme="moonlit"] main [class~="text-[#718B63]"] {
+  color: #B9C5B9 !important;
+}
+:root[data-theme="moonlit"] main [class~="border-[#CBD5C0]"],
+:root[data-theme="moonlit"] main [class~="border-[#D9DDCC]"],
+:root[data-theme="moonlit"] main [class~="border-[#BEC8B1]"],
+:root[data-theme="moonlit"] main [class~="border-[#D8C7AF]"],
+:root[data-theme="moonlit"] main [class~="border-[#DCCBB3]"] {
+  border-color: #3B4940 !important;
+}
+:root[data-theme="moonlit"] .sq-heat-0 { background: #252F2A; }
+:root[data-theme="moonlit"] .sq-heat-1 { background: #405342; }
+:root[data-theme="moonlit"] .sq-heat-2 { background: #6E8968; }
+:root[data-theme="moonlit"] .sq-heat-3 { background: #A0B88D; }
+:root[data-theme="moonlit"] .sq-heat-4 { background: #D5B66F; }
