@@ -118,8 +118,8 @@ function IsometricWorld({ habits, selectedId, onSelect, rewards }) {
   }, [habits]);
 
   return (
-    <div className="relative overflow-hidden bg-[linear-gradient(180deg,#DCE8D5_0%,#C4D5B7_46%,#8FA77A_100%)]">
-      <svg viewBox="0 0 1000 570" className="block h-auto min-h-[330px] w-full" role="group" aria-label="Isometric enchanted woodland garden. Select a plant to see its habit.">
+    <div className="sq-grove-world relative overflow-hidden">
+      <svg viewBox="0 0 1000 570" className="sq-grove-art block h-auto min-h-[330px] w-full" role="group" aria-label="Isometric enchanted woodland garden. Select a plant to see its habit.">
         <defs>
           <linearGradient id="sq-iso-ground" x1="0" y1="0" x2="0" y2="1">
             <stop stopColor="#8EA477" />
@@ -209,10 +209,10 @@ function IsometricWorld({ habits, selectedId, onSelect, rewards }) {
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#183D30]/20 to-transparent" />
       {habits.length === 0 && (
         <div className="absolute inset-0 grid place-items-center bg-[#183D30]/15 p-6 text-center backdrop-blur-[1px]">
-          <div className="rounded-2xl border border-white/50 bg-[#FBFAF2]/90 px-6 py-5 shadow-xl">
+          <div className="sq-grove-empty-card rounded-2xl border px-6 py-5 shadow-xl">
             <Leaf size={30} className="mx-auto mb-2 text-[#496B4C]" />
-            <p className="font-display text-xl font-semibold text-[#183D30]">A seed is waiting for you</p>
-            <p className="mt-1 text-sm text-[#687665]">Add a habit and watch a new plant take root.</p>
+            <p className="font-display text-xl font-semibold text-[var(--grove-text)]">A seed is waiting for you</p>
+            <p className="mt-1 text-sm text-[var(--grove-muted)]">Add a habit and watch a new plant take root.</p>
           </div>
         </div>
       )}
@@ -237,7 +237,7 @@ export default function IsometricGrove({
   const busy = selected && busyHabitId === selected.id;
 
   return (
-    <section className="overflow-hidden rounded-[30px] border border-[#AAB99B] bg-[#E9E8D8] shadow-[0_24px_60px_-30px_rgba(24,61,48,.55)]">
+    <section className="sq-grove overflow-hidden rounded-[30px] border shadow-[0_24px_60px_-30px_rgba(0,0,0,.45)]">
       <header className="relative overflow-hidden bg-[linear-gradient(115deg,#183D30_0%,#365B43_58%,#496B4C_100%)] px-5 py-5 text-[#F4F2E6] sm:px-7 sm:py-6">
         <div className="pointer-events-none absolute -right-8 -top-16 h-48 w-48 rounded-full border border-[#B8C49A]/20" />
         <div className="pointer-events-none absolute -right-1 -top-9 h-32 w-32 rounded-full border border-[#B8C49A]/20" />
@@ -257,7 +257,7 @@ export default function IsometricGrove({
 
       <IsometricWorld habits={habits} selectedId={selected?.id} onSelect={setSelectedId} rewards={rewards} />
 
-      <footer className="relative border-t border-[#CBD5C0] bg-[linear-gradient(145deg,#FBFAF2_0%,#EEF1E6_100%)] p-4 sm:px-7 sm:py-5">
+      <footer className="sq-grove-footer relative border-t p-4 sm:px-7 sm:py-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.16em] text-[#687665]">
             <span className="h-2 w-2 rounded-full bg-[#718B63]" /> Your grove · {habits.length} {habits.length === 1 ? 'plant' : 'plants'}
@@ -271,11 +271,11 @@ export default function IsometricGrove({
         {selected ? (
           <div className="relative flex flex-wrap items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-[#CBD5C0] bg-[#E2E9D8] text-[#496B4C]">
+              <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-[var(--grove-border)] bg-[var(--grove-card)] text-[var(--grove-accent)]">
                 <Flower2 size={21} />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] font-extrabold tracking-[.16em] text-[#718B63]">TEND THIS PLANT · {species.name.toUpperCase()}</p>
+                <p className="text-[10px] font-extrabold tracking-[.16em] text-[var(--grove-accent)]">TEND THIS PLANT · {species.name.toUpperCase()}</p>
                 <h3 className="truncate font-display text-xl font-semibold text-[#183D30]">{selected.title}</h3>
                 <p className="text-xs text-[#687665]">
                   {selected.target} · {selected.completionCount || 0} days of care · {selected.completed ? 'Watered today' : 'Ready for today’s care'}
@@ -287,7 +287,7 @@ export default function IsometricGrove({
                 type="button"
                 disabled={busy}
                 onClick={() => onToggleHabit(selected.id)}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#365B43] bg-[#183D30] px-5 py-3 text-sm font-bold text-[#F4F2E6] shadow-[0_4px_0_#102A21] transition hover:-translate-y-0.5 hover:bg-[#365B43] disabled:cursor-wait disabled:opacity-55"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--grove-accent)] bg-[var(--grove-button)] px-5 py-3 text-sm font-bold text-[var(--grove-button-text)] shadow-[0_4px_0_var(--grove-button-shadow)] transition hover:-translate-y-0.5 hover:bg-[var(--grove-button-hover)] disabled:cursor-wait disabled:opacity-55"
               >
                 {selected.completed ? <Undo2 size={16} /> : <Droplets size={16} />}
                 {busy ? 'Tending…' : selected.completed ? 'Undo today’s care' : 'Water this plant'}
