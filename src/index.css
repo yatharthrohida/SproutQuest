@@ -110,7 +110,7 @@
   }
 }
 
-* { box-sizing: border-box; }
+* { box-sizing: border-box; font-family: var(--sq-font-body) !important; }
 html, body, #root { min-height: 100%; }
 html, body {
   margin: 0;
