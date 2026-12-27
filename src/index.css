@@ -514,3 +514,72 @@ button:not(:disabled) { cursor: pointer; }
 :root[data-theme="moonlit"] .sq-heat-2 { background: #6E8968; }
 :root[data-theme="moonlit"] .sq-heat-3 { background: #A0B88D; }
 :root[data-theme="moonlit"] .sq-heat-4 { background: #D5B66F; }
+
+
+/* The grove is a self-contained scene: theme its world and footer at the source. */
+.sq-grove {
+  --grove-text: #F0EBDD;
+  --grove-muted: #B9C3B5;
+  --grove-accent: #AFC39A;
+  --grove-border: #46574A;
+  --grove-card: #29372E;
+  --grove-button: #365541;
+  --grove-button-hover: #456B50;
+  --grove-button-text: #F7F3E8;
+  --grove-button-shadow: #1B2A22;
+  border-color: #46574A;
+  background: #202A23;
+}
+.sq-grove-world {
+  background: linear-gradient(180deg, #26382D 0%, #243329 48%, #1B2922 100%);
+}
+.sq-grove-art {
+  filter: brightness(.72) saturate(.76) contrast(1.08);
+}
+.sq-grove-empty-card {
+  border-color: #526456;
+  background: rgba(31, 43, 35, .94);
+  color: #F0EBDD;
+}
+.sq-grove-empty-card svg { color: #AFC39A; }
+.sq-grove-footer {
+  border-color: #46574A;
+  background: linear-gradient(145deg, #252F29 0%, #202A23 100%);
+  color: #F0EBDD;
+}
+:root[data-theme="moonlit"] .sq-grove {
+  --grove-text: #F0EBDD;
+  --grove-muted: #C0C9BD;
+  --grove-accent: #B4C99D;
+  --grove-border: #46574A;
+  --grove-card: #2B3930;
+  --grove-button: #3A6048;
+  --grove-button-hover: #4A7357;
+  --grove-button-text: #F7F3E8;
+  --grove-button-shadow: #17251D;
+  border-color: #46574A;
+  background: #202A23;
+}
+:root[data-theme="moonlit"] .sq-grove-world {
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(83, 112, 83, .14), transparent 45%),
+    linear-gradient(180deg, #26362C 0%, #202E26 52%, #18241D 100%);
+}
+:root[data-theme="moonlit"] .sq-grove-art {
+  filter: brightness(.62) saturate(.64) contrast(1.1);
+}
+:root[data-theme="moonlit"] .sq-grove-footer {
+  border-color: #3D4B40;
+  background: linear-gradient(145deg, #242E27 0%, #1D2821 100%);
+}
+:root[data-theme="moonlit"] .sq-grove-empty-card {
+  border-color: #526456;
+  background: rgba(29, 41, 33, .96);
+  color: #F0EBDD;
+}
+:root[data-theme="moonlit"] .sq-grove-empty-card p,
+:root[data-theme="moonlit"] .sq-grove-footer p,
+:root[data-theme="moonlit"] .sq-grove-footer h3,
+:root[data-theme="moonlit"] .sq-grove-footer span {
+  color: inherit;
+}
