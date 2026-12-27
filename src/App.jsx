@@ -16,6 +16,12 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Onboarding from './pages/Onboarding';
 
+function normalizeTheme(value) {
+  if (value === 'dark' || value === 'moonlit') return 'dark';
+  if (value === 'system') return 'system';
+  return 'light';
+}
+
 function SessionLoadingScreen() {
   return <div className="sq-page-backdrop flex min-h-screen flex-col items-center justify-center gap-3 text-[var(--sq-burgundy)]"><BrandMark size={58} className="animate-pulse" /><p className="font-display text-lg font-semibold">The grove is waking up…</p></div>;
 }
@@ -52,8 +58,9 @@ function PublicAuthRoute({ children }) {
 export default function App() {
   useEffect(() => {
     try {
-      const savedTheme = localStorage.getItem('sproutquest_theme') || 'forest';
-      document.documentElement.dataset.theme = savedTheme === 'botanical' ? 'forest' : savedTheme;
+      const savedTheme = normalizeTheme(localStorage.getItem('sproutquest_theme'));
+      document.documentElement.dataset.theme = savedTheme;
+      localStorage.setItem('sproutquest_theme', savedTheme);
       document.documentElement.classList.toggle('sq-reduce-motion', localStorage.getItem('sproutquest_reduce_motion') === 'true');
     } catch { /* Use the default theme when browser storage is unavailable. */ }
   }, []);
