@@ -83,7 +83,7 @@ export default function QuestCard({
           onChange={(e) => setEditTitle(e.target.value)}
           placeholder="Quest name"
           maxLength={120}
-          className="w-full px-3 py-1.5 rounded-xl bg-[var(--sq-cream)] border border-[var(--sq-border)] text-sm text-[var(--sq-text)] focus:outline-none focus:border-[#718B63]"
+          className="w-full px-3 py-1.5 rounded-xl bg-[var(--sq-cream)] border border-[var(--sq-border)] text-sm text-[var(--sq-text)] focus:outline-none focus:border-[var(--sq-accent)]"
           autoFocus
         />
         <div className="flex gap-2">
