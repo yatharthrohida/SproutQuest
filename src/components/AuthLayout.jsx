@@ -6,14 +6,14 @@ import BrandMark from './BrandMark';
 function BotanicalCornerArt() {
   return (
     <svg viewBox="0 0 240 200" className="mx-auto w-full max-w-[240px] select-none" aria-hidden="true">
-      <ellipse cx="120" cy="170" rx="86" ry="14" fill="#2A0B16" opacity=".28" />
-      <path d="M54 134L120 166L186 134L120 102Z" fill="#858C72" />
-      <path d="M54 134L120 166V180L54 148Z" fill="#B87962" />
-      <path d="M186 134L120 166V180L186 148Z" fill="#8E5643" />
-      <path d="M95 130C95 112 93 102 88 92M95 110C102 102 106 98 110 92" stroke="#421525" strokeWidth="5" strokeLinecap="round" fill="none" />
-      <circle cx="88" cy="86" r="18" fill="#C58A98" /><circle cx="106" cy="88" r="15" fill="#E8C7CB" /><circle cx="96" cy="74" r="16" fill="#D59AA8" />
-      <ellipse cx="146" cy="130" rx="18" ry="9" fill="#C9D8D3" stroke="#E9DED2" strokeWidth="1.5" />
-      <path d="M120 144V134M120 136C113 132 110 137 116 140ZM120 135C127 131 130 136 124 139Z" stroke="#F8F1E9" strokeWidth="2.5" strokeLinecap="round" fill="#C39A55" />
+      <ellipse cx="120" cy="170" rx="86" ry="14" fill="var(--sq-text)" opacity=".28" />
+      <path d="M54 134L120 166L186 134L120 102Z" fill="var(--sq-accent)" />
+      <path d="M54 134L120 166V180L54 148Z" fill="var(--sq-muted)" />
+      <path d="M186 134L120 166V180L186 148Z" fill="var(--sq-muted)" />
+      <path d="M95 130C95 112 93 102 88 92M95 110C102 102 106 98 110 92" stroke="var(--sq-muted)" strokeWidth="5" strokeLinecap="round" fill="none" />
+      <circle cx="88" cy="86" r="18" fill="var(--sq-muted)" /><circle cx="106" cy="88" r="15" fill="var(--sq-surface-subtle)" /><circle cx="96" cy="74" r="16" fill="var(--sq-muted)" />
+      <ellipse cx="146" cy="130" rx="18" ry="9" fill="var(--sq-accent)" stroke="var(--sq-accent)" strokeWidth="1.5" />
+      <path d="M120 144V134M120 136C113 132 110 137 116 140ZM120 135C127 131 130 136 124 139Z" stroke="var(--sq-surface)" strokeWidth="2.5" strokeLinecap="round" fill="var(--sq-coins)" />
     </svg>
   );
 }
@@ -40,8 +40,8 @@ export default function AuthLayout({ title, subtitle, children, asideHeadline = 
         </motion.aside>
 
         <motion.main initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .4, delay: .06 }} className="flex flex-col justify-center rounded-[30px] border border-[var(--sq-border)] bg-[var(--sq-cream)] p-6 shadow-[var(--sq-shadow-card)] sm:p-9">
-          <div className="mb-8 flex items-center gap-3 lg:hidden"><BrandMark size={42} /><span><strong className="block font-display text-xl font-semibold text-[var(--sq-burgundy)]">SproutQuest</strong><span className="block text-[11px] text-[var(--sq-text-muted)]">A world, grown daily.</span></span></div>
-          <div className="mb-7"><p className="mb-2 text-[10px] font-bold tracking-[.18em] text-[var(--sq-sage)]">WELCOME TO THE GROVE</p><h1 className="font-display text-3xl font-semibold tracking-tight text-[var(--sq-burgundy)] sm:text-4xl">{title}</h1><p className="mt-2 text-sm leading-6 text-[var(--sq-text-muted)]">{subtitle}</p></div>
+          <div className="mb-8 flex items-center gap-3 lg:hidden"><BrandMark size={42} /><span><strong className="block font-display text-xl font-semibold text-[var(--sq-burgundy)]">SproutQuest</strong><span className="block text-[11px] text-[var(--sq-muted)]">A world, grown daily.</span></span></div>
+          <div className="mb-7"><p className="mb-2 text-[10px] font-bold tracking-[.18em] text-[var(--sq-sage)]">WELCOME TO THE GROVE</p><h1 className="font-display text-3xl font-semibold tracking-tight text-[var(--sq-burgundy)] sm:text-4xl">{title}</h1><p className="mt-2 text-sm leading-6 text-[var(--sq-muted)]">{subtitle}</p></div>
           {children}
         </motion.main>
       </div>
