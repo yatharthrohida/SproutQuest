@@ -97,6 +97,37 @@ function IsoPlant({ habit, index, x, y, selected, onSelect }) {
   );
 }
 
+function GroveVines() {
+  return (
+    <g className="sq-grove-vines" pointerEvents="none" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      {/* Left-side climbing vine, following the outer edge of the garden. */}
+      <path d="M24 505C72 462 43 417 82 380S111 316 78 278S44 220 88 174S115 119 102 82"
+        stroke="#294B36" strokeWidth="10" opacity=".8" />
+      <path d="M24 505C72 462 43 417 82 380S111 316 78 278S44 220 88 174S115 119 102 82"
+        stroke="#78966A" strokeWidth="4" opacity=".95" />
+      {/* Right-side vine frames the pond and tree without crossing the plants. */}
+      <path d="M976 500C926 460 958 414 918 377S889 315 922 276S956 220 912 174S885 119 898 82"
+        stroke="#294B36" strokeWidth="10" opacity=".8" />
+      <path d="M976 500C926 460 958 414 918 377S889 315 922 276S956 220 912 174S885 119 898 82"
+        stroke="#78966A" strokeWidth="4" opacity=".95" />
+      {[
+        [55, 462, -35], [77, 394, 35], [64, 316, -35], [78, 218, 35], [99, 135, -35],
+        [945, 462, 35], [923, 394, -35], [936, 316, 35], [922, 218, -35], [901, 135, 35],
+      ].map(([x, y, angle], i) => (
+        <g key={i} transform={`translate(${x} ${y}) rotate(${angle})`}>
+          <path d="M0 0Q-22-24-36-8Q-30 12 0 0Z" fill="#78966A" stroke="#294B36" strokeWidth="2" />
+          <path d="M0 0Q22-24 36-8Q30 12 0 0Z" fill="#A2B58A" stroke="#294B36" strokeWidth="2" />
+          <path d="M-27-8L-3-1M27-8L3-1" stroke="#D0DABF" strokeWidth="1.5" opacity=".7" />
+        </g>
+      ))}
+      <g fill="#D5B66F" stroke="#294B36" strokeWidth="1.5">
+        <circle cx="82" cy="380" r="4" /><circle cx="78" cy="218" r="4" />
+        <circle cx="918" cy="377" r="4" /><circle cx="922" cy="218" r="4" />
+      </g>
+    </g>
+  );
+}
+
 function IsometricWorld({ habits, selectedId, onSelect, rewards }) {
   const positions = useMemo(() => {
     const columns = Math.min(5, Math.max(1, Math.ceil(Math.sqrt(habits.length))));
@@ -187,7 +218,7 @@ function IsometricWorld({ habits, selectedId, onSelect, rewards }) {
           <circle cx="625" cy="460" r="3" /><circle cx="390" cy="390" r="2.5" />
         </g>
 
-        {positions.map(({ habit, index, x, y }) => (
+        <GroveVines />\n\n        {positions.map(({ habit, index, x, y }) => (
           <IsoPlant
             key={habit.id}
             habit={habit}
