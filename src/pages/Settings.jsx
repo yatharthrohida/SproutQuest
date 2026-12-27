@@ -5,9 +5,9 @@ import { profileApi } from '../services/api';
 import { useAuth } from '../context/useAuth';
 
 const THEMES = [
-  { id: 'light', name: 'Light', detail: 'A clear, bright workspace', icon: Sun, swatches: ['#F6F8F7', '#FFFFFF', '#1F7A4D'] },
-  { id: 'dark', name: 'Dark', detail: 'A quiet, low-light workspace', icon: MoonStar, swatches: ['#111613', '#1A211D', '#5CC98E'] },
-  { id: 'system', name: 'System', detail: 'Follow your device appearance', icon: Palette, swatches: ['#F6F8F7', '#1A211D', '#5CC98E'] },
+  { id: 'light', name: 'Light', detail: 'A clear, bright workspace', icon: Sun, swatches: ['var(--sq-bg)', 'var(--sq-surface)', 'var(--sq-accent)'] },
+  { id: 'dark', name: 'Dark', detail: 'A quiet, low-light workspace', icon: MoonStar, swatches: ['var(--sq-bg)', 'var(--sq-surface)', 'var(--sq-accent)'] },
+  { id: 'system', name: 'System', detail: 'Follow your device appearance', icon: Palette, swatches: ['var(--sq-bg)', 'var(--sq-surface)', 'var(--sq-accent)'] },
 ];
 
 export default function Settings() {
@@ -83,20 +83,20 @@ export default function Settings() {
   };
 
   return (
-    <PageLayout eyebrow="YOUR ACCOUNT, YOUR WORLD" title="Settings" description="Shape the space you return to, and keep your account details up to date.">
+    <PageLayout eyebrow="Your account, your world" title="Settings" description="Shape the space you return to, and keep your account details up to date.">
       <section className="grid gap-7 lg:grid-cols-[1.1fr_.9fr]">
         <div className="space-y-7">
           <section className="rounded-xl border border-[var(--sq-border)] bg-[var(--sq-cream)] p-5 shadow-[var(--sq-shadow-soft)] sm:p-6">
-            <div className="mb-5 flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-2xl bg-[var(--sq-sage-soft)] text-[var(--sq-sage)]"><Palette size={18} /></div><div><h2 className="font-display text-xl font-semibold text-[var(--sq-text)]">Appearance</h2><p className="text-sm text-[var(--sq-muted)]">Choose Light, Dark or follow your system.</p></div></div>
+            <div className="mb-5 flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-2xl bg-[var(--sq-sage-soft)] text-[var(--sq-accent)]"><Palette size={18} /></div><div><h2 className="font-display text-xl font-semibold text-[var(--sq-text)]">Appearance</h2><p className="text-sm text-[var(--sq-muted)]">Choose Light, Dark or follow your system.</p></div></div>
             <div className="grid gap-3 sm:grid-cols-3">
               {THEMES.map(({ id, name: label, detail, icon: Icon, swatches }) => <button key={id} type="button" onClick={() => applyTheme(id)} aria-pressed={theme === id} className={`rounded-2xl border p-3 text-left transition hover:-translate-y-0.5 ${theme === id ? 'border-[var(--sq-gold)] bg-[var(--sq-gold-soft)] shadow-sm' : 'border-[var(--sq-border)] bg-[var(--sq-cream)] hover:border-[var(--sq-sage)]'}`}>
                 <div className="mb-3 flex h-14 overflow-hidden rounded-xl border border-black/5">{swatches.map((color) => <span key={color} className="flex-1" style={{ backgroundColor: color }} />)}</div>
-                <div className="flex items-center justify-between gap-2"><span className="flex items-center gap-1.5 text-sm font-bold text-[var(--sq-burgundy)]"><Icon size={14} />{label}</span>{theme === id && <Check size={15} className="text-[var(--sq-sage)]" />}</div>
-                <p className="mt-1 text-[10px] text-[var(--sq-text-muted)]">{detail}</p>
+                <div className="flex items-center justify-between gap-2"><span className="flex items-center gap-1.5 text-sm font-bold text-[var(--sq-text)]"><Icon size={14} />{label}</span>{theme === id && <Check size={15} className="text-[var(--sq-sage)]" />}</div>
+                <p className="mt-1 text-sm text-[var(--sq-muted)]">{detail}</p>
               </button>)}
             </div>
             <label className="mt-5 flex cursor-pointer items-center justify-between gap-4 rounded-2xl bg-[var(--sq-ivory)] p-4">
-              <span><span className="block text-sm font-bold text-[var(--sq-burgundy)]">Reduce motion</span><span className="mt-0.5 block text-xs text-[var(--sq-text-muted)]">Tone down movement and transitions.</span></span>
+              <span><span className="block text-sm font-bold text-[var(--sq-burgundy)]">Reduce motion</span><span className="mt-0.5 block text-sm text-[var(--sq-muted)]">Tone down movement and transitions.</span></span>
               <input type="checkbox" checked={reduceMotion} onChange={(event) => applyMotion(event.target.checked)} className="h-4 w-4 accent-[var(--sq-burgundy)]" />
             </label>
             <div className="mt-5">
@@ -123,7 +123,7 @@ export default function Settings() {
           <div className="mb-4 flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-2xl bg-[var(--sq-gold-soft)] text-[var(--sq-gold)]"><BookOpen size={18} /></div><div><h2 className="font-display text-xl font-semibold text-[var(--sq-burgundy)]">The Chronicles</h2><p className="text-xs text-[var(--sq-text-muted)]">The story behind your garden.</p></div></div>
           <p className="text-sm leading-6 text-[var(--sq-text-muted)]">The valley has a history, and your habits are writing its next chapter. You can revisit the prologue whenever you like.</p>
           <button type="button" onClick={() => window.dispatchEvent(new Event('sproutquest:replay-story'))} className="sq-button-secondary mt-5 inline-flex items-center gap-2 px-4 py-2.5 text-xs"><WandSparkles size={14} /> Replay the story</button>
-          <div className="mt-7 border-t border-[var(--sq-border)] pt-5"><p className="text-[10px] font-bold tracking-[.16em] text-[var(--sq-text-muted)]">LOCAL PREFERENCES</p><p className="mt-2 text-xs leading-5 text-[var(--sq-text-muted)]">Theme, motion and start-page choices are saved in this browser. Your profile name is saved to your SproutQuest account.</p></div>
+          <div className="mt-7 border-t border-[var(--sq-border)] pt-5"><p className="text-[10px] font-bold tracking-[.16em] text-[var(--sq-text-muted)]">Local preferences</p><p className="mt-2 text-xs leading-5 text-[var(--sq-text-muted)]">Theme, motion and start-page choices are saved in this browser. Your profile name is saved to your SproutQuest account.</p></div>
         </aside>
       </section>
     </PageLayout>
