@@ -64,6 +64,7 @@ export default function Dashboard() {
   useEffect(() => {
     let midnightTimer;
     const syncTodayDate = () => {
+      clearTimeout(midnightTimer);
       const currentDate = getLocalDateString();
       setTodayDate((previousDate) =>
         previousDate === currentDate ? previousDate : currentDate
