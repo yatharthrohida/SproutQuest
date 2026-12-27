@@ -11,8 +11,17 @@
   --sq-coins: #8A5800;
   --sq-border: #DCE4DF;
   --sq-surface-subtle: #EAF0EC;
-  --sq-accent-contrast: #FFFFFF;
+  --sq-accent-contrast: var(--sq-surface);
   --sq-error: #B42318;
+  --sq-dark-bg: #111613;
+  --sq-dark-surface: #1A211D;
+  --sq-dark-text: #EDF3EF;
+  --sq-dark-muted: #A8B5AD;
+  --sq-dark-accent: #5CC98E;
+  --sq-dark-coins: #E5B454;
+  --sq-dark-border: #344139;
+  --sq-dark-surface-subtle: #242E28;
+  --sq-dark-error: #FF8A80;
 
   /* Compatibility aliases for existing components, all resolve to the core tokens. */
   --sq-forest: var(--sq-accent);
@@ -37,7 +46,7 @@
   --sq-text-muted: var(--sq-muted);
   --sq-text-on-dark: var(--sq-accent-contrast);
   --sq-text-on-dark-muted: var(--sq-accent-contrast);
-  --sq-border-strong: #B9C7BF;
+  --sq-border-strong: color-mix(in srgb, var(--sq-muted) 35%, var(--sq-surface));
   --sq-font-display: 'Figtree', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --sq-font-body: 'Figtree', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --sq-radius-sm: 12px;
@@ -65,17 +74,17 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --sq-bg: #111613;
-  --sq-surface: #1A211D;
-  --sq-text: #EDF3EF;
-  --sq-muted: #A8B5AD;
-  --sq-accent: #5CC98E;
-  --sq-coins: #E5B454;
-  --sq-border: #344139;
-  --sq-surface-subtle: #242E28;
-  --sq-accent-contrast: #111613;
-  --sq-error: #FF8A80;
-  --sq-border-strong: #52645A;
+  --sq-bg: var(--sq-dark-bg);
+  --sq-surface: var(--sq-dark-surface);
+  --sq-text: var(--sq-dark-text);
+  --sq-muted: var(--sq-dark-muted);
+  --sq-accent: var(--sq-dark-accent);
+  --sq-coins: var(--sq-dark-coins);
+  --sq-border: var(--sq-dark-border);
+  --sq-surface-subtle: var(--sq-dark-surface-subtle);
+  --sq-accent-contrast: var(--sq-bg);
+  --sq-error: var(--sq-dark-error);
+  --sq-border-strong: color-mix(in srgb, var(--sq-muted) 45%, var(--sq-surface));
   --sq-shadow-card: 0 4px 18px rgba(0, 0, 0, .2);
   --sq-shadow-soft: 0 2px 10px rgba(0, 0, 0, .16);
   --sq-shadow-raised: 0 8px 24px rgba(0, 0, 0, .24);
@@ -84,16 +93,16 @@
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] {
     color-scheme: dark;
-    --sq-bg: #111613;
-    --sq-surface: #1A211D;
-    --sq-text: #EDF3EF;
-    --sq-muted: #A8B5AD;
-    --sq-accent: #5CC98E;
-    --sq-coins: #E5B454;
-    --sq-border: #344139;
-    --sq-surface-subtle: #242E28;
-    --sq-accent-contrast: #111613;
-    --sq-error: #FF8A80;
+    --sq-bg: var(--sq-dark-bg);
+    --sq-surface: var(--sq-dark-surface);
+    --sq-text: var(--sq-dark-text);
+    --sq-muted: var(--sq-dark-muted);
+    --sq-accent: var(--sq-dark-accent);
+    --sq-coins: var(--sq-dark-coins);
+    --sq-border: var(--sq-dark-border);
+    --sq-surface-subtle: var(--sq-dark-surface-subtle);
+    --sq-accent-contrast: var(--sq-dark-bg);
+    --sq-error: var(--sq-dark-error);
     --sq-border-strong: #52645A;
     --sq-shadow-card: 0 4px 18px rgba(0, 0, 0, .2);
     --sq-shadow-soft: 0 2px 10px rgba(0, 0, 0, .16);
@@ -137,7 +146,7 @@ button:not(:disabled) { cursor: pointer; }
   font-size: 14px;
   font-weight: 600;
   letter-spacing: normal;
-  text-transform: none;
+  text-transform: lowercase;
 }
 .sq-button-primary {
   border: 1px solid var(--sq-accent);
@@ -205,4 +214,3 @@ button:not(:disabled) { cursor: pointer; }
   border-color: var(--sq-border) !important;
 }
 .sq-grove-footer p, .sq-grove-footer h3, .sq-grove-footer span { color: inherit; }
-.sq-grove-vines { display: none !important; }
