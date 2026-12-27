@@ -514,3 +514,70 @@ button:not(:disabled) { cursor: pointer; }
 :root[data-theme="moonlit"] .sq-heat-2 { background: #6E8968; }
 :root[data-theme="moonlit"] .sq-heat-3 { background: #A0B88D; }
 :root[data-theme="moonlit"] .sq-heat-4 { background: #D5B66F; }
+
+
+
+/* The grove is a self-contained scene; default tokens preserve the original palette. */
+.sq-grove {
+  --grove-text: #183D30;
+  --grove-muted: #687665;
+  --grove-accent: #496B4C;
+  --grove-border: #AAB99B;
+  --grove-card: #E2E9D8;
+  --grove-button: #183D30;
+  --grove-button-hover: #365B43;
+  --grove-button-text: #F4F2E6;
+  --grove-button-shadow: #102A21;
+  border-color: #AAB99B;
+  background: #E9E8D8;
+}
+.sq-grove-world {
+  background: linear-gradient(180deg, #DCE8D5 0%, #C4D5B7 46%, #8FA77A 100%);
+}
+.sq-grove-art { filter: none; }
+.sq-grove-empty-card {
+  border-color: rgba(255,255,255,.5);
+  background: rgba(251,250,242,.9);
+  color: #183D30;
+}
+.sq-grove-footer {
+  border-color: #CBD5C0;
+  background: linear-gradient(145deg, #FBFAF2 0%, #EEF1E6 100%);
+  color: #183D30;
+}
+:root[data-theme="moonlit"] .sq-grove {
+  --grove-text: #F0EBDD;
+  --grove-muted: #C0C9BD;
+  --grove-accent: #B4C99D;
+  --grove-border: #46574A;
+  --grove-card: #2B3930;
+  --grove-button: #3A6048;
+  --grove-button-hover: #4A7357;
+  --grove-button-text: #F7F3E8;
+  --grove-button-shadow: #17251D;
+  border-color: #46574A;
+  background: #202A23;
+}
+:root[data-theme="moonlit"] .sq-grove-world {
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(83, 112, 83, .14), transparent 45%),
+    linear-gradient(180deg, #26362C 0%, #202E26 52%, #18241D 100%);
+}
+:root[data-theme="moonlit"] .sq-grove-art {
+  filter: brightness(.62) saturate(.64) contrast(1.1);
+}
+:root[data-theme="moonlit"] .sq-grove-footer {
+  border-color: #3D4B40;
+  background: linear-gradient(145deg, #242E27 0%, #1D2821 100%);
+}
+:root[data-theme="moonlit"] .sq-grove-empty-card {
+  border-color: #526456;
+  background: rgba(29, 41, 33, .96);
+  color: #F0EBDD;
+}
+:root[data-theme="moonlit"] .sq-grove-empty-card p,
+:root[data-theme="moonlit"] .sq-grove-footer p,
+:root[data-theme="moonlit"] .sq-grove-footer h3,
+:root[data-theme="moonlit"] .sq-grove-footer span {
+  color: inherit;
+}
