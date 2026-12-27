@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { CalendarDays, Check, Circle, Coins, Plus, Trash2, AlertCircle } from 'lucide-react';
 import { getLocalDateString, todosApi, walletApi } from '../services/api';
 
-const inputClass = 'min-w-0 rounded-xl border border-[#DCCBB3] bg-[#FFF9EF] px-3 py-2 text-sm text-[#4A2D36] outline-none focus:border-[#8A6652]';
+const inputClass = 'min-w-0 rounded-xl border border-[var(--sq-border)] bg-[var(--sq-surface)] px-3 py-2 text-sm text-[var(--sq-text)] outline-none focus:border-[var(--sq-coins)]';
 
 export default function TodoCoinPanel({ onBalanceChange }) {
   const [date, setDate] = useState(() => getLocalDateString());
@@ -95,12 +95,12 @@ export default function TodoCoinPanel({ onBalanceChange }) {
   const completed = todos.filter((todo) => todo.completed).length;
 
   return (
-    <section className="relative overflow-hidden rounded-[26px] border border-[#D8C7AF] bg-[linear-gradient(145deg,#FBF5E9_0%,#F0E4D2_100%)] p-4 shadow-[0_12px_32px_-22px_rgba(68,43,33,.4)] sm:p-5">
+    <section className="relative overflow-hidden rounded-[26px] border border-[var(--sq-border)] bg-[var(--sq-surface)] p-4 shadow-[0_12px_32px_-22px_rgba(68,43,33,.4)] sm:p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-[10px] font-bold tracking-[.18em] text-[#75815D]">SMALL STEPS, REAL PROGRESS</p>
-          <h2 className="mt-1 font-display text-xl font-bold text-[#4A2D36]">One-time tasks</h2>
-          <p className="mt-0.5 text-xs text-[#806B57]">{completed} of {todos.length} completed · +15 coins per task</p>
+          <p className="text-[10px] font-bold tracking-[.18em] text-[var(--sq-accent)]">SMALL STEPS, REAL PROGRESS</p>
+          <h2 className="mt-1 font-display text-xl font-bold text-[var(--sq-text)]">One-time tasks</h2>
+          <p className="mt-0.5 text-xs text-[var(--sq-muted)]">{completed} of {todos.length} completed · +15 coins per task</p>
         </div>
         <div className="inline-flex items-center gap-2 rounded-full border border-[var(--sq-gold)]/50 bg-[var(--sq-gold-soft)] px-3 py-2 text-sm font-bold text-[var(--sq-burgundy)]">
           <Coins size={17} className="text-[var(--sq-gold)]" /> {balance.toLocaleString()} coins
@@ -117,7 +117,7 @@ export default function TodoCoinPanel({ onBalanceChange }) {
 
       {error && <div role="alert" className="mb-3 flex items-center gap-2 rounded-xl border border-[var(--sq-error)]/30 bg-[var(--sq-blush)]/35 px-3 py-2 text-xs font-medium text-[var(--sq-error)]"><AlertCircle size={15} />{error}</div>}
 
-      <div className="mb-2 flex items-center justify-between text-xs font-semibold text-[var(--sq-text-muted)]">
+      <div className="mb-2 flex items-center justify-between text-xs font-semibold text-[var(--sq-muted)]">
         <span className="inline-flex items-center gap-1.5"><CalendarDays size={14} /> {isToday ? "Today's tasks" : 'Tasks for selected date'}</span>
         {!isToday && <span>Completion available on the due date</span>}
       </div>
@@ -125,20 +125,20 @@ export default function TodoCoinPanel({ onBalanceChange }) {
       {loading ? (
         <div className="h-16 animate-pulse rounded-2xl bg-[var(--sq-ivory)]" />
       ) : todos.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[var(--sq-border-strong)] bg-[#FFF9EF]/65 px-4 py-7 text-center">
+        <div className="rounded-2xl border border-dashed border-[var(--sq-border-strong)] bg-[var(--sq-surface)]/65 px-4 py-7 text-center">
           <p className="font-display text-sm font-bold text-[var(--sq-burgundy)]">Nothing on your list yet.</p>
-          <p className="mt-1 text-xs text-[var(--sq-text-muted)]">Add a task and earn coins when you complete it.</p>
+          <p className="mt-1 text-xs text-[var(--sq-muted)]">Add a task and earn coins when you complete it.</p>
         </div>
       ) : (
         <ul className="space-y-2">
           {todos.map((todo) => (
-            <li key={todo.id} className="flex items-center gap-3 rounded-2xl border border-[var(--sq-border)] bg-[#FFF9EF]/75 p-3">
+            <li key={todo.id} className="flex items-center gap-3 rounded-2xl border border-[var(--sq-border)] bg-[var(--sq-surface)]/75 p-3">
               <button type="button" onClick={() => toggleTodo(todo)} disabled={!isToday || busyId === todo.id} aria-label={todo.completed ? 'Task completed' : 'Complete task for 15 coins'} className="shrink-0 text-[var(--sq-burgundy)] disabled:cursor-not-allowed disabled:opacity-60">
                 {todo.completed ? <Check size={19} className="rounded-full bg-[var(--sq-burgundy)] p-0.5 text-white" /> : <Circle size={19} />}
               </button>
               <span className={'min-w-0 flex-1 text-sm font-medium ' + (todo.completed ? 'text-[var(--sq-text-muted)] line-through' : 'text-[var(--sq-text)]')}>{todo.title}</span>
               {todo.completed && <span className="text-[10px] font-bold text-[var(--sq-sage)]">DONE</span>}
-              <button type="button" onClick={() => removeTodo(todo.id)} disabled={busyId === todo.id} aria-label="Delete task" className="rounded-lg p-1.5 text-[var(--sq-text-muted)] transition hover:bg-[var(--sq-blush)]/50 hover:text-[var(--sq-error)] disabled:opacity-50"><Trash2 size={15} /></button>
+              <button type="button" onClick={() => removeTodo(todo.id)} disabled={busyId === todo.id} aria-label="Delete task" className="rounded-lg p-1.5 text-[var(--sq-muted)] transition hover:bg-[var(--sq-blush)]/50 hover:text-[var(--sq-error)] disabled:opacity-50"><Trash2 size={15} /></button>
             </li>
           ))}
         </ul>

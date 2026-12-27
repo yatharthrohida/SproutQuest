@@ -10,25 +10,25 @@ function CherryBlossomPreview() {
       role="img"
       aria-label="Cherry Blossom unlock illustration"
     >
-      <circle cx="48" cy="48" r="44" fill="#F4E3E5" />
+      <circle cx="48" cy="48" r="44" fill="var(--sq-accent)" />
       {/* Terracotta Pot */}
-      <path d="M32 68 L64 68 L59 82 L37 82 Z" fill="#B87962" />
-      <rect x="29" y="64" width="38" height="6" rx="3" fill="#CC8B74" />
+      <path d="M32 68 L64 68 L59 82 L37 82 Z" fill="var(--sq-muted)" />
+      <rect x="29" y="64" width="38" height="6" rx="3" fill="var(--sq-coins)" />
       {/* Trunk */}
       <path
         d="M48 64 C48 52 46 44 41 36 M47 50 C52 44 56 40 60 36"
-        stroke="#5B2B35"
+        stroke="var(--sq-muted)"
         strokeWidth="4"
         strokeLinecap="round"
         fill="none"
       />
       {/* Burgundy & Dusty Rose Blossoms */}
-      <circle cx="40" cy="34" r="12" fill="#7D304A" />
-      <circle cx="56" cy="36" r="10" fill="#C58A98" />
-      <circle cx="48" cy="26" r="11" fill="#A95872" />
-      <circle cx="42" cy="28" r="3" fill="#FFFCF8" opacity="0.75" />
-      <circle cx="55" cy="33" r="2.5" fill="#E8C7CB" opacity="0.85" />
-      <circle cx="48" cy="24" r="2.4" fill="#C39A55" opacity="0.85" />
+      <circle cx="40" cy="34" r="12" fill="var(--sq-accent)" />
+      <circle cx="56" cy="36" r="10" fill="var(--sq-muted)" />
+      <circle cx="48" cy="26" r="11" fill="var(--sq-accent)" />
+      <circle cx="42" cy="28" r="3" fill="var(--sq-surface)" opacity="0.75" />
+      <circle cx="55" cy="33" r="2.5" fill="var(--sq-surface-subtle)" opacity="0.85" />
+      <circle cx="48" cy="24" r="2.4" fill="var(--sq-coins)" opacity="0.85" />
     </svg>
   );
 }
@@ -40,7 +40,7 @@ export default function PlantUnlockCard({ streakDays = NEXT_PLANT_UNLOCK.current
   return (
     <section
       aria-label="Next Plant Unlock"
-      className="relative overflow-hidden rounded-[24px] border border-[#D8C7AF] bg-[linear-gradient(145deg,#FBF4E8_0%,#EFE1CE_100%)] p-4 shadow-[0_12px_32px_-22px_rgba(68,43,33,.4)] sm:p-5"
+      className="relative overflow-hidden rounded-[24px] border border-[var(--sq-border)] bg-[var(--sq-surface)] p-4 shadow-[0_12px_32px_-22px_rgba(68,43,33,.4)] sm:p-5"
     >
       <div className="flex items-center gap-4">
         <CherryBlossomPreview />
@@ -54,7 +54,7 @@ export default function PlantUnlockCard({ streakDays = NEXT_PLANT_UNLOCK.current
           <h2 className="font-display font-bold text-lg text-[var(--sq-burgundy)] leading-tight">
             {name}
           </h2>
-          <p className="text-xs sm:text-sm text-[var(--sq-text-muted)] font-medium mt-0.5">
+          <p className="text-xs sm:text-sm text-[var(--sq-muted)] font-medium mt-0.5">
             {requirementText}
           </p>
         </div>
@@ -65,7 +65,7 @@ export default function PlantUnlockCard({ streakDays = NEXT_PLANT_UNLOCK.current
           <span className="text-[var(--sq-burgundy)]">
             {streakDays} / {targetStreak} days
           </span>
-          <span className="text-[var(--sq-text-muted)]">
+          <span className="text-[var(--sq-muted)]">
             {remaining === 0 ? 'Ready to unlock!' : `${remaining} days to go`}
           </span>
         </div>
