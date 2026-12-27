@@ -36,10 +36,13 @@ export async function awardCoins(client, userId, sourceType, sourceKey, amount) 
      ON CONFLICT (user_id, source_type, source_key) DO NOTHING RETURNING id`,
     [userId, sourceType, sourceKey, allowedAmount]
   );
-  if (!result.rowCount) return 0;
+  if (!result.rowCount) return { amount: 0, limitReached: false };
 
   await client.query('UPDATE users SET coin_balance = coin_balance + $2 WHERE id = $1', [userId, allowedAmount]);
-  return allowedAmount;
+  return {
+    amount: allowedAmount,
+    limitReached: earnedInWindow + allowedAmount >= ROLLING_COIN_CAP,
+  };
 }
 
 export async function getWallet(userId) {
