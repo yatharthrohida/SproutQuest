@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Plus, Check, Pencil, Trash2, X, RefreshCw, Sprout, Leaf, AlertCircle } from 'lucide-react';
 import PageLayout from '../components/PageLayout';
+import Button from '../components/Button';
+import Card from '../components/Card';
+import Input from '../components/Input';
 import { getLocalDateString, habitsApi } from '../services/api';
-
-const inputClass = 'sq-input min-w-0 w-full px-4 py-3 text-sm placeholder:text-[var(--sq-text-muted)]/70';
-const primaryButton = 'inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--sq-text)] px-5 py-3 text-sm font-bold text-[var(--sq-accent-contrast)] shadow-[0_5px_0_var(--sq-accent)] transition hover:-translate-y-0.5 hover:bg-[var(--sq-accent)] disabled:cursor-wait disabled:opacity-60';
 
 export default function Habits() {
   const [habits, setHabits] = useState([]);
@@ -31,7 +31,9 @@ export default function Habits() {
     }
   }, [today]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const addHabit = async (event) => {
     event.preventDefault();
@@ -93,7 +95,7 @@ export default function Habits() {
   };
 
   const deleteHabit = async (habit) => {
-    if (!window.confirm(`Remove "${habit.title}" from your active habits?`)) return;
+    if (!window.confirm('Remove "' + habit.title + '" from your active habits?')) return;
     setBusyId(habit.id);
     setError('');
     try {
@@ -107,80 +109,185 @@ export default function Habits() {
   };
 
   const completedCount = habits.filter((habit) => habit.completed).length;
-  const completionPercent = habits.length ? Math.round((completedCount / habits.length) * 100) : 0;
+  const completionPercent = habits.length
+    ? Math.round((completedCount / habits.length) * 100)
+    : 0;
 
   return (
     <PageLayout
-      eyebrow="GROW AT YOUR OWN PACE"
-      title="Your daily rituals"
-      description="Small promises, kept consistently. Plant a new habit, tend it each day, and watch your woodland grow."
+      eyebrow="Build your routine"
+      title="Habits"
+      description="Keep the promises that matter to you. Add a habit, set a realistic target, and track it day by day."
     >
-      <section className="relative overflow-hidden rounded-[28px] border border-[var(--sq-border)] bg-[var(--sq-surface)] p-5 text-[var(--sq-accent-contrast)] shadow-[0_22px_48px_-30px_rgba(16,42,33,.65)] sm:p-7">
-        <div className="pointer-events-none absolute -right-8 -top-16 h-48 w-48 rounded-full border border-[var(--sq-surface-subtle)]/20" />
-        <div className="relative grid gap-5 lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] lg:items-center">
-          <div>
-            <p className="text-[10px] font-extrabold tracking-[.2em] text-[var(--sq-coins)]">A ROUTINE TAKES ROOT</p>
-            <h2 className="mt-2 font-display text-2xl font-semibold sm:text-3xl">Plant a new habit</h2>
-            <p className="mt-2 max-w-md text-sm leading-6 text-[var(--sq-surface-subtle)]">Choose something small enough to repeat. Your progress becomes part of the grove.</p>
-          </div>
-          <form onSubmit={addHabit} className="grid gap-2.5 rounded-2xl border border-white/15 bg-[var(--sq-accent)]/35 p-3 sm:grid-cols-[1fr_1fr_auto] sm:p-4">
-            <label className="sr-only" htmlFor="new-habit-title">Habit name</label>
-            <input id="new-habit-title" className="w-full rounded-xl border border-white/15 bg-[var(--sq-surface)] px-3.5 py-3 text-sm text-[var(--sq-text)] outline-none placeholder:text-[var(--sq-muted)] focus:border-[var(--sq-coins)] focus:ring-2 focus:ring-[var(--sq-coins)]/25" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Habit name" maxLength={80} required />
-            <label className="sr-only" htmlFor="new-habit-target">Daily target</label>
-            <input id="new-habit-target" className="w-full rounded-xl border border-white/15 bg-[var(--sq-surface)] px-3.5 py-3 text-sm text-[var(--sq-text)] outline-none placeholder:text-[var(--sq-muted)] focus:border-[var(--sq-coins)] focus:ring-2 focus:ring-[var(--sq-coins)]/25" value={target} onChange={(event) => setTarget(event.target.value)} placeholder="Daily target" maxLength={80} required />
-            <button type="submit" disabled={saving} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--sq-coins)] px-4 py-3 text-sm font-extrabold text-[var(--sq-text)] transition hover:bg-[var(--sq-coins)] disabled:opacity-60">
-              <Plus size={16} />{saving ? 'Planting…' : 'Plant habit'}
-            </button>
-          </form>
+      <Card padding="lg">
+        <div className="mb-5">
+          <h2 className="font-display text-xl font-bold text-[var(--sq-text)]">Add a habit</h2>
+          <p className="mt-1 text-sm text-[var(--sq-muted)]">Start small. You can edit the name or target whenever you need.</p>
         </div>
-      </section>
+        <form onSubmit={addHabit} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+          <Input
+            id="new-habit-title"
+            label="Habit name"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            placeholder="e.g. Read a few pages"
+            maxLength={80}
+            required
+          />
+          <Input
+            id="new-habit-target"
+            label="Daily target"
+            value={target}
+            onChange={(event) => setTarget(event.target.value)}
+            placeholder="e.g. 10 pages"
+            maxLength={80}
+            required
+          />
+          <Button type="submit" disabled={saving} className="w-full sm:w-auto">
+            <Plus size={16} aria-hidden="true" />
+            {saving ? 'Adding…' : 'Add habit'}
+          </Button>
+        </form>
+      </Card>
 
-      {error && <div role="alert" className="flex items-start gap-2 rounded-2xl border border-[var(--sq-error)]/25 bg-[var(--sq-surface)] px-4 py-3 text-sm font-medium text-[var(--sq-error)]"><AlertCircle size={17} className="mt-0.5 shrink-0" />{error}</div>}
+      {error && (
+        <Card padding="sm" className="flex flex-wrap items-center justify-between gap-3 border-[var(--sq-error)]/35">
+          <p role="alert" className="flex items-start gap-2 text-sm text-[var(--sq-error)]">
+            <AlertCircle size={17} className="mt-0.5 shrink-0" aria-hidden="true" />
+            {error}
+          </p>
+          <Button variant="secondary" size="sm" onClick={load}>Try again</Button>
+        </Card>
+      )}
 
-      <section className="overflow-hidden rounded-[28px] border border-[var(--sq-border)] bg-[var(--sq-surface)] p-4 shadow-[0_18px_42px_-28px_rgba(24,61,48,.35)] sm:p-6">
+      <Card padding="lg">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-[10px] font-extrabold tracking-[.18em] text-[var(--sq-accent)]">YOUR GROWING ROUTINE</p>
-            <h2 className="mt-1 font-display text-2xl font-semibold text-[var(--sq-text)]">Today’s rituals</h2>
-            <p className="mt-1 text-xs text-[var(--sq-muted)]">{completedCount} of {habits.length} habits tended today</p>
+            <h2 className="font-display text-xl font-bold text-[var(--sq-text)]">Your habits</h2>
+            <p className="mt-1 text-sm text-[var(--sq-muted)]">
+              {completedCount} of {habits.length} completed today
+            </p>
           </div>
           <div className="flex items-center gap-3">
-            <div className="hidden text-right sm:block"><p className="font-display text-2xl font-semibold text-[var(--sq-text)]">{completionPercent}%</p><p className="text-[10px] font-bold uppercase tracking-wider text-[var(--sq-muted)]">Complete</p></div>
-            <button type="button" onClick={load} disabled={loading} aria-label="Refresh habits" className="rounded-xl border border-[var(--sq-border)] bg-[var(--sq-surface)] p-2.5 text-[var(--sq-accent)] transition hover:bg-[var(--sq-surface-subtle)] disabled:opacity-50"><RefreshCw size={16} className={loading ? 'animate-spin' : ''} /></button>
+            <span className="text-sm font-semibold tabular-nums text-[var(--sq-text)]">{completionPercent}%</span>
+            <Button variant="secondary" size="sm" onClick={load} disabled={loading}>
+              <RefreshCw size={15} className={loading ? 'animate-spin' : ''} aria-hidden="true" />
+              Refresh
+            </Button>
           </div>
         </div>
-        <div className="mb-5 h-2 overflow-hidden rounded-full bg-[var(--sq-surface-subtle)]"><div className="h-full rounded-full bg-[var(--sq-accent)] from-[var(--sq-accent)] to-[var(--sq-accent)] transition-all duration-500" style={{ width: `${completionPercent}%` }} /></div>
+
+        <div
+          className="mb-5 h-2 overflow-hidden rounded-full bg-[var(--sq-surface-subtle)]"
+          role="progressbar"
+          aria-label="Today's habit completion"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={completionPercent}
+        >
+          <div
+            className="h-full rounded-full bg-[var(--sq-accent)] transition-[width] duration-300"
+            style={{ width: completionPercent + '%' }}
+          />
+        </div>
 
         {loading ? (
-          <div className="space-y-3" aria-busy="true" aria-label="Loading habits">{[0, 1, 2].map((item) => <div key={item} className="h-[76px] animate-pulse rounded-2xl border border-[var(--sq-border)] bg-[var(--sq-bg)]" />)}</div>
+          <div className="rounded-xl border border-[var(--sq-border)] bg-[var(--sq-surface-subtle)] px-4 py-10 text-center" aria-busy="true" aria-live="polite">
+            <p className="text-sm text-[var(--sq-muted)]">Loading your habits…</p>
+          </div>
         ) : habits.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[var(--sq-accent)] bg-[var(--sq-surface)]/70 px-5 py-12 text-center">
-            <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[var(--sq-surface-subtle)] text-[var(--sq-accent)]"><Sprout size={27} /></div>
-            <h3 className="mt-4 font-display text-xl font-semibold text-[var(--sq-text)]">A fresh patch of earth</h3>
-            <p className="mx-auto mt-1 max-w-sm text-sm text-[var(--sq-muted)]">Your first habit is the beginning of your woodland. Add one above to get started.</p>
+          <div className="rounded-xl border border-dashed border-[var(--sq-border-strong)] px-5 py-12 text-center">
+            <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-[var(--sq-surface-subtle)] text-[var(--sq-accent)]">
+              <Sprout size={24} aria-hidden="true" />
+            </span>
+            <h3 className="mt-4 font-display text-lg font-bold text-[var(--sq-text)]">A fresh start</h3>
+            <p className="mx-auto mt-1 max-w-sm text-sm leading-6 text-[var(--sq-muted)]">
+              You have no habits yet. Add your first one above and it will appear here each day.
+            </p>
           </div>
         ) : (
           <div className="space-y-2.5">
             {habits.map((habit) => (
-              <article key={habit.id} className={`rounded-2xl border p-3 transition-colors sm:p-4 ${habit.completed ? 'border-[var(--sq-surface-subtle)] bg-[var(--sq-surface-subtle)]/65' : 'border-[var(--sq-border)] bg-[var(--sq-surface)] hover:border-[var(--sq-accent)]'} ${busyId === habit.id ? 'opacity-65' : ''}`}>
+              <article
+                key={habit.id}
+                className={[
+                  'rounded-xl border p-3 transition-colors sm:p-4',
+                  habit.completed
+                    ? 'border-[var(--sq-border)] bg-[var(--sq-surface-subtle)]'
+                    : 'border-[var(--sq-border)] bg-[var(--sq-surface)]',
+                  busyId === habit.id ? 'opacity-60' : '',
+                ].join(' ')}
+              >
                 {editing?.id === habit.id ? (
-                  <form onSubmit={saveEdit} className="grid gap-2 sm:grid-cols-[1fr_1fr_auto_auto]">
-                    <input className={inputClass} value={editing.title} onChange={(event) => setEditing({ ...editing, title: event.target.value })} aria-label="Edit habit name" required />
-                    <input className={inputClass} value={editing.target} onChange={(event) => setEditing({ ...editing, target: event.target.value })} aria-label="Edit daily target" required />
-                    <button type="submit" disabled={busyId === habit.id} className={primaryButton}><Check size={16} />Save</button>
-                    <button type="button" onClick={() => setEditing(null)} className="rounded-xl border border-[var(--sq-border)] px-4 py-3 text-[var(--sq-accent)] hover:bg-[var(--sq-surface-subtle)]" aria-label="Cancel edit"><X size={16} /></button>
+                  <form onSubmit={saveEdit} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end">
+                    <Input
+                      label="Habit name"
+                      value={editing.title}
+                      onChange={(event) => setEditing({ ...editing, title: event.target.value })}
+                      required
+                    />
+                    <Input
+                      label="Daily target"
+                      value={editing.target}
+                      onChange={(event) => setEditing({ ...editing, target: event.target.value })}
+                      required
+                    />
+                    <Button type="submit" disabled={busyId === habit.id}>
+                      <Check size={16} aria-hidden="true" />
+                      Save
+                    </Button>
+                    <Button type="button" variant="secondary" onClick={() => setEditing(null)} aria-label="Cancel edit">
+                      <X size={16} aria-hidden="true" />
+                      Cancel
+                    </Button>
                   </form>
                 ) : (
                   <div className="flex flex-wrap items-center gap-3">
-                    <button type="button" onClick={() => toggleHabit(habit)} disabled={busyId === habit.id} aria-pressed={habit.completed} aria-label={habit.completed ? `Undo ${habit.title}` : `Complete ${habit.title}`} className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl border transition ${habit.completed ? 'border-[var(--sq-accent)] bg-[var(--sq-text)] text-[var(--sq-accent-contrast)]' : 'border-[var(--sq-border)] bg-[var(--sq-surface-subtle)] text-[var(--sq-accent)] hover:border-[var(--sq-accent)] hover:bg-[var(--sq-surface-subtle)]'}`}><Check size={19} strokeWidth={2.8} /></button>
+                    <Button
+                      variant={habit.completed ? 'primary' : 'secondary'}
+                      onClick={() => toggleHabit(habit)}
+                      disabled={busyId === habit.id}
+                      aria-pressed={habit.completed}
+                      aria-label={habit.completed ? 'Undo ' + habit.title : 'Complete ' + habit.title}
+                      className="min-h-11 min-w-11 px-2"
+                    >
+                      <Check size={18} strokeWidth={2.8} aria-hidden="true" />
+                    </Button>
                     <div className="min-w-0 flex-1">
-                      <h3 className={`truncate text-sm font-bold sm:text-base ${habit.completed ? 'text-[var(--sq-muted)] line-through decoration-[var(--sq-accent)]' : 'text-[var(--sq-text)]'}`}>{habit.title}</h3>
-                      <p className="mt-0.5 text-xs text-[var(--sq-muted)]">{habit.target} <span className="mx-1 text-[var(--sq-accent)]">·</span> +{habit.growthPoints} growth points</p>
+                      <h3 className={[
+                        'truncate text-sm font-semibold sm:text-base',
+                        habit.completed ? 'text-[var(--sq-muted)] line-through' : 'text-[var(--sq-text)]',
+                      ].join(' ')}>
+                        {habit.title}
+                      </h3>
+                      <p className="mt-0.5 text-sm text-[var(--sq-muted)]">
+                        {habit.target} · +{habit.growthPoints} growth points
+                      </p>
                     </div>
-                    <span className={`rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider ${habit.completed ? 'bg-[var(--sq-accent)]/10 text-[var(--sq-accent)]' : 'bg-[var(--sq-surface-subtle)] text-[var(--sq-muted)]'}`}>{habit.completed ? 'Tended' : 'Waiting'}</span>
+                    <span className="rounded-lg bg-[var(--sq-surface-subtle)] px-2.5 py-1 text-sm font-medium text-[var(--sq-muted)]">
+                      {habit.completed ? 'Completed' : 'Not completed'}
+                    </span>
                     <div className="flex items-center gap-1">
-                      <button type="button" onClick={() => setEditing({ id: habit.id, title: habit.title, target: habit.target })} disabled={busyId === habit.id} aria-label={`Edit ${habit.title}`} className="rounded-lg p-2 text-[var(--sq-muted)] transition hover:bg-[var(--sq-surface-subtle)] hover:text-[var(--sq-text)]"><Pencil size={15} /></button>
-                      <button type="button" onClick={() => deleteHabit(habit)} disabled={busyId === habit.id} aria-label={`Delete ${habit.title}`} className="rounded-lg p-2 text-[var(--sq-accent)] transition hover:bg-[var(--sq-accent)] hover:text-[var(--sq-error)]"><Trash2 size={15} /></button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setEditing({ id: habit.id, title: habit.title, target: habit.target })}
+                        disabled={busyId === habit.id}
+                        aria-label={'Edit ' + habit.title}
+                        className="min-h-11 min-w-11 px-2"
+                      >
+                        <Pencil size={16} aria-hidden="true" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => deleteHabit(habit)}
+                        disabled={busyId === habit.id}
+                        aria-label={'Delete ' + habit.title}
+                        className="min-h-11 min-w-11 px-2 text-[var(--sq-error)] hover:text-[var(--sq-error)]"
+                      >
+                        <Trash2 size={16} aria-hidden="true" />
+                      </Button>
                     </div>
                   </div>
                 )}
@@ -188,8 +295,14 @@ export default function Habits() {
             ))}
           </div>
         )}
-        {!loading && habits.length > 0 && completionPercent === 100 && <p className="mt-5 flex items-center gap-2 border-t border-[var(--sq-border)] pt-4 text-xs font-bold text-[var(--sq-accent)]"><Leaf size={15} className="text-[var(--sq-coins)]" />Every ritual tended. Your woodland is thriving.</p>}
-      </section>
+
+        {!loading && habits.length > 0 && completionPercent === 100 && (
+          <p className="mt-5 flex items-center gap-2 border-t border-[var(--sq-border)] pt-4 text-sm font-semibold text-[var(--sq-accent)]">
+            <Leaf size={16} aria-hidden="true" />
+            All habits completed for today.
+          </p>
+        )}
+      </Card>
     </PageLayout>
   );
 }
