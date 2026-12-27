@@ -111,11 +111,6 @@ export default function CustomGarden({ growthPoints = 0 }) {
           <path d="M-40 345C150 260 230 370 390 290S630 190 740 275S900 340 1040 210" fill="none" stroke="var(--sq-accent)" strokeWidth="104" opacity=".45"/>
           <path d="M-40 337C150 252 230 362 390 282S630 182 740 267S900 332 1040 202" fill="none" stroke="var(--sq-surface-subtle)" strokeWidth="78" opacity=".9"/>
           <path d="M-40 337C150 252 230 362 390 282S630 182 740 267S900 332 1040 202" fill="none" stroke="var(--sq-surface-subtle)" strokeWidth="2" strokeDasharray="3 13" opacity=".5"/>
-          <g fill="none" strokeLinecap="round">
-            <path d="M0 38C110 80 58 126 145 145S205 205 145 245M1000 22C900 72 948 120 860 145S805 205 865 248" stroke="var(--sq-accent)" strokeWidth="11"/>
-            <path d="M0 38C110 80 58 126 145 145S205 205 145 245M1000 22C900 72 948 120 860 145S805 205 865 248" stroke="var(--sq-surface-subtle)" strokeWidth="3"/>
-            <path d="M145 145Q260 110 310 185T450 210M865 145Q750 110 690 185T550 210" stroke="var(--sq-accent)" strokeWidth="5"/>
-          </g>
           <g fill="var(--sq-accent)" stroke="var(--sq-accent)" strokeWidth="2">
             <path d="M45 70q-45-42-52-7q21 33 52 7M95 112q43-41 51-7q-21 33-51 7M148 177q-42-35-48-2q23 29 48 2M950 70q45-42 52-7q-21 33-52 7M905 112q-43-41-51-7q21 33 51 7M852 177q42-35 48-2q-23 29-48 2"/>
           </g>
