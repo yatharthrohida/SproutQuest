@@ -516,36 +516,34 @@ button:not(:disabled) { cursor: pointer; }
 :root[data-theme="moonlit"] .sq-heat-4 { background: #D5B66F; }
 
 
-/* The grove is a self-contained scene: theme its world and footer at the source. */
+
+/* The grove is a self-contained scene; default tokens preserve the original palette. */
 .sq-grove {
-  --grove-text: #F0EBDD;
-  --grove-muted: #B9C3B5;
-  --grove-accent: #AFC39A;
-  --grove-border: #46574A;
-  --grove-card: #29372E;
-  --grove-button: #365541;
-  --grove-button-hover: #456B50;
-  --grove-button-text: #F7F3E8;
-  --grove-button-shadow: #1B2A22;
-  border-color: #46574A;
-  background: #202A23;
+  --grove-text: #183D30;
+  --grove-muted: #687665;
+  --grove-accent: #496B4C;
+  --grove-border: #AAB99B;
+  --grove-card: #E2E9D8;
+  --grove-button: #183D30;
+  --grove-button-hover: #365B43;
+  --grove-button-text: #F4F2E6;
+  --grove-button-shadow: #102A21;
+  border-color: #AAB99B;
+  background: #E9E8D8;
 }
 .sq-grove-world {
-  background: linear-gradient(180deg, #26382D 0%, #243329 48%, #1B2922 100%);
+  background: linear-gradient(180deg, #DCE8D5 0%, #C4D5B7 46%, #8FA77A 100%);
 }
-.sq-grove-art {
-  filter: brightness(.72) saturate(.76) contrast(1.08);
-}
+.sq-grove-art { filter: none; }
 .sq-grove-empty-card {
-  border-color: #526456;
-  background: rgba(31, 43, 35, .94);
-  color: #F0EBDD;
+  border-color: rgba(255,255,255,.5);
+  background: rgba(251,250,242,.9);
+  color: #183D30;
 }
-.sq-grove-empty-card svg { color: #AFC39A; }
 .sq-grove-footer {
-  border-color: #46574A;
-  background: linear-gradient(145deg, #252F29 0%, #202A23 100%);
-  color: #F0EBDD;
+  border-color: #CBD5C0;
+  background: linear-gradient(145deg, #FBFAF2 0%, #EEF1E6 100%);
+  color: #183D30;
 }
 :root[data-theme="moonlit"] .sq-grove {
   --grove-text: #F0EBDD;
