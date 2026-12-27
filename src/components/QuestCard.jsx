@@ -45,11 +45,11 @@ export default function QuestCard({ habit, onToggle, onEdit, onDelete, isBusy = 
   if (isEditing) {
     return (
       <form onSubmit={handleSaveEdit} className="rounded-lg border border-[var(--sq-border)] bg-[var(--sq-surface)] p-2.5">
-        <input type="text" value={editTitle} onChange={(event) => setEditTitle(event.target.value)} placeholder="Habit name" maxLength={120} aria-label="Habit name" className="min-h-10 w-full rounded-lg border border-[var(--sq-border)] bg-[var(--sq-bg)] px-3 text-sm text-[var(--sq-text)] outline-none focus:border-[var(--sq-accent)]" autoFocus />
+        <input type="text" value={editTitle} onChange={(event) => setEditTitle(event.target.value)} placeholder="Habit name" maxLength={120} aria-label="Habit name" className="min-h-11 w-full rounded-lg border border-[var(--sq-border)] bg-[var(--sq-bg)] px-3 text-sm text-[var(--sq-text)] outline-none focus:border-[var(--sq-accent)]" autoFocus />
         <div className="mt-2 flex gap-2">
-          <input type="text" value={editTarget} onChange={(event) => setEditTarget(event.target.value)} placeholder="Target" maxLength={100} aria-label="Habit target" className="min-h-10 min-w-0 flex-1 rounded-lg border border-[var(--sq-border)] bg-[var(--sq-bg)] px-3 text-sm text-[var(--sq-text)] outline-none focus:border-[var(--sq-accent)]" />
-          <button type="submit" disabled={isBusy} className="min-h-10 rounded-lg bg-[var(--sq-accent)] px-3 text-sm font-semibold text-[var(--sq-accent-contrast)] disabled:opacity-60">Save</button>
-          <button type="button" onClick={() => setIsEditing(false)} aria-label="Cancel edit" className="grid min-h-10 min-w-10 place-items-center rounded-lg bg-[var(--sq-surface-subtle)] text-[var(--sq-text)]"><X size={16} /></button>
+          <input type="text" value={editTarget} onChange={(event) => setEditTarget(event.target.value)} placeholder="Target" maxLength={100} aria-label="Habit target" className="min-h-11 min-w-0 flex-1 rounded-lg border border-[var(--sq-border)] bg-[var(--sq-bg)] px-3 text-sm text-[var(--sq-text)] outline-none focus:border-[var(--sq-accent)]" />
+          <button type="submit" disabled={isBusy} className="min-h-11 rounded-lg bg-[var(--sq-accent)] px-3 text-sm font-semibold text-[var(--sq-accent-contrast)] disabled:opacity-60">Save</button>
+          <button type="button" onClick={() => setIsEditing(false)} aria-label="Cancel edit" className="grid min-h-11 min-w-11 place-items-center rounded-lg bg-[var(--sq-surface-subtle)] text-[var(--sq-text)]"><X size={16} /></button>
         </div>
         {editError && <p className="mt-1.5 text-sm text-[var(--sq-error)]" role="alert">{editError}</p>}
       </form>
@@ -71,8 +71,8 @@ export default function QuestCard({ habit, onToggle, onEdit, onDelete, isBusy = 
         </span>
       </button>
 
-      {onEdit && <button type="button" onClick={handleOpenEdit} disabled={isBusy} aria-label={\`Edit ${habit.title}\`} title="Edit habit" className="grid min-h-10 min-w-10 place-items-center rounded-lg text-[var(--sq-muted)] hover:bg-[var(--sq-surface-subtle)] hover:text-[var(--sq-accent)] disabled:opacity-50"><Pencil size={15} /></button>}
-      {onDelete && <button type="button" onClick={() => onDelete(habit.id)} disabled={isBusy} aria-label={\`Delete ${habit.title}\`} title="Delete habit" className="grid min-h-10 min-w-10 place-items-center rounded-lg text-[var(--sq-muted)] hover:bg-[var(--sq-surface-subtle)] hover:text-[var(--sq-error)] disabled:opacity-50"><Trash2 size={15} /></button>}
+      {onEdit && <button type="button" onClick={handleOpenEdit} disabled={isBusy} aria-label={\`Edit ${habit.title}\`} title="Edit habit" className="grid min-h-11 min-w-11 place-items-center rounded-lg text-[var(--sq-muted)] hover:bg-[var(--sq-surface-subtle)] hover:text-[var(--sq-accent)] disabled:opacity-50"><Pencil size={15} /></button>}
+      {onDelete && <button type="button" onClick={() => onDelete(habit.id)} disabled={isBusy} aria-label={\`Delete ${habit.title}\`} title="Delete habit" className="grid min-h-11 min-w-11 place-items-center rounded-lg text-[var(--sq-muted)] hover:bg-[var(--sq-surface-subtle)] hover:text-[var(--sq-error)] disabled:opacity-50"><Trash2 size={15} /></button>}
       {!compact && <span className="hidden rounded-full bg-[var(--sq-gold-soft)] px-2 py-1 text-sm font-semibold text-[var(--sq-coins)] sm:inline-flex">+{habit.growthPoints}</span>}
       <button type="button" onClick={() => onToggle(habit.id)} disabled={isBusy} aria-label={habit.completed ? \`Undo completion for ${habit.title}\` : \`Mark ${habit.title} complete\`} className={\`grid min-h-11 min-w-11 shrink-0 place-items-center rounded-lg border transition-colors disabled:cursor-wait ${habit.completed ? 'border-[var(--sq-accent)] bg-[var(--sq-accent)] text-[var(--sq-accent-contrast)]' : 'border-[var(--sq-border)] bg-[var(--sq-surface)] text-transparent hover:border-[var(--sq-accent)]'}\`}>
         {habit.completed && <Check size={17} strokeWidth={3} />}
