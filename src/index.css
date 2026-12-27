@@ -581,3 +581,51 @@ button:not(:disabled) { cursor: pointer; }
 :root[data-theme="moonlit"] .sq-grove-footer span {
   color: inherit;
 }
+
+
+/* Focused Moonlit woodland redesign: richer forest surfaces, clearer hierarchy,
+   and a more visible garden canopy without changing the light themes. */
+:root[data-theme="moonlit"] .sq-stat-card {
+  background: linear-gradient(145deg, #29382F 0%, #202C25 100%) !important;
+  border-color: #465B49 !important;
+  box-shadow: 0 12px 28px -18px rgba(0,0,0,.72), inset 0 1px rgba(215,226,196,.045) !important;
+}
+:root[data-theme="moonlit"] .sq-stat-card-gold {
+  background: linear-gradient(145deg, #3A3528 0%, #2A2C24 100%) !important;
+  border-color: #756443 !important;
+}
+:root[data-theme="moonlit"] .sq-stat-card [class*="bg-[#B8C49A]"] {
+  background: rgba(143,169,123,.13) !important;
+}
+:root[data-theme="moonlit"] .sq-garden-header {
+  background:
+    radial-gradient(ellipse at 82% 10%, rgba(173,151,98,.13), transparent 38%),
+    linear-gradient(120deg, #1B2A22 0%, #26382B 58%, #303C2D 100%) !important;
+  border-color: #465B49 !important;
+}
+:root[data-theme="moonlit"] .sq-garden-header h1 { color: #F1EFE5 !important; }
+:root[data-theme="moonlit"] .sq-garden-header p { color: #C0CDBB !important; }
+:root[data-theme="moonlit"] .sq-garden-header button {
+  background: #29382F !important;
+  border-color: #65775B !important;
+  color: #F1EFE5 !important;
+}
+:root[data-theme="moonlit"] .sq-custom-garden {
+  background: linear-gradient(145deg, #232F27 0%, #1C2821 100%) !important;
+  border-color: #465B49 !important;
+  box-shadow: 0 18px 42px -24px rgba(0,0,0,.72) !important;
+}
+:root[data-theme="moonlit"] .sq-custom-garden h2 { color: #F1EFE5 !important; }
+:root[data-theme="moonlit"] .sq-custom-garden p,
+:root[data-theme="moonlit"] .sq-custom-garden label { color: #BFCBBB !important; }
+:root[data-theme="moonlit"] .sq-flower-meadow {
+  border-color: #263D2D !important;
+  box-shadow: inset 0 0 55px rgba(9,20,13,.45), 0 8px 0 #14251B !important;
+}
+:root[data-theme="moonlit"] .sq-grove-art { filter: brightness(.72) saturate(.78) contrast(1.12); }
+:root[data-theme="moonlit"] .sq-grove-vines { filter: brightness(1.35) saturate(1.25) drop-shadow(0 0 7px rgba(164,194,125,.28)); }
+:root[data-theme="moonlit"] .sq-grove-footer {
+  background: linear-gradient(145deg, #202D25 0%, #1A261F 100%) !important;
+  border-color: #465B49 !important;
+}
+:root[data-theme="moonlit"] .sq-grove-footer h3 { color: #F1EFE5 !important; }

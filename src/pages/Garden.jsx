@@ -9,7 +9,7 @@ import { getLocalDateString, habitsApi } from '../services/api';
 
 function Stat({ icon: Icon, label, value, detail }) {
   return (
-    <div className="group relative overflow-hidden rounded-[22px] border border-[#CBD5C0] bg-[linear-gradient(145deg,#FBFAF2_0%,#EEF1E6_100%)] p-4 shadow-[0_10px_28px_-22px_rgba(24,61,48,.38)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_16px_30px_-22px_rgba(24,61,48,.5)] sm:p-5">
+    <div className="sq-stat-card group relative overflow-hidden rounded-[22px] border border-[#CBD5C0] bg-[linear-gradient(145deg,#FBFAF2_0%,#EEF1E6_100%)] p-4 shadow-[0_10px_28px_-22px_rgba(24,61,48,.38)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_16px_30px_-22px_rgba(24,61,48,.5)] sm:p-5">
       <div className="absolute -right-4 -top-5 h-20 w-20 rounded-full bg-[#B8C49A]/20 transition group-hover:scale-125"/>
       <div className="relative flex items-center justify-between gap-2">
         <span className="text-[10px] font-extrabold uppercase tracking-[.16em] text-[#687665]">{label}</span>
@@ -70,7 +70,7 @@ export default function Garden() {
       <Sidebar />
       <main className="min-w-0 flex-1 px-4 py-6 pb-24 sm:px-7 lg:px-10 lg:py-9 md:pb-8">
         <div className="mx-auto max-w-[1320px] space-y-8">
-          <header className="relative flex flex-wrap items-end justify-between gap-4 overflow-hidden rounded-[28px] border border-[#CBD5C0] bg-[linear-gradient(120deg,#E5EBDD_0%,#F6F3E7_58%,#E8E8D6_100%)] px-5 py-6 shadow-[0_14px_34px_-25px_rgba(24,61,48,.35)] sm:px-7 sm:py-8">
+          <header className="sq-garden-header relative flex flex-wrap items-end justify-between gap-4 overflow-hidden rounded-[28px] border border-[#CBD5C0] bg-[linear-gradient(120deg,#E5EBDD_0%,#F6F3E7_58%,#E8E8D6_100%)] px-5 py-6 shadow-[0_14px_34px_-25px_rgba(24,61,48,.35)] sm:px-7 sm:py-8">
             <div>
               <p className="mb-2 text-[10px] font-extrabold tracking-[.22em] text-[#718B63]">YOUR LITTLE CORNER OF THE WORLD</p>
               <h1 className="font-display text-4xl font-semibold tracking-tight text-[#183D30] sm:text-5xl">My Garden</h1>
