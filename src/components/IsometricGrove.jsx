@@ -230,7 +230,7 @@ function IsometricWorld({ habits, selectedId, onSelect, rewards }) {
           <circle cx="625" cy="460" r="3" /><circle cx="390" cy="390" r="2.5" />
         </g>
 
-        <GroveVines />\n\n        {positions.map(({ habit, index, x, y }) => (
+        {/* Decorative vines removed for a cleaner, quieter scene. */}\n\n        {positions.map(({ habit, index, x, y }) => (
           <IsoPlant
             key={habit.id}
             habit={habit}
@@ -280,15 +280,15 @@ export default function IsometricGrove({
   const busy = selected && busyHabitId === selected.id;
 
   return (
-    <section className="sq-grove overflow-hidden rounded-[30px] border shadow-[0_24px_60px_-30px_rgba(0,0,0,.45)]">
-      <header className="relative overflow-hidden bg-[linear-gradient(115deg,#183D30_0%,#365B43_58%,#496B4C_100%)] px-5 py-5 text-[#F4F2E6] sm:px-7 sm:py-6">
+    <section className="sq-grove overflow-hidden rounded-xl border shadow-[var(--sq-shadow-soft)]">
+      <header className="relative overflow-hidden bg-[var(--sq-surface)] px-5 py-5 text-[var(--sq-text)] sm:px-7 sm:py-6">
         <div className="pointer-events-none absolute -right-8 -top-16 h-48 w-48 rounded-full border border-[#B8C49A]/20" />
         <div className="pointer-events-none absolute -right-1 -top-9 h-32 w-32 rounded-full border border-[#B8C49A]/20" />
         <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[10px] font-extrabold tracking-[.24em] text-[#D8B66A]">YOUR PERSONAL HABIT ECOSYSTEM</p>
+            <p className="text-[10px] font-extrabold tracking-[.24em] text-[var(--sq-accent)]">YOUR PERSONAL HABIT ECOSYSTEM</p>
             <h2 className="mt-1 font-display text-2xl font-semibold sm:text-3xl">The growing grove</h2>
-            <p className="mt-1 max-w-xl text-xs leading-5 text-[#DCE5D1] sm:text-sm">
+            <p className="mt-1 max-w-xl text-xs leading-5 text-[var(--sq-muted)] sm:text-sm">
               {allCompleted ? 'Every promise kept today sends new life through the grove.' : statusMessage || 'A quiet woodland, shaped by the habits you tend each day.'}
             </p>
           </div>
@@ -302,7 +302,7 @@ export default function IsometricGrove({
 
       <footer className="sq-grove-footer relative border-t p-4 sm:px-7 sm:py-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.16em] text-[#687665]">
+          <div className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[.16em] text-[var(--sq-muted)]">
             <span className="h-2 w-2 rounded-full bg-[#718B63]" /> Your grove · {habits.length} {habits.length === 1 ? 'plant' : 'plants'}
           </div>
           <div className="flex items-center gap-3 text-[10px] font-semibold text-[#687665]">
@@ -318,8 +318,8 @@ export default function IsometricGrove({
                 <Flower2 size={21} />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] font-extrabold tracking-[.16em] text-[var(--grove-accent)]">TEND THIS PLANT · {species.name.toUpperCase()}</p>
-                <h3 className="truncate font-display text-xl font-semibold text-[#183D30]">{selected.title}</h3>
+                <p className="text-[10px] font-extrabold tracking-[.16em] text-[var(--grove-accent)]">Tend this plant · {species.name}</p>
+                <h3 className="truncate font-display text-xl font-semibold text-[var(--sq-text)]">{selected.title}</h3>
                 <p className="text-xs text-[#687665]">
                   {selected.target} · {selected.completionCount || 0} days of care · {selected.completed ? 'Watered today' : 'Ready for today’s care'}
                 </p>
