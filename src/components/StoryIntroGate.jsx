@@ -62,39 +62,39 @@ export default function StoryIntroGate({ children }) {
     <>
       {children}
       {open && user?.isAuthenticated && (
-        <div className="fixed inset-0 z-[100] grid place-items-center bg-[#160D16]/80 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="story-title">
-          <div className="relative w-full max-w-2xl overflow-hidden rounded-[30px] border border-[#D8B875]/35 bg-[#241A28] text-[#F8F1E9] shadow-2xl">
+        <div className="fixed inset-0 z-[100] grid place-items-center bg-[var(--sq-muted)]/80 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="story-title">
+          <div className="relative w-full max-w-2xl overflow-hidden rounded-[30px] border border-[var(--sq-muted)]/35 bg-[var(--sq-muted)] text-[var(--sq-muted)] shadow-2xl">
             <div className="absolute inset-0 pointer-events-none opacity-50" style={{ background: 'radial-gradient(circle at 50% 0%, rgba(197,138,152,.28), transparent 58%)' }} />
             <div className="relative p-6 sm:p-10">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-bold tracking-[.18em] text-[#D8B875]"><BookOpen size={15} /> THE SPROUTQUEST CHRONICLES</div>
-                <button type="button" onClick={finish} aria-label="Close story" className="rounded-full p-2 text-[#CDBFCB] transition hover:bg-white/10 hover:text-white"><X size={18} /></button>
+                <div className="flex items-center gap-2 text-xs font-bold tracking-[.18em] text-[var(--sq-muted)]"><BookOpen size={15} /> THE SPROUTQUEST CHRONICLES</div>
+                <button type="button" onClick={finish} aria-label="Close story" className="rounded-full p-2 text-[var(--sq-muted)] transition hover:bg-white/10 hover:text-white"><X size={18} /></button>
               </div>
-              <div className="mx-auto my-8 flex h-28 w-28 items-center justify-center rounded-full border border-[#D8B875]/40 bg-[#3B293B] shadow-[0_0_70px_rgba(197,138,152,.18)]">
-                <div className="relative flex h-16 w-16 items-center justify-center rounded-[24px] bg-[#5B1F35]">
-                  <Sparkles className="absolute -right-3 -top-3 text-[#E5C27E]" size={22} />
+              <div className="mx-auto my-8 flex h-28 w-28 items-center justify-center rounded-full border border-[var(--sq-muted)]/40 bg-[var(--sq-muted)] shadow-[0_0_70px_rgba(197,138,152,.18)]">
+                <div className="relative flex h-16 w-16 items-center justify-center rounded-[24px] bg-[var(--sq-muted)]">
+                  <Sparkles className="absolute -right-3 -top-3 text-[var(--sq-muted)]" size={22} />
                   <svg viewBox="0 0 64 64" className="h-12 w-12" fill="none" aria-hidden="true">
-                    <path d="M32 49V29" stroke="#F8F1E9" strokeWidth="3" strokeLinecap="round" />
-                    <path d="M32 35C19 35 16 24 19 17C29 17 35 24 32 35Z" fill="#A9B38E" />
-                    <path d="M32 29C32 17 42 12 50 15C50 25 42 32 32 29Z" fill="#E6B9C2" />
-                    <circle cx="32" cy="50" r="4" fill="#D8B875" />
+                    <path d="M32 49V29" stroke="var(--sq-muted)" strokeWidth="3" strokeLinecap="round" />
+                    <path d="M32 35C19 35 16 24 19 17C29 17 35 24 32 35Z" fill="var(--sq-muted)" />
+                    <path d="M32 29C32 17 42 12 50 15C50 25 42 32 32 29Z" fill="var(--sq-muted)" />
+                    <circle cx="32" cy="50" r="4" fill="var(--sq-muted)" />
                   </svg>
                 </div>
               </div>
-              <p className="text-center text-[10px] font-bold tracking-[.24em] text-[#D8B875]">{CHAPTERS[step].chapter}</p>
+              <p className="text-center text-[10px] font-bold tracking-[.24em] text-[var(--sq-muted)]">{CHAPTERS[step].chapter}</p>
               <h1 id="story-title" className="mt-3 text-center font-display text-3xl font-semibold leading-tight sm:text-4xl">{CHAPTERS[step].title}</h1>
-              <p className="mx-auto mt-5 max-w-xl text-center text-sm leading-7 text-[#D7C9D2] sm:text-base">{CHAPTERS[step].body}</p>
-              <p className="mt-5 text-center font-display text-sm italic text-[#E6B9C2]">{CHAPTERS[step].note}</p>
+              <p className="mx-auto mt-5 max-w-xl text-center text-sm leading-7 text-[var(--sq-muted)] sm:text-base">{CHAPTERS[step].body}</p>
+              <p className="mt-5 text-center font-display text-sm italic text-[var(--sq-muted)]">{CHAPTERS[step].note}</p>
               <div className="mt-9 flex items-center justify-between gap-3">
                 <div className="flex gap-1.5" aria-label={`Story page ${step + 1} of ${CHAPTERS.length}`}>
-                  {CHAPTERS.map((chapter, index) => <span key={chapter.chapter} className={`h-1.5 rounded-full transition-all ${index === step ? 'w-8 bg-[#D8B875]' : 'w-1.5 bg-white/25'}`} />)}
+                  {CHAPTERS.map((chapter, index) => <span key={chapter.chapter} className={`h-1.5 rounded-full transition-all ${index === step ? 'w-8 bg-[var(--sq-muted)]' : 'w-1.5 bg-white/25'}`} />)}
                 </div>
                 <div className="flex items-center gap-2">
-                  {step > 0 && <button type="button" onClick={() => setStep((value) => value - 1)} className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-3 text-sm font-semibold text-[#E8DDE5] transition hover:bg-white/10"><ArrowLeft size={16} /> Back</button>}
-                  {step < CHAPTERS.length - 1 ? <button type="button" onClick={() => setStep((value) => value + 1)} className="inline-flex items-center gap-2 rounded-xl bg-[#D8B875] px-5 py-3 text-sm font-bold text-[#2A1B26] transition hover:bg-[#E8CA8C]">Continue <ArrowRight size={16} /></button> : <button type="button" onClick={finish} className="inline-flex items-center gap-2 rounded-xl bg-[#D8B875] px-5 py-3 text-sm font-bold text-[#2A1B26] transition hover:bg-[#E8CA8C]">Enter the garden <Sparkles size={16} /></button>}
+                  {step > 0 && <button type="button" onClick={() => setStep((value) => value - 1)} className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-3 text-sm font-semibold text-[var(--sq-muted)] transition hover:bg-white/10"><ArrowLeft size={16} /> Back</button>}
+                  {step < CHAPTERS.length - 1 ? <button type="button" onClick={() => setStep((value) => value + 1)} className="inline-flex items-center gap-2 rounded-xl bg-[var(--sq-muted)] px-5 py-3 text-sm font-bold text-[var(--sq-muted)] transition hover:bg-[var(--sq-muted)]">Continue <ArrowRight size={16} /></button> : <button type="button" onClick={finish} className="inline-flex items-center gap-2 rounded-xl bg-[var(--sq-muted)] px-5 py-3 text-sm font-bold text-[var(--sq-muted)] transition hover:bg-[var(--sq-muted)]">Enter the garden <Sparkles size={16} /></button>}
                 </div>
               </div>
-              <button type="button" onClick={finish} className="mx-auto mt-5 block text-xs text-[#9D8D9A] underline-offset-4 hover:text-white hover:underline">Skip prologue</button>
+              <button type="button" onClick={finish} className="mx-auto mt-5 block text-xs text-[var(--sq-muted)] underline-offset-4 hover:text-white hover:underline">Skip prologue</button>
             </div>
           </div>
         </div>
