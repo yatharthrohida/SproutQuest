@@ -142,7 +142,7 @@ export default function StoryIntroGate({ children }) {
                   </Button>
                 )}
                 {step < CHAPTERS.length - 1 ? (
-                  <Button onClick={() => setStep((value) => value + 1)}}>
+                  <Button onClick={() => setStep((value) => value + 1)}>
                     Continue
                     <ArrowRight size={16} aria-hidden="true" />
                   </Button>
