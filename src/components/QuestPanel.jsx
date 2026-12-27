@@ -74,7 +74,7 @@ export default function QuestPanel({
               setIsAdding((prev) => !prev);
               setAddError('');
             }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--sq-text)] hover:bg-[var(--sq-accent)] text-[var(--sq-accent-contrast)] font-semibold text-xs sm:text-sm transition-colors cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--sq-accent)] hover:bg-[var(--sq-accent)] text-[var(--sq-accent-contrast)] font-semibold text-xs sm:text-sm transition-colors cursor-pointer shadow-xs"
           >
             {isAdding ? (
               <>
