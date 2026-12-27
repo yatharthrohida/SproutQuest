@@ -59,22 +59,22 @@ export default function QuestCard({ habit, onToggle, onEdit, onDelete, isBusy = 
   return (
     <motion.div
       whileTap={prefersReducedMotion ? undefined : { scale: 0.995 }}
-      className={\`group flex min-h-[52px] items-center gap-1.5 rounded-lg border px-1.5 transition-colors ${habit.completed ? 'border-[var(--sq-border)] bg-[var(--sq-surface-subtle)]' : 'border-[var(--sq-border)] bg-[var(--sq-surface)] hover:border-[var(--sq-accent)]'} ${isBusy ? 'opacity-70' : ''}\`}
+      className={`group flex min-h-[52px] items-center gap-1.5 rounded-lg border px-1.5 transition-colors ${habit.completed ? 'border-[var(--sq-border)] bg-[var(--sq-surface-subtle)]' : 'border-[var(--sq-border)] bg-[var(--sq-surface)] hover:border-[var(--sq-accent)]'} ${isBusy ? 'opacity-70' : ''}`}
     >
       <button type="button" onClick={() => onToggle(habit.id)} disabled={isBusy} aria-pressed={habit.completed} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left disabled:cursor-wait">
-        <span className={\`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${habit.completed ? 'bg-[var(--sq-accent)] text-[var(--sq-accent-contrast)]' : 'bg-[var(--sq-surface-subtle)] text-[var(--sq-accent)]'}\`}>
+        <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${habit.completed ? 'bg-[var(--sq-accent)] text-[var(--sq-accent-contrast)]' : 'bg-[var(--sq-surface-subtle)] text-[var(--sq-accent)]'}`}>
           <Icon size={17} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className={\`block truncate text-sm font-semibold ${habit.completed ? 'text-[var(--sq-muted)] line-through decoration-[var(--sq-accent)] decoration-2' : 'text-[var(--sq-text)]'}\`}>{habit.title}</span>
+          <span className={`block truncate text-sm font-semibold ${habit.completed ? 'text-[var(--sq-muted)] line-through decoration-[var(--sq-accent)] decoration-2' : 'text-[var(--sq-text)]'}`}>{habit.title}</span>
           <span className="block truncate text-sm text-[var(--sq-muted)]">{habit.target}</span>
         </span>
       </button>
 
-      {onEdit && <button type="button" onClick={handleOpenEdit} disabled={isBusy} aria-label={\`Edit ${habit.title}\`} title="Edit habit" className="grid min-h-11 min-w-11 place-items-center rounded-lg text-[var(--sq-muted)] hover:bg-[var(--sq-surface-subtle)] hover:text-[var(--sq-accent)] disabled:opacity-50"><Pencil size={15} /></button>}
-      {onDelete && <button type="button" onClick={() => onDelete(habit.id)} disabled={isBusy} aria-label={\`Delete ${habit.title}\`} title="Delete habit" className="grid min-h-11 min-w-11 place-items-center rounded-lg text-[var(--sq-muted)] hover:bg-[var(--sq-surface-subtle)] hover:text-[var(--sq-error)] disabled:opacity-50"><Trash2 size={15} /></button>}
+      {onEdit && <button type="button" onClick={handleOpenEdit} disabled={isBusy} aria-label={`Edit ${habit.title}`} title="Edit habit" className="grid min-h-11 min-w-11 place-items-center rounded-lg text-[var(--sq-muted)] hover:bg-[var(--sq-surface-subtle)] hover:text-[var(--sq-accent)] disabled:opacity-50"><Pencil size={15} /></button>}
+      {onDelete && <button type="button" onClick={() => onDelete(habit.id)} disabled={isBusy} aria-label={`Delete ${habit.title}`} title="Delete habit" className="grid min-h-11 min-w-11 place-items-center rounded-lg text-[var(--sq-muted)] hover:bg-[var(--sq-surface-subtle)] hover:text-[var(--sq-error)] disabled:opacity-50"><Trash2 size={15} /></button>}
       {!compact && <span className="hidden rounded-full bg-[var(--sq-gold-soft)] px-2 py-1 text-sm font-semibold text-[var(--sq-coins)] sm:inline-flex">+{habit.growthPoints}</span>}
-      <button type="button" onClick={() => onToggle(habit.id)} disabled={isBusy} aria-label={habit.completed ? \`Undo completion for ${habit.title}\` : \`Mark ${habit.title} complete\`} className={\`grid min-h-11 min-w-11 shrink-0 place-items-center rounded-lg border transition-colors disabled:cursor-wait ${habit.completed ? 'border-[var(--sq-accent)] bg-[var(--sq-accent)] text-[var(--sq-accent-contrast)]' : 'border-[var(--sq-border)] bg-[var(--sq-surface)] text-transparent hover:border-[var(--sq-accent)]'}\`}>
+      <button type="button" onClick={() => onToggle(habit.id)} disabled={isBusy} aria-label={habit.completed ? `Undo completion for ${habit.title}` : `Mark ${habit.title} complete`} className={`grid min-h-11 min-w-11 shrink-0 place-items-center rounded-lg border transition-colors disabled:cursor-wait ${habit.completed ? 'border-[var(--sq-accent)] bg-[var(--sq-accent)] text-[var(--sq-accent-contrast)]' : 'border-[var(--sq-border)] bg-[var(--sq-surface)] text-transparent hover:border-[var(--sq-accent)]'}`}>
         {habit.completed && <Check size={17} strokeWidth={3} />}
       </button>
     </motion.div>
