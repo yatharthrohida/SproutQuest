@@ -16,7 +16,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import ProgressBar from '../components/ProgressBar';
-import GardenScene from '../components/GardenScene';
+import IsometricGrove from '../components/IsometricGrove';
 import { useAuth } from '../context/useAuth';
 
 const SUGGESTED_HABITS = [
@@ -531,7 +531,7 @@ export default function Onboarding() {
                 </div>
 
                 {/* Garden Preview */}
-                <GardenScene
+                <IsometricGrove
                   habits={previewHabits}
                   growthPoints={240}
                   statusMessage="Your sprouts are ready!"
