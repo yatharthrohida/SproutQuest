@@ -10,7 +10,7 @@ export default function PageLayout({ eyebrow, title, description, action, childr
             <div className="max-w-3xl">
               <div className="sq-eyebrow mb-2 inline-flex items-center rounded-full border border-[var(--sq-sage)]/45 bg-[var(--sq-sage-soft)] px-3 py-1.5">{eyebrow}</div>
               <h1 className="font-display text-3xl font-bold tracking-tight text-[var(--sq-burgundy)] sm:text-4xl">{title}</h1>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--sq-text-muted)]">{description}</p>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--sq-muted)]">{description}</p>
             </div>
             {action}
           </header>
