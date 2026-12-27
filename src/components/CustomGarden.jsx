@@ -93,7 +93,7 @@ export default function CustomGarden({ growthPoints = 0 }) {
     finally { setBusy(false); }
   };
 
-  return <section className="space-y-4 rounded-[28px] border border-[#CBD5C0] bg-[linear-gradient(145deg,#F4F4E9_0%,#E6EBDD_100%)] p-4 shadow-[0_14px_34px_-22px_rgba(61,42,31,.42)] sm:p-6">
+  return <section className="sq-custom-garden space-y-4 rounded-[28px] border border-[#CBD5C0] bg-[linear-gradient(145deg,#F4F4E9_0%,#E6EBDD_100%)] p-4 shadow-[0_14px_34px_-22px_rgba(61,42,31,.42)] sm:p-6">
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div><p className="text-[10px] font-bold tracking-[.2em] text-[#75815D]">MAKE IT YOURS</p><h2 className="mt-1 font-display text-2xl font-semibold text-[#183D30]">Your flower garden</h2><p className="mt-1 text-sm text-[#687665]">A little patch of earth for the flowers you have collected.</p></div>
       <button type="button" onClick={load} disabled={loading} className="inline-flex items-center gap-2 rounded-full border border-[var(--sq-border)] px-3 py-2 text-xs font-bold text-[var(--sq-burgundy)]"><RefreshCw size={13} className={loading ? 'animate-spin' : ''}/>Refresh</button>
@@ -101,7 +101,7 @@ export default function CustomGarden({ growthPoints = 0 }) {
     {error && <p role="alert" className="rounded-xl bg-[var(--sq-blush)]/30 px-3 py-2 text-sm text-[var(--sq-error)]">{error}</p>}
     {notice && <p role="status" className="rounded-xl bg-[var(--sq-sage-soft)] px-3 py-2 text-sm text-[var(--sq-burgundy)]">{notice}</p>}
     {loading ? <div className="py-12 text-center text-sm text-[var(--sq-text-muted)]"><Leaf className="mx-auto mb-2 animate-pulse"/>Loading your garden…</div> : <>
-      <div className="relative min-h-[310px] overflow-hidden rounded-[26px] border-[7px] border-[#536B4B] bg-[radial-gradient(ellipse_at_22%_20%,#A8B88D_0%,transparent_24%),radial-gradient(ellipse_at_78%_75%,#718B63_0%,transparent_27%),linear-gradient(135deg,#536B4B_0%,#496B4C_48%,#344E3C_100%)] shadow-[inset_0_3px_12px_rgba(39,29,21,.35),0_7px_0_#344E3C] sm:min-h-[390px]">
+      <div className="sq-flower-meadow relative min-h-[310px] overflow-hidden rounded-[26px] border-[7px] border-[#536B4B] bg-[radial-gradient(ellipse_at_22%_20%,#A8B88D_0%,transparent_24%),radial-gradient(ellipse_at_78%_75%,#718B63_0%,transparent_27%),linear-gradient(135deg,#536B4B_0%,#496B4C_48%,#344E3C_100%)] shadow-[inset_0_3px_12px_rgba(39,29,21,.35),0_7px_0_#344E3C] sm:min-h-[390px]">
         <svg viewBox="0 0 1000 420" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
           <defs>
             <pattern id="sq-topsoil" width="46" height="38" patternUnits="userSpaceOnUse"><circle cx="8" cy="9" r="2" fill="#D6BD91" opacity=".26"/><circle cx="31" cy="26" r="1.5" fill="#342D23" opacity=".32"/><path d="M18 32l5-2M37 6l4 2" stroke="#E0C89D" strokeOpacity=".22" strokeWidth="2"/></pattern>
