@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Plus, X, Sparkles, Sprout, AlertCircle } from 'lucide-react';
+import { Plus, X, Sprout, AlertCircle } from 'lucide-react';
 import QuestCard from './QuestCard';
 import ProgressBar from './ProgressBar';
 
@@ -17,32 +17,25 @@ export default function QuestPanel({
   const prefersReducedMotion = useReducedMotion();
   const [isAdding, setIsAdding] = useState(false);
   const [newTitle, setNewTitle] = useState('');
-  const [newTarget, setNewTarget] = useState('');
   const [isSubmittingNew, setIsSubmittingNew] = useState(false);
   const [addError, setAddError] = useState('');
 
-  const completedCount = habits.filter((h) => h.completed).length;
+  const completedCount = habits.filter((habit) => habit.completed).length;
   const totalCount = habits.length;
-  const percentage =
-    totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+  const percentage = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const trimmedTitle = newTitle.trim();
-    if (!trimmedTitle) {
-      setAddError('Enter a quest name.');
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    const title = newTitle.trim();
+    if (!title) {
+      setAddError('Enter a habit name.');
       return;
     }
-
     setAddError('');
     setIsSubmittingNew(true);
     try {
-      await onAddHabit({
-        title: trimmedTitle,
-        target: newTarget.trim() || 'Daily goal',
-      });
+      await onAddHabit({ title, target: 'Daily goal' });
       setNewTitle('');
-      setNewTarget('');
       setIsAdding(false);
     } catch (err) {
       setAddError(err.message || 'Could not create habit.');
@@ -52,158 +45,58 @@ export default function QuestPanel({
   };
 
   return (
-    <section
-      aria-label="Today's Quests"
-      className="relative flex flex-col justify-between overflow-hidden rounded-[28px] border border-[var(--sq-border)] bg-[var(--sq-surface)] p-4 shadow-[0_18px_42px_-28px_rgba(24,61,48,.42)] sm:p-5"
-    >
-      <div>
-        {/* Panel Header */}
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <div>
-            <h2 className="font-display text-2xl font-semibold leading-tight text-[var(--sq-text)]">
-              Today&apos;s Quests
-            </h2>
-            <p className="mt-0.5 text-xs font-medium text-[var(--sq-muted)] sm:text-sm">
-              {completedCount} of {totalCount} completed ({percentage}%)
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              setIsAdding((prev) => !prev);
-              setAddError('');
-            }}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--sq-accent)] hover:bg-[var(--sq-accent)] text-[var(--sq-accent-contrast)] font-semibold text-xs sm:text-sm transition-colors cursor-pointer shadow-xs"
-          >
-            {isAdding ? (
-              <>
-                <X className="w-4 h-4" />
-                <span>Cancel</span>
-              </>
-            ) : (
-              <>
-                <Plus className="w-4 h-4" />
-                <span>New Quest</span>
-              </>
-            )}
-          </button>
+    <section aria-label="Habits" className="rounded-xl border border-[var(--sq-border)] bg-[var(--sq-surface)] p-3 shadow-[var(--sq-shadow-soft)] sm:p-4">
+      <div className="mb-2.5 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold leading-tight text-[var(--sq-text)]">Habits</h1>
+          <p className="mt-0.5 text-sm text-[var(--sq-muted)]">{completedCount} of {totalCount} done · {percentage}%</p>
         </div>
-
-        {/* Animated Daily Progress Bar */}
-        <div className="mb-4">
-          <ProgressBar
-            value={completedCount}
-            max={totalCount || 1}
-            variant={percentage === 100 && totalCount > 0 ? 'gold' : 'forest'}
-            label="Daily quest completion"
-          />
-        </div>
-
-        {/* API Error Banner */}
-        {error && (
-          <div
-            role="alert"
-            className="mb-3 flex items-start gap-2 p-2.5 rounded-xl bg-[var(--sq-blush)]/45 border border-[var(--sq-error)]/40 text-xs text-[var(--sq-error)] font-medium"
-          >
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        {/* Inline New Quest Form */}
-        <AnimatePresence>
-          {isAdding && (
-            <motion.form
-              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-              onSubmit={handleSubmit}
-              className="overflow-hidden mb-3"
-            >
-              <div className="p-3 rounded-2xl bg-[var(--sq-bg)] border border-[var(--sq-border)] space-y-2.5">
-                <input
-                  type="text"
-                  value={newTitle}
-                  onChange={(e) => {
-                    setNewTitle(e.target.value);
-                    if (addError) setAddError('');
-                  }}
-                  placeholder="Quest name (e.g., Stretch)"
-                  maxLength={120}
-                  className="w-full px-3 py-2 rounded-xl bg-[var(--sq-cream)] border border-[var(--sq-border)] text-sm text-[var(--sq-text)] placeholder:text-[var(--sq-muted)]/70 focus:outline-none focus:border-[var(--sq-accent)]"
-                  autoFocus
-                />
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={newTarget}
-                    onChange={(e) => setNewTarget(e.target.value)}
-                    placeholder="Target (e.g., 10 mins)"
-                    maxLength={100}
-                    className="flex-1 px-3 py-2 rounded-xl bg-[var(--sq-cream)] border border-[var(--sq-border)] text-sm text-[var(--sq-text)] placeholder:text-[var(--sq-muted)]/70 focus:outline-none focus:border-[var(--sq-burgundy)]"
-                  />
-                  <button
-                    type="submit"
-                    disabled={isSubmittingNew}
-                    className="px-4 py-2 rounded-xl bg-[var(--sq-accent)] hover:bg-[var(--sq-text)] disabled:opacity-60 text-[var(--sq-accent-contrast)] font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
-                  >
-                    {isSubmittingNew ? 'Planting...' : 'Plant'}
-                  </button>
-                </div>
-                {addError && (
-                  <p className="text-xs text-[var(--sq-error)] font-medium" role="alert">
-                    {addError}
-                  </p>
-                )}
-              </div>
-            </motion.form>
-          )}
-        </AnimatePresence>
-
-        {/* Loading, Empty, or Quest List */}
-        {isLoading ? (
-          <div className="space-y-2.5" aria-busy="true" aria-label="Loading habits">
-            {[0, 1, 2].map((i) => (
-              <div
-                key={i}
-                className="h-16 rounded-2xl bg-[var(--sq-ivory)] border border-[var(--sq-border)] animate-pulse"
-              />
-            ))}
-          </div>
-        ) : habits.length === 0 ? (
-          <div className="py-8 px-4 text-center rounded-2xl bg-[var(--sq-ivory)]/60 border border-dashed border-[var(--sq-border-strong)]">
-            <Sprout className="w-7 h-7 mx-auto text-[var(--sq-accent)] mb-2" />
-            <p className="font-display font-bold text-sm text-[var(--sq-text)]">
-              No quests planted yet.
-            </p>
-            <p className="text-xs text-[var(--sq-muted)] mt-1">
-              Click <strong>New Quest</strong> above to sprout your first habit.
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-2.5">
-            {habits.map((habit) => (
-              <QuestCard
-                key={habit.id}
-                habit={habit}
-                isBusy={busyHabitId === habit.id}
-                onToggle={onToggleHabit}
-                onEdit={onEditHabit}
-                onDelete={onDeleteHabit}
-              />
-            ))}
-          </div>
-        )}
+        <button type="button" onClick={() => { setIsAdding((current) => !current); setAddError(''); }} aria-expanded={isAdding} className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg bg-[var(--sq-accent)] px-3 text-sm font-semibold text-[var(--sq-accent-contrast)]">
+          {isAdding ? <X size={16} /> : <Plus size={16} />}{isAdding ? 'Cancel' : 'Add habit'}
+        </button>
       </div>
 
-      {/* Footer Celebration Hint */}
-      {totalCount > 0 && percentage === 100 && (
-        <div className="mt-4 pt-3 border-t border-[var(--sq-border)] flex items-center gap-2 text-xs font-semibold text-[var(--sq-text)]">
-          <Sparkles className="w-4 h-4 text-[var(--sq-gold)]" />
-          <span>Certified garden legend. All quests cleared!</span>
+      <div className="mb-3">
+        <ProgressBar value={completedCount} max={totalCount || 1} variant="forest" height="sm" label="Today's habit progress" />
+      </div>
+
+      {error && <div role="alert" className="mb-2 flex items-start gap-2 rounded-lg border border-[var(--sq-error)]/35 bg-[var(--sq-surface-subtle)] px-3 py-2 text-sm text-[var(--sq-error)]"><AlertCircle size={16} className="mt-0.5 shrink-0" /><span>{error}</span></div>}
+
+      <AnimatePresence initial={false}>
+        {isAdding && (
+          <motion.form
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            onSubmit={handleSubmit}
+            className="mb-2 overflow-hidden"
+          >
+            <div className="flex gap-2">
+              <input type="text" value={newTitle} onChange={(event) => { setNewTitle(event.target.value); if (addError) setAddError(''); }} placeholder="Habit name" aria-label="New habit name" maxLength={120} className="min-h-11 min-w-0 flex-1 rounded-lg border border-[var(--sq-border)] bg-[var(--sq-bg)] px-3 text-sm text-[var(--sq-text)] outline-none focus:border-[var(--sq-accent)]" autoFocus />
+              <button type="submit" disabled={isSubmittingNew || !newTitle.trim()} className="min-h-11 shrink-0 rounded-lg bg-[var(--sq-accent)] px-4 text-sm font-semibold text-[var(--sq-accent-contrast)] disabled:opacity-60">{isSubmittingNew ? 'Adding…' : 'Add'}</button>
+            </div>
+            {addError && <p role="alert" className="mt-1.5 text-sm text-[var(--sq-error)]">{addError}</p>}
+          </motion.form>
+        )}
+      </AnimatePresence>
+
+      {isLoading ? (
+        <div className="space-y-1.5" aria-busy="true" aria-label="Loading habits">
+          {[0, 1, 2].map((index) => <div key={index} className="h-12 animate-pulse rounded-lg bg-[var(--sq-surface-subtle)]" />)}
+        </div>
+      ) : habits.length === 0 ? (
+        <div className="rounded-lg border border-dashed border-[var(--sq-border)] px-3 py-5 text-center">
+          <Sprout size={24} className="mx-auto mb-1.5 text-[var(--sq-accent)]" />
+          <p className="text-sm font-semibold text-[var(--sq-text)]">No habits yet</p>
+          <p className="mt-1 text-sm text-[var(--sq-muted)]">Add a habit to get started.</p>
+        </div>
+      ) : (
+        <div className="space-y-1.5">
+          {habits.map((habit) => <QuestCard key={habit.id} habit={habit} compact isBusy={busyHabitId === habit.id} onToggle={onToggleHabit} onEdit={onEditHabit} onDelete={onDeleteHabit} />)}
         </div>
       )}
+
+      {totalCount > 0 && percentage === 100 && <p className="mt-2 border-t border-[var(--sq-border)] pt-2 text-sm font-semibold text-[var(--sq-accent)]">All habits completed today.</p>}
     </section>
   );
 }
