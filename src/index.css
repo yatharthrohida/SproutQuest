@@ -332,3 +332,52 @@ button:not(:disabled) { cursor: pointer; }
   border-color: #4A405C !important;
 }
 :root[data-theme="moonlit"] [class~="bg-[#E2EFF0]"] { background-color: #343849 !important; }
+
+
+/* Moonlit dashboard contrast: bring remaining legacy botanical colours onto
+   the dark palette without changing the Forest/Meadow appearances. */
+:root[data-theme="moonlit"] main [class~="text-[#183D30]"],
+:root[data-theme="moonlit"] main [class~="text-[#365B43]"],
+:root[data-theme="moonlit"] main [class~="text-[#496B4C]"],
+:root[data-theme="moonlit"] main [class~="text-[#254B38]"],
+:root[data-theme="moonlit"] main [class~="text-[#4A2D36]"],
+:root[data-theme="moonlit"] main [class~="text-[#6E572C]"] {
+  color: #F2EDE7 !important;
+}
+:root[data-theme="moonlit"] main [class~="text-[#687665]"],
+:root[data-theme="moonlit"] main [class~="text-[#8A9584]"],
+:root[data-theme="moonlit"] main [class~="text-[#8B9A84]"],
+:root[data-theme="moonlit"] main [class~="text-[#806B57]"],
+:root[data-theme="moonlit"] main [class~="text-[#75815D]"],
+:root[data-theme="moonlit"] main [class~="text-[#806D4B]"],
+:root[data-theme="moonlit"] main [class~="text-[#718B63]"] {
+  color: #C8BEC9 !important;
+}
+
+/* Warm Forest/Meadow panels that were still light in Moonlit mode. */
+:root[data-theme="moonlit"] main [class*="bg-[linear-gradient(145deg,#FBFAF2"],
+:root[data-theme="moonlit"] main [class*="bg-[linear-gradient(145deg,#FBF5E9"],
+:root[data-theme="moonlit"] main [class*="bg-[linear-gradient(145deg,#FBF4E8"] {
+  background: linear-gradient(145deg, #232833 0%, #2D3040 100%) !important;
+  border-color: #4A405C !important;
+}
+:root[data-theme="moonlit"] main [class~="bg-[#F5EEDB]"],
+:root[data-theme="moonlit"] main [class~="bg-[#FFF9EF]"],
+:root[data-theme="moonlit"] main [class~="bg-[#FFF9EF]/65"],
+:root[data-theme="moonlit"] main [class~="bg-[#FFF9EF]/75"] {
+  background-color: #302C3B !important;
+}
+:root[data-theme="moonlit"] main [class~="border-[#D8C7AF]"],
+:root[data-theme="moonlit"] main [class~="border-[#DCCBB3]"] {
+  border-color: #4A405C !important;
+}
+:root[data-theme="moonlit"] main input:not([type="checkbox"]),
+:root[data-theme="moonlit"] main input[type="date"] {
+  background-color: #292D38;
+  color: #F2EDE7;
+  border-color: #62566F;
+}
+:root[data-theme="moonlit"] main input::placeholder {
+  color: #B7AEBB;
+  opacity: 1;
+}
