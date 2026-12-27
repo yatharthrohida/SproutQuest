@@ -2,7 +2,7 @@
 
 **Build better habits, one small win at a time.**
 
-SproutQuest is a habit-tracking web app that turns daily routines into a garden-growing journey. Create habits, track completions, build streaks, and earn growth points as you stay consistent.
+SproutQuest is a full-stack habit and personal-routine app that turns daily progress into a garden-growing journey. Create habits and one-time todos, earn coins for completed work, collect flowers, and arrange your own garden.
 
 ## Screenshots
 
@@ -18,9 +18,14 @@ SproutQuest is a habit-tracking web app that turns daily routines into a garden-
 - **Personal onboarding** — set up your profile and choose your starting habits.
 - **Habit management** — create, edit, and delete habits.
 - **Daily tracking** — mark habits complete or undo a completion.
-- **Progress tracking** — view weekly activity, streaks, and growth points.
-- **Persistent data** — user profiles, habits, and completions are stored in PostgreSQL.
-- **Responsive interface** — designed for desktop and mobile screens.
+- **Progress tracking** — view current streaks, weekly activity, yearly activity, and growth points.
+- **One-time todos** — add dated tasks, complete or undo them, and earn coins for finishing them.
+- **Coin rewards** — earn 10 coins per habit completion and 15 coins per completed todo, subject to a shared cap of 50 earned coins in any rolling 24-hour window. Purchases do not count toward this earning cap.
+- **Flower shop** — spend your coin balance on flowers; purchases update your persistent inventory.
+- **Custom garden** — plant flowers from your collection, move them around your garden, and uproot them to return them to inventory.
+- **Collection and achievements** — view owned flower varieties and track milestones based on live growth points and streak data.
+- **Persistent data** — account, habits, completions, todos, coin ledger, flower inventory, and garden placements are stored in PostgreSQL.
+- **Responsive interface** — dashboard and product pages adapt to desktop and mobile screens, with light and dark themes.
 
 ## Tech Stack
 
@@ -118,6 +123,7 @@ Open the local URL printed by Vite (usually `http://localhost:5173`).
 | `npm run dev` | Start the backend in watch mode |
 | `npm start` | Start the backend |
 | `npm run migrate` | Apply pending database migrations |
+| `npm test` | Run backend unit tests (coin cap, date validation, streaks, and progress) |
 
 ## Project Structure
 
@@ -139,7 +145,7 @@ SproutQuest/
 │   ├── assets/            # Frontend assets
 │   ├── components/        # Reusable UI components
 │   ├── context/           # React context
-│   ├── data/              # App configuration and seed content
+│   ├── utils/             # Date and habit helpers
 │   ├── pages/             # Route-level pages
 │   └── services/          # API client
 ├── .env.example
@@ -166,7 +172,7 @@ The backend uses PostgreSQL. Schema changes are managed through numbered SQL fil
 
 ## Status
 
-SproutQuest is under active development. The authentication, onboarding, and core habit-tracking flow are implemented; additional areas of the product are planned for future development.
+SproutQuest is an actively developed, working full-stack app. Authentication, onboarding, habit tracking, dated todos, coin rewards, flower purchases, the custom garden, collection, analytics, achievements, and account settings are implemented. The backend includes automated tests for rolling coin limits, date validation, streak calculations, and progress summaries. Visual regression checks and further polish remain ongoing.
 
 ---
 
