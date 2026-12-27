@@ -355,7 +355,7 @@ export default function Onboarding() {
 
                 <IsometricGrove
                   habits={previewHabits}
-                  growthPoints={240}
+                  growthPoints={0}
                   statusMessage="Your sprouts are ready!"
                   allCompleted={false}
                 />
