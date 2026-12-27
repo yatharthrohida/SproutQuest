@@ -9,6 +9,7 @@ import PlantUnlockCard from '../components/PlantUnlockCard';
 import TodoCoinPanel from '../components/TodoCoinPanel';
 import { useAuth } from '../context/useAuth';
 import { getLocalDateString, habitsApi, walletApi } from '../services/api';
+import { getMillisecondsUntilNextLocalMidnight } from '../utils/localDate';
 import {
   getCompletionStatusMessage,
   getDashboardGreeting,
@@ -39,7 +40,7 @@ function getLegacyHabitsForUser(userId) {
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const [todayDate] = useState(() => getLocalDateString());
+  const [todayDate, setTodayDate] = useState(() => getLocalDateString());
   const [initialHour] = useState(() => new Date().getHours());
 
   const [habits, setHabits] = useState([]);
@@ -57,6 +58,32 @@ export default function Dashboard() {
   const [isImportingLegacy, setIsImportingLegacy] = useState(false);
 
   const timeoutsRef = useRef([]);
+
+  // Keep the dashboard date aligned with the browser timezone when midnight
+  // passes, including when the browser throttles timers in a background tab.
+  useEffect(() => {
+    let midnightTimer;
+    const syncTodayDate = () => {
+      const currentDate = getLocalDateString();
+      setTodayDate((previousDate) =>
+        previousDate === currentDate ? previousDate : currentDate
+      );
+      midnightTimer = setTimeout(
+        syncTodayDate,
+        getMillisecondsUntilNextLocalMidnight()
+      );
+    };
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') syncTodayDate();
+    };
+
+    syncTodayDate();
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      clearTimeout(midnightTimer);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
 
   useEffect(() => {
     const timers = timeoutsRef.current;
@@ -174,6 +201,11 @@ export default function Dashboard() {
       const targetIndex = habits.findIndex((h) => h.id === habitId);
       if (targetIndex === -1) return;
       const target = habits[targetIndex];
+      const actionDate = getLocalDateString();
+      if (actionDate !== todayDate) {
+        setTodayDate(actionDate);
+        return;
+      }
 
       setBusyHabitId(habitId);
       setError('');
@@ -181,7 +213,7 @@ export default function Dashboard() {
       let coinLimitReached = false;
       try {
         if (!target.completed) {
-          const result = await habitsApi.complete(habitId, todayDate);
+          const result = await habitsApi.complete(habitId, actionDate);
           mutated = true;
           if (!result.alreadyCompleted && result.growthPointsAwarded > 0) {
             triggerRewardAnimation(habitId, result.growthPointsAwarded, targetIndex);
@@ -190,7 +222,7 @@ export default function Dashboard() {
             coinLimitReached = true;
           }
         } else {
-          await habitsApi.undoCompletion(habitId, todayDate);
+          await habitsApi.undoCompletion(habitId, actionDate);
           mutated = true;
         }
       } catch (err) {
