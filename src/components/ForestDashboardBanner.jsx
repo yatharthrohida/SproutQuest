@@ -30,7 +30,7 @@ function Plant({ habit, index }) {
 
 export default function ForestDashboardBanner({
   habits = [], todayDate, completedCount = 0, totalCount = 0,
-  currentStreak = 0, coinBalance = 0, growthPoints = 0,
+  currentStreak = 0, coinBalance = 0, growthPoints = 0, isLoading = false,
 }) {
   const sceneWidth = Math.max(960, 172 + habits.length * 108);
   const percentage = totalCount ? Math.round((completedCount / totalCount) * 100) : 0;
@@ -79,12 +79,12 @@ export default function ForestDashboardBanner({
         <div className="max-w-[min(100%,660px)]">
           <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[var(--sq-gold)]"><CalendarDays size={13} />{formatDate(todayDate)}</p>
           <h1 className="mt-1 font-display text-xl font-bold leading-tight text-[var(--sq-text)] sm:text-2xl">Your forest, growing daily.</h1>
-          <p className="mt-1 text-xs font-medium text-[var(--sq-text)] sm:text-sm">{completedCount} of {totalCount} habits complete · {percentage}% progress</p>
+          <p className="mt-1 text-xs font-medium text-[var(--sq-text)] sm:text-sm">{isLoading ? 'Gathering today’s progress…' : `${completedCount} of ${totalCount} habits complete · ${percentage}% progress`}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <div className="flex items-center gap-1.5 rounded-full border border-white/15 bg-[var(--sq-bg)]/90 px-2.5 py-1 text-xs font-semibold text-[var(--sq-text)]"><Flame size={13} className="text-[var(--sq-gold)]" />{currentStreak} day streak</div>
-          <div className="flex items-center gap-1.5 rounded-full border border-white/15 bg-[var(--sq-bg)]/90 px-2.5 py-1 text-xs font-semibold text-[var(--sq-text)]"><Coins size={13} className="text-[var(--sq-gold)]" />{coinBalance.toLocaleString()} coins</div>
-          <div className="flex items-center gap-1.5 rounded-full border border-white/15 bg-[var(--sq-bg)]/90 px-2.5 py-1 text-xs font-semibold text-[var(--sq-text)]"><Sprout size={13} className="text-[var(--sq-leaf)]" />{growthPoints.toLocaleString()} growth</div>
+          <div className="flex items-center gap-1.5 rounded-full border border-white/15 bg-[var(--sq-bg)]/90 px-2.5 py-1 text-xs font-semibold text-[var(--sq-text)]"><Flame size={13} className="text-[var(--sq-gold)]" />{isLoading ? '—' : currentStreak} day streak</div>
+          <div className="flex items-center gap-1.5 rounded-full border border-white/15 bg-[var(--sq-bg)]/90 px-2.5 py-1 text-xs font-semibold text-[var(--sq-text)]"><Coins size={13} className="text-[var(--sq-gold)]" />{isLoading ? '—' : coinBalance.toLocaleString()} coins</div>
+          <div className="flex items-center gap-1.5 rounded-full border border-white/15 bg-[var(--sq-bg)]/90 px-2.5 py-1 text-xs font-semibold text-[var(--sq-text)]"><Sprout size={13} className="text-[var(--sq-leaf)]" />{isLoading ? '—' : growthPoints.toLocaleString()} growth</div>
         </div>
       </div>
     </section>
