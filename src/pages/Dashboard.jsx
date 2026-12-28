@@ -1,22 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { CalendarDays, Coins, Flame, Upload } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Upload } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
-import IsometricGrove from '../components/IsometricGrove';
 import QuestPanel from '../components/QuestPanel';
 import WeeklyActivity from '../components/WeeklyActivity';
+import ForestDashboardBanner from '../components/ForestDashboardBanner';
+import DashboardActivity from '../components/DashboardActivity';
+import { AchievementSummary, NextUnlock } from '../components/DashboardMilestones';
 import TodoCoinPanel from '../components/TodoCoinPanel';
 import { useAuth } from '../context/useAuth';
 import { getLocalDateString, habitsApi, walletApi } from '../services/api';
 import { getMillisecondsUntilNextLocalMidnight } from '../utils/localDate';
-import { getCompletionStatusMessage } from '../utils/habitMessages';
-
-const REWARD_POSITIONS = [
-  { x: 36, y: 58 },
-  { x: 64, y: 52 },
-  { x: 48, y: 66 },
-  { x: 56, y: 58 },
-  { x: 42, y: 48 },
-];
 
 const REFRESH_AFTER_MUTATION_ERROR =
   'Your change was saved, but the dashboard could not refresh. Please reload.';
@@ -43,15 +36,13 @@ export default function Dashboard() {
     totalGrowthPoints: 0,
     currentStreak: 0,
     weeklyActivity: [],
+    dailyActivity: [],
   });
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [busyHabitId, setBusyHabitId] = useState(null);
-  const [rewards, setRewards] = useState([]);
   const [legacyImportMsg, setLegacyImportMsg] = useState('');
   const [isImportingLegacy, setIsImportingLegacy] = useState(false);
-
-  const timeoutsRef = useRef([]);
 
   // Keep the dashboard date aligned with the browser timezone when midnight
   // passes, including when the browser throttles timers in a background tab.
@@ -80,13 +71,6 @@ export default function Dashboard() {
     };
   }, []);
 
-  useEffect(() => {
-    const timers = timeoutsRef.current;
-    return () => {
-      timers.forEach((id) => clearTimeout(id));
-    };
-  }, []);
-
   const refreshDashboard = useCallback(async () => {
     try {
       const [habitsRes, progressRes, walletRes] = await Promise.all([
@@ -101,6 +85,7 @@ export default function Dashboard() {
           totalGrowthPoints: progressRes.progress.totalGrowthPoints || 0,
           currentStreak: progressRes.progress.currentStreak || 0,
           weeklyActivity: progressRes.progress.weeklyActivity || [],
+          dailyActivity: progressRes.progress.dailyActivity || [],
         });
       }
       setError('');
@@ -129,6 +114,7 @@ export default function Dashboard() {
             totalGrowthPoints: progressRes.progress.totalGrowthPoints || 0,
             currentStreak: progressRes.progress.currentStreak || 0,
             weeklyActivity: progressRes.progress.weeklyActivity || [],
+            dailyActivity: progressRes.progress.dailyActivity || [],
           });
         }
       } catch (err) {
@@ -180,17 +166,6 @@ export default function Dashboard() {
     }
   };
 
-  const triggerRewardAnimation = useCallback((habitId, amount, index) => {
-    const pos = REWARD_POSITIONS[index % REWARD_POSITIONS.length];
-    const rewardId = `${habitId}-${Date.now()}`;
-    setRewards((curr) => [...curr, { id: rewardId, amount, x: pos.x, y: pos.y }]);
-
-    const timerId = setTimeout(() => {
-      setRewards((curr) => curr.filter((r) => r.id !== rewardId));
-    }, 1100);
-    timeoutsRef.current.push(timerId);
-  }, []);
-
   const handleToggleHabit = useCallback(
     async (habitId) => {
       const targetIndex = habits.findIndex((h) => h.id === habitId);
@@ -210,9 +185,6 @@ export default function Dashboard() {
         if (!target.completed) {
           const result = await habitsApi.complete(habitId, actionDate);
           mutated = true;
-          if (!result.alreadyCompleted && result.growthPointsAwarded > 0) {
-            triggerRewardAnimation(habitId, result.growthPointsAwarded, targetIndex);
-          }
           if (!result.alreadyCompleted && result.coinLimitReached) {
             coinLimitReached = true;
           }
@@ -237,7 +209,7 @@ export default function Dashboard() {
         setBusyHabitId(null);
       }
     },
-    [habits, refreshDashboard, todayDate, triggerRewardAnimation]
+    [habits, refreshDashboard, todayDate]
   );
 
   const handleAddHabit = useCallback(
@@ -317,30 +289,22 @@ export default function Dashboard() {
 
   const completedCount = habits.filter((h) => h.completed).length;
   const totalCount = habits.length;
-  const allCompleted = totalCount > 0 && completedCount === totalCount;
-
-  const statusMessage = getCompletionStatusMessage(completedCount, totalCount);
 
   return (
     <div className="relative sq-page-backdrop min-h-screen flex overflow-x-hidden text-[var(--sq-text)]">
       <Sidebar />
       <main className="relative flex-1 min-w-0 overflow-x-hidden px-3 py-3 pb-24 sm:px-5 sm:py-4 md:pb-8 lg:px-6">
         <div className="mx-auto max-w-[1440px]">
-          <header className="mb-3 flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-xl border border-[var(--sq-border)] bg-[var(--sq-surface)] px-3 py-2.5 shadow-[var(--sq-shadow-soft)] sm:px-4">
-            <div className="flex min-w-0 items-center gap-2 text-sm font-semibold text-[var(--sq-text)]">
-              <CalendarDays size={17} className="shrink-0 text-[var(--sq-accent)]" />
-              <time dateTime={todayDate}>{new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(todayDate + 'T12:00:00'))}</time>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <div className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--sq-border)] bg-[var(--sq-surface-subtle)] px-2.5 text-sm font-semibold text-[var(--sq-text)]" aria-label={progress.currentStreak + ' day streak'}>
-                <Flame size={16} className="text-[var(--sq-accent)]" />
-                <span>{progress.currentStreak}</span><span className="text-[var(--sq-muted)]">day streak</span>
-              </div>
-              <div className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--sq-border)] bg-[var(--sq-surface-subtle)] px-2.5 text-sm font-semibold text-[var(--sq-coins)]" aria-label={coinBalance + ' coins'}>
-                <Coins size={16} /><span>{coinBalance.toLocaleString()}</span>
-              </div>
-            </div>
-          </header>
+          <ForestDashboardBanner
+            habits={habits}
+            todayDate={todayDate}
+            completedCount={completedCount}
+            totalCount={totalCount}
+            currentStreak={progress.currentStreak}
+            coinBalance={coinBalance}
+            growthPoints={progress.totalGrowthPoints}
+            isLoading={isLoading}
+          />
 
           {!isLoading && unimportedLegacyHabits.length > 0 && (
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--sq-coins)]/40 bg-[var(--sq-gold-soft)] px-3 py-2.5 text-sm text-[var(--sq-text)]">
@@ -352,17 +316,27 @@ export default function Dashboard() {
           )}
           {legacyImportMsg && <p role="status" className="mb-3 rounded-lg border border-[var(--sq-border)] bg-[var(--sq-surface)] px-3 py-2 text-sm text-[var(--sq-text)]">{legacyImportMsg}</p>}
 
-          <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1.2fr)_minmax(300px,.85fr)] lg:gap-4 xl:gap-5">
-            <div className="min-w-0 space-y-3">
-              <QuestPanel habits={habits} isLoading={isLoading} error={error} busyHabitId={busyHabitId} onToggleHabit={handleToggleHabit} onAddHabit={handleAddHabit} onEditHabit={handleEditHabit} onDeleteHabit={handleDeleteHabit} />
-              <TodoCoinPanel onBalanceChange={setCoinBalance} />
-            </div>
-            <div className="min-w-0 space-y-3">
-              <div className="sq-dashboard-garden">
-                <IsometricGrove habits={habits} growthPoints={progress.totalGrowthPoints} statusMessage={statusMessage} rewards={rewards} allCompleted={allCompleted} onToggleHabit={handleToggleHabit} busyHabitId={busyHabitId} />
+          <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2 lg:gap-4">
+            <div className="contents lg:flex lg:flex-col lg:gap-3">
+              <div className="order-1 min-w-0 lg:order-none">
+                <QuestPanel habits={habits} isLoading={isLoading} error={error} busyHabitId={busyHabitId} onToggleHabit={handleToggleHabit} onAddHabit={handleAddHabit} onEditHabit={handleEditHabit} onDeleteHabit={handleDeleteHabit} />
               </div>
-              <WeeklyActivity weeklyActivity={progress.weeklyActivity} />
+              <div className="order-3 min-w-0 lg:order-none">
+                <WeeklyActivity weeklyActivity={progress.weeklyActivity} isLoading={isLoading} error={error} />
+              </div>
             </div>
+            <div className="contents lg:flex lg:flex-col lg:gap-3">
+              <div className="order-2 min-w-0 lg:order-none">
+                <TodoCoinPanel onBalanceChange={setCoinBalance} />
+              </div>
+              <div className="order-4 min-w-0 lg:order-none">
+                <NextUnlock progress={progress} isLoading={isLoading} error={error} />
+              </div>
+            </div>
+          </div>
+          <div className="mt-3 grid grid-cols-1 items-start gap-3 lg:grid-cols-2 lg:gap-4">
+            <DashboardActivity dailyActivity={progress.dailyActivity} todayDate={todayDate} isLoading={isLoading} error={error} />
+            <AchievementSummary progress={progress} isLoading={isLoading} error={error} />
           </div>
         </div>
       </main>

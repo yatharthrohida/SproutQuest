@@ -1,39 +1,37 @@
 import { CalendarDays } from 'lucide-react';
 
-const EMPTY_WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => ({
-  day, completed: 0, total: 0, isToday: false,
-}));
-
-export default function WeeklyActivity({ weeklyActivity = EMPTY_WEEK }) {
-  const days = Array.isArray(weeklyActivity) && weeklyActivity.length === 7 ? weeklyActivity : EMPTY_WEEK;
-  const totalCompleted = days.reduce((sum, day) => sum + Number(day.completed || 0), 0);
-  const totalPossible = days.reduce((sum, day) => sum + Number(day.total || 0), 0);
+export default function WeeklyActivity({ weeklyActivity = [], isLoading = false, error = '' }) {
+  const hasWeek = Array.isArray(weeklyActivity) && weeklyActivity.length === 7;
+  const totalCompleted = hasWeek ? weeklyActivity.reduce((sum, day) => sum + Number(day.completed || 0), 0) : 0;
+  const totalPossible = hasWeek ? weeklyActivity.reduce((sum, day) => sum + Number(day.total || 0), 0) : 0;
   const weeklyPercent = totalPossible > 0 ? Math.min(100, Math.round((totalCompleted / totalPossible) * 100)) : 0;
 
   return (
-    <section aria-label="Weekly Activity" className="rounded-xl border border-[var(--sq-border)] bg-[var(--sq-surface)] p-4 shadow-[var(--sq-shadow-soft)] sm:p-5">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="grid h-10 w-10 place-items-center rounded-xl bg-[var(--sq-surface-subtle)] text-[var(--sq-accent)]"><CalendarDays size={18} /></div>
-          <div><h2 className="text-lg font-semibold text-[var(--sq-text)]">Weekly activity</h2><p className="text-sm text-[var(--sq-muted)]">Your progress this week</p></div>
+    <section aria-label="Weekly tracker" className="rounded-[18px] border border-[var(--sq-border)] bg-[var(--sq-surface)] p-4 shadow-[var(--sq-shadow-soft)]">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--sq-surface-subtle)] text-[var(--sq-accent)]"><CalendarDays size={17}/></span>
+          <div><h2 className="font-display text-base font-bold text-[var(--sq-text)]">Weekly tracker</h2><p className="text-xs text-[var(--sq-muted)]">Your habit rhythm</p></div>
         </div>
-        <div className="text-right"><p className="text-xl font-bold text-[var(--sq-text)]">{weeklyPercent}%</p><p className="text-sm text-[var(--sq-muted)]">This week</p></div>
+        <div className="text-right"><p className="text-lg font-bold tabular-nums text-[var(--sq-text)]">{isLoading ? '—' : `${weeklyPercent}%`}</p><p className="text-xs text-[var(--sq-muted)]">complete</p></div>
       </div>
-      <div className="grid grid-cols-7 gap-2">
-        {days.map((entry) => {
-          const completed = Number(entry.completed || 0);
-          const total = Number(entry.total || 0);
-          const ratio = total > 0 ? Math.min(1, completed / total) : 0;
-          return <div key={entry.day} className={`flex min-w-0 flex-col items-center rounded-xl border px-1.5 py-2 ${entry.isToday ? 'border-[var(--sq-accent)] bg-[var(--sq-surface-subtle)]' : 'border-[var(--sq-border)] bg-[var(--sq-surface)]'}`}>
-            <div className="flex h-16 w-full items-end justify-center rounded-lg bg-[var(--sq-surface-subtle)] p-1">
-              <div className="w-full rounded-md bg-[var(--sq-accent)] transition-all" style={{ height: `${Math.max(completed > 0 ? 8 : 3, ratio * 100)}%` }} />
-            </div>
-            <span className="mt-2 text-sm font-semibold text-[var(--sq-text)]">{entry.day}</span>
-            <span className="text-sm text-[var(--sq-muted)]">{completed}/{total}</span>
-          </div>;
-        })}
-      </div>
-      <p className="mt-3 text-sm text-[var(--sq-muted)]">{totalCompleted} completed habits this week</p>
+      {error ? <p role="alert" className="rounded-lg bg-[var(--sq-surface-subtle)] p-3 text-sm text-[var(--sq-error)]">{error}</p> : isLoading ? <div className="h-20 animate-pulse rounded-lg bg-[var(--sq-surface-subtle)]" aria-busy="true"/> : !hasWeek ? <p className="py-4 text-center text-sm text-[var(--sq-muted)]">Your weekly tracker will appear once activity is available.</p> : <>
+        <div className="grid grid-cols-7 gap-2">
+          {weeklyActivity.map((entry) => {
+            const completed = Number(entry.completed || 0);
+            const total = Number(entry.total || 0);
+            const ratio = total > 0 ? Math.min(1, completed / total) : 0;
+            return <div key={entry.day} className={`flex min-w-0 flex-col items-center rounded-xl border px-1 py-2 ${entry.isToday ? 'border-[var(--sq-accent)] bg-[var(--sq-surface-subtle)]' : 'border-[var(--sq-border)] bg-[var(--sq-bg)]'}`}>
+              <div className="flex h-14 w-full items-end justify-center rounded-lg bg-[var(--sq-surface-subtle)] p-1">
+                <div className="w-full rounded-md bg-[var(--sq-accent)] transition-all" style={{ height: `${completed > 0 ? Math.max(8, ratio * 100) : 3}%` }}/>
+              </div>
+              <span className="mt-1.5 text-xs font-semibold text-[var(--sq-text)]">{entry.day}</span>
+              <span className="text-[11px] tabular-nums text-[var(--sq-muted)]">{completed}/{total}</span>
+            </div>;
+          })}
+        </div>
+        <p className="mt-3 text-xs text-[var(--sq-muted)]">{totalCompleted} of {totalPossible} habit check-ins this week</p>
+      </>}
     </section>
   );
 }
