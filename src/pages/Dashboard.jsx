@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Upload } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
 import QuestPanel from '../components/QuestPanel';
@@ -10,15 +10,6 @@ import TodoCoinPanel from '../components/TodoCoinPanel';
 import { useAuth } from '../context/useAuth';
 import { getLocalDateString, habitsApi, walletApi } from '../services/api';
 import { getMillisecondsUntilNextLocalMidnight } from '../utils/localDate';
-import { getCompletionStatusMessage } from '../utils/habitMessages';
-
-const REWARD_POSITIONS = [
-  { x: 36, y: 58 },
-  { x: 64, y: 52 },
-  { x: 48, y: 66 },
-  { x: 56, y: 58 },
-  { x: 42, y: 48 },
-];
 
 const REFRESH_AFTER_MUTATION_ERROR =
   'Your change was saved, but the dashboard could not refresh. Please reload.';
@@ -50,11 +41,8 @@ export default function Dashboard() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [busyHabitId, setBusyHabitId] = useState(null);
-  const [rewards, setRewards] = useState([]);
   const [legacyImportMsg, setLegacyImportMsg] = useState('');
   const [isImportingLegacy, setIsImportingLegacy] = useState(false);
-
-  const timeoutsRef = useRef([]);
 
   // Keep the dashboard date aligned with the browser timezone when midnight
   // passes, including when the browser throttles timers in a background tab.
@@ -80,13 +68,6 @@ export default function Dashboard() {
     return () => {
       clearTimeout(midnightTimer);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
-    };
-  }, []);
-
-  useEffect(() => {
-    const timers = timeoutsRef.current;
-    return () => {
-      timers.forEach((id) => clearTimeout(id));
     };
   }, []);
 
@@ -185,17 +166,6 @@ export default function Dashboard() {
     }
   };
 
-  const triggerRewardAnimation = useCallback((habitId, amount, index) => {
-    const pos = REWARD_POSITIONS[index % REWARD_POSITIONS.length];
-    const rewardId = `${habitId}-${Date.now()}`;
-    setRewards((curr) => [...curr, { id: rewardId, amount, x: pos.x, y: pos.y }]);
-
-    const timerId = setTimeout(() => {
-      setRewards((curr) => curr.filter((r) => r.id !== rewardId));
-    }, 1100);
-    timeoutsRef.current.push(timerId);
-  }, []);
-
   const handleToggleHabit = useCallback(
     async (habitId) => {
       const targetIndex = habits.findIndex((h) => h.id === habitId);
@@ -216,7 +186,6 @@ export default function Dashboard() {
           const result = await habitsApi.complete(habitId, actionDate);
           mutated = true;
           if (!result.alreadyCompleted && result.growthPointsAwarded > 0) {
-            triggerRewardAnimation(habitId, result.growthPointsAwarded, targetIndex);
           }
           if (!result.alreadyCompleted && result.coinLimitReached) {
             coinLimitReached = true;
@@ -242,7 +211,7 @@ export default function Dashboard() {
         setBusyHabitId(null);
       }
     },
-    [habits, refreshDashboard, todayDate, triggerRewardAnimation]
+    [habits, refreshDashboard, todayDate]
   );
 
   const handleAddHabit = useCallback(
@@ -322,9 +291,6 @@ export default function Dashboard() {
 
   const completedCount = habits.filter((h) => h.completed).length;
   const totalCount = habits.length;
-  const allCompleted = totalCount > 0 && completedCount === totalCount;
-
-  const statusMessage = getCompletionStatusMessage(completedCount, totalCount);
 
   return (
     <div className="relative sq-page-backdrop min-h-screen flex overflow-x-hidden text-[var(--sq-text)]">
