@@ -19,7 +19,7 @@ import Onboarding from './pages/Onboarding';
 function normalizeTheme(value) {
   if (value === 'dark' || value === 'moonlit') return 'dark';
   if (value === 'system') return 'system';
-  return 'light';
+  return 'dark';
 }
 
 function SessionLoadingScreen() {

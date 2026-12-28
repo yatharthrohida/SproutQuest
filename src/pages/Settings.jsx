@@ -17,7 +17,7 @@ export default function Settings() {
   const { user } = useAuth();
   const [name, setName] = useState(user.name || '');
   const [email, setEmail] = useState(user.email || '');
-  const [theme, setTheme] = useState('light');
+  const [theme, setTheme] = useState('dark');
   const [reduceMotion, setReduceMotion] = useState(false);
   const [startPage, setStartPage] = useState('dashboard');
   const [loading, setLoading] = useState(true);
@@ -30,7 +30,7 @@ export default function Settings() {
       const storedTheme = localStorage.getItem('sproutquest_theme');
       const savedTheme = storedTheme === 'dark' || storedTheme === 'moonlit'
         ? 'dark'
-        : storedTheme === 'system' ? 'system' : 'light';
+        : storedTheme === 'system' ? 'system' : 'dark';
       const savedMotion = localStorage.getItem('sproutquest_reduce_motion') === 'true';
       const savedStartPage = localStorage.getItem('sproutquest_start_page') || 'dashboard';
       setTheme(savedTheme);
