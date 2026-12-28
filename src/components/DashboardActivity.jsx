@@ -2,8 +2,6 @@ import { useMemo } from 'react';
 import { Activity } from 'lucide-react';
 import { getLocalDateString } from '../services/api';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
 function shiftDate(date, offset) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset, 12);
 }
