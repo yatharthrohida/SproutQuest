@@ -39,14 +39,14 @@ function NavigationItem({ item, mobile = false, onNavigate }) {
       title={item.label}
       onClick={onNavigate}
       className={({ isActive }) => [
-        'relative flex rounded-xl font-semibold transition-colors duration-150',
+        'sq-sidebar-nav-link relative flex rounded-xl font-semibold transition-colors duration-150',
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
         'focus-visible:outline-[var(--sq-accent)]',
         mobile
           ? 'min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-1.5 text-xs'
           : 'min-h-11 items-center gap-3 px-3 py-2.5 text-sm',
         isActive
-          ? 'bg-[var(--sq-surface-subtle)] text-[var(--sq-accent)]'
+          ? 'sq-sidebar-link-active'
           : 'text-[var(--sq-muted)] hover:bg-[var(--sq-surface-subtle)] hover:text-[var(--sq-text)]',
       ].join(' ')}
     >
@@ -77,13 +77,13 @@ export default function Sidebar() {
     <>
       <aside
         aria-label="Primary navigation"
-        className="sticky top-0 hidden min-h-screen w-20 shrink-0 flex-col justify-between border-r border-[var(--sq-border)] bg-[var(--sq-surface)] px-3 py-5 md:flex lg:w-64 lg:px-4"
+        className="sticky top-0 hidden min-h-screen w-20 shrink-0 flex-col justify-between border-r px-3 py-5 md:flex lg:w-72 lg:px-4 sq-sidebar"
       >
         <div>
-          <div className="mb-8 flex items-center justify-center gap-3 px-1 lg:justify-start">
+          <div className="mb-9 flex items-center justify-center gap-3 px-1 lg:justify-start">
             <BrandMark size={40} className="shrink-0" />
             <div className="hidden min-w-0 lg:block">
-              <span className="block font-display text-lg font-bold leading-tight text-[var(--sq-text)]">SproutQuest</span>
+              <span className="block font-display text-xl font-bold leading-tight tracking-tight text-[var(--sq-text)]">SproutQuest</span>
               <span className="mt-0.5 block text-xs text-[var(--sq-muted)]">A world, grown daily.</span>
             </div>
           </div>
@@ -96,7 +96,7 @@ export default function Sidebar() {
 
         <div className="border-t border-[var(--sq-border)] pt-4">
           <div
-            className="flex items-center justify-center gap-2 rounded-xl border border-[var(--sq-border)] bg-[var(--sq-surface-subtle)] p-2 lg:justify-between lg:px-3"
+            className="sq-sidebar-profile flex items-center justify-center gap-2 p-2.5 lg:justify-between lg:px-3"
             title={user.email ? user.name + ' (' + user.email + ')' : user.name}
           >
             <div className="flex min-w-0 items-center gap-3">
@@ -124,7 +124,7 @@ export default function Sidebar() {
 
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-40 flex items-stretch gap-1 border-t border-[var(--sq-border)] bg-[var(--sq-surface)] px-2 pt-1.5 shadow-[0_-4px_18px_rgba(23,33,28,0.07)] md:hidden"
+        className="sq-sidebar-mobile fixed inset-x-0 bottom-0 z-40 flex items-stretch gap-1 border-t px-2 pt-1.5 md:hidden"
         style={{ paddingBottom: 'max(0.375rem, env(safe-area-inset-bottom))' }}
       >
         {NAV_ITEMS.slice(0, 4).map((item) => (
@@ -146,7 +146,7 @@ export default function Sidebar() {
           {moreOpen && (
             <div
               id="mobile-more-pages"
-              className="absolute bottom-full right-0 mb-2 w-52 rounded-xl border border-[var(--sq-border)] bg-[var(--sq-surface)] p-2 shadow-[var(--sq-shadow-raised)]"
+              className="sq-sidebar-more-menu absolute bottom-full right-0 mb-2 w-52 border p-2 shadow-[var(--sq-shadow-raised)]"
               onKeyDown={(event) => {
                 if (event.key === 'Escape') setMoreOpen(false);
               }}
