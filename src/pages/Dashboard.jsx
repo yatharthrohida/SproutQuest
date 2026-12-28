@@ -325,7 +325,7 @@ export default function Dashboard() {
                 <WeeklyActivity weeklyActivity={progress.weeklyActivity} isLoading={isLoading} error={error} />
               </div>
             </div>
-            <div className="contents">
+            <div className="contents lg:flex lg:flex-col lg:gap-3">
               <div className="order-2 min-w-0 lg:order-none">
                 <TodoCoinPanel onBalanceChange={setCoinBalance} />
               </div>
