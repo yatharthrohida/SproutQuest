@@ -317,19 +317,19 @@ export default function Dashboard() {
           {legacyImportMsg && <p role="status" className="mb-3 rounded-lg border border-[var(--sq-border)] bg-[var(--sq-surface)] px-3 py-2 text-sm text-[var(--sq-text)]">{legacyImportMsg}</p>}
 
           <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2 lg:gap-4">
-            <div className="contents">
-              <div className="order-1 min-w-0 lg:col-start-1 lg:row-start-1 lg:order-none">
+            <div className="contents lg:flex lg:flex-col lg:gap-3">
+              <div className="order-1 min-w-0 lg:order-none">
                 <QuestPanel habits={habits} isLoading={isLoading} error={error} busyHabitId={busyHabitId} onToggleHabit={handleToggleHabit} onAddHabit={handleAddHabit} onEditHabit={handleEditHabit} onDeleteHabit={handleDeleteHabit} />
               </div>
-              <div className="order-3 min-w-0 lg:col-start-1 lg:row-start-2 lg:order-none">
+              <div className="order-3 min-w-0 lg:order-none">
                 <WeeklyActivity weeklyActivity={progress.weeklyActivity} isLoading={isLoading} error={error} />
               </div>
             </div>
             <div className="contents">
-              <div className="order-2 min-w-0 lg:col-start-2 lg:row-start-1 lg:order-none">
+              <div className="order-2 min-w-0 lg:order-none">
                 <TodoCoinPanel onBalanceChange={setCoinBalance} />
               </div>
-              <div className="order-4 min-w-0 lg:col-start-2 lg:row-start-2 lg:order-none">
+              <div className="order-4 min-w-0 lg:order-none">
                 <NextUnlock progress={progress} isLoading={isLoading} error={error} />
               </div>
             </div>
