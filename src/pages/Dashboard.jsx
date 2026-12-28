@@ -303,6 +303,7 @@ export default function Dashboard() {
             currentStreak={progress.currentStreak}
             coinBalance={coinBalance}
             growthPoints={progress.totalGrowthPoints}
+            isLoading={isLoading}
           />
 
           {!isLoading && unimportedLegacyHabits.length > 0 && (
