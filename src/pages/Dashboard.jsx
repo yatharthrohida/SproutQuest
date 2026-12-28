@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CalendarDays, Coins, Flame, Upload } from 'lucide-react';
+import { Upload } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
-import IsometricGrove from '../components/IsometricGrove';
 import QuestPanel from '../components/QuestPanel';
 import WeeklyActivity from '../components/WeeklyActivity';
+import ForestDashboardBanner from '../components/ForestDashboardBanner';
+import DashboardActivity from '../components/DashboardActivity';
+import { AchievementSummary, NextUnlock } from '../components/DashboardMilestones';
 import TodoCoinPanel from '../components/TodoCoinPanel';
 import { useAuth } from '../context/useAuth';
 import { getLocalDateString, habitsApi, walletApi } from '../services/api';
@@ -43,6 +45,7 @@ export default function Dashboard() {
     totalGrowthPoints: 0,
     currentStreak: 0,
     weeklyActivity: [],
+    dailyActivity: [],
   });
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
@@ -101,6 +104,7 @@ export default function Dashboard() {
           totalGrowthPoints: progressRes.progress.totalGrowthPoints || 0,
           currentStreak: progressRes.progress.currentStreak || 0,
           weeklyActivity: progressRes.progress.weeklyActivity || [],
+          dailyActivity: progressRes.progress.dailyActivity || [],
         });
       }
       setError('');
@@ -129,6 +133,7 @@ export default function Dashboard() {
             totalGrowthPoints: progressRes.progress.totalGrowthPoints || 0,
             currentStreak: progressRes.progress.currentStreak || 0,
             weeklyActivity: progressRes.progress.weeklyActivity || [],
+            dailyActivity: progressRes.progress.dailyActivity || [],
           });
         }
       } catch (err) {
@@ -326,21 +331,15 @@ export default function Dashboard() {
       <Sidebar />
       <main className="relative flex-1 min-w-0 overflow-x-hidden px-3 py-3 pb-24 sm:px-5 sm:py-4 md:pb-8 lg:px-6">
         <div className="mx-auto max-w-[1440px]">
-          <header className="mb-3 flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-xl border border-[var(--sq-border)] bg-[var(--sq-surface)] px-3 py-2.5 shadow-[var(--sq-shadow-soft)] sm:px-4">
-            <div className="flex min-w-0 items-center gap-2 text-sm font-semibold text-[var(--sq-text)]">
-              <CalendarDays size={17} className="shrink-0 text-[var(--sq-accent)]" />
-              <time dateTime={todayDate}>{new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(todayDate + 'T12:00:00'))}</time>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <div className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--sq-border)] bg-[var(--sq-surface-subtle)] px-2.5 text-sm font-semibold text-[var(--sq-text)]" aria-label={progress.currentStreak + ' day streak'}>
-                <Flame size={16} className="text-[var(--sq-accent)]" />
-                <span>{progress.currentStreak}</span><span className="text-[var(--sq-muted)]">day streak</span>
-              </div>
-              <div className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--sq-border)] bg-[var(--sq-surface-subtle)] px-2.5 text-sm font-semibold text-[var(--sq-coins)]" aria-label={coinBalance + ' coins'}>
-                <Coins size={16} /><span>{coinBalance.toLocaleString()}</span>
-              </div>
-            </div>
-          </header>
+          <ForestDashboardBanner
+            habits={habits}
+            todayDate={todayDate}
+            completedCount={completedCount}
+            totalCount={totalCount}
+            currentStreak={progress.currentStreak}
+            coinBalance={coinBalance}
+            growthPoints={progress.totalGrowthPoints}
+          />
 
           {!isLoading && unimportedLegacyHabits.length > 0 && (
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--sq-coins)]/40 bg-[var(--sq-gold-soft)] px-3 py-2.5 text-sm text-[var(--sq-text)]">
@@ -352,17 +351,19 @@ export default function Dashboard() {
           )}
           {legacyImportMsg && <p role="status" className="mb-3 rounded-lg border border-[var(--sq-border)] bg-[var(--sq-surface)] px-3 py-2 text-sm text-[var(--sq-text)]">{legacyImportMsg}</p>}
 
-          <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1.2fr)_minmax(300px,.85fr)] lg:gap-4 xl:gap-5">
+          <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1.08fr)_minmax(320px,.92fr)] lg:gap-4">
             <div className="min-w-0 space-y-3">
               <QuestPanel habits={habits} isLoading={isLoading} error={error} busyHabitId={busyHabitId} onToggleHabit={handleToggleHabit} onAddHabit={handleAddHabit} onEditHabit={handleEditHabit} onDeleteHabit={handleDeleteHabit} />
-              <TodoCoinPanel onBalanceChange={setCoinBalance} />
-            </div>
-            <div className="min-w-0 space-y-3">
-              <div className="sq-dashboard-garden">
-                <IsometricGrove habits={habits} growthPoints={progress.totalGrowthPoints} statusMessage={statusMessage} rewards={rewards} allCompleted={allCompleted} onToggleHabit={handleToggleHabit} busyHabitId={busyHabitId} />
-              </div>
               <WeeklyActivity weeklyActivity={progress.weeklyActivity} />
             </div>
+            <div className="min-w-0 space-y-3">
+              <TodoCoinPanel onBalanceChange={setCoinBalance} />
+              <NextUnlock progress={progress} isLoading={isLoading} error={error} />
+            </div>
+          </div>
+          <div className="mt-3 grid grid-cols-1 items-start gap-3 lg:grid-cols-2 lg:gap-4">
+            <DashboardActivity dailyActivity={progress.dailyActivity} isLoading={isLoading} error={error} />
+            <AchievementSummary progress={progress} isLoading={isLoading} error={error} />
           </div>
         </div>
       </main>
