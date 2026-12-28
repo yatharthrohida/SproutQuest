@@ -150,13 +150,13 @@ button:not(:disabled) { cursor: pointer; }
 ::selection { background: color-mix(in srgb, var(--sq-accent) 22%, transparent); }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: var(--sq-bg); }
-::-webkit-scrollbar-thumb { background: var(--sq-border-strong); border-radius: 12px; }
+::-webkit-scrollbar-thumb { background: var(--sq-border-strong); border-radius: 18px; }
 
 .sq-page-backdrop { background: var(--sq-bg) !important; }
 .sq-surface, .sq-surface-raised {
   background: var(--sq-surface) !important;
   border: 1px solid var(--sq-border) !important;
-  border-radius: 12px !important;
+  border-radius: 18px !important;
   box-shadow: var(--sq-shadow-soft) !important;
 }
 .sq-eyebrow {
@@ -168,7 +168,7 @@ button:not(:disabled) { cursor: pointer; }
 }
 .sq-button-primary {
   border: 1px solid var(--sq-accent);
-  border-radius: 12px;
+  border-radius: 18px;
   background: var(--sq-accent);
   color: var(--sq-accent-contrast);
   font-weight: 600;
@@ -176,7 +176,7 @@ button:not(:disabled) { cursor: pointer; }
 .sq-button-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--sq-accent) 88%, var(--sq-text)); }
 .sq-button-secondary {
   border: 1px solid var(--sq-border);
-  border-radius: 12px;
+  border-radius: 18px;
   background: var(--sq-surface);
   color: var(--sq-text);
   font-weight: 600;
@@ -184,19 +184,14 @@ button:not(:disabled) { cursor: pointer; }
 .sq-button-secondary:hover:not(:disabled) { background: var(--sq-surface-subtle); }
 .sq-input {
   border: 1px solid var(--sq-border);
-  border-radius: 12px;
+  border-radius: 18px;
   background: var(--sq-surface);
   color: var(--sq-text);
 }
 .sq-input:focus { border-color: var(--sq-accent); outline: 2px solid color-mix(in srgb, var(--sq-accent) 20%, transparent); }
 .sq-divider { border-color: var(--sq-border); }
 
-/* Consistent, quiet component defaults. */
-[class*="rounded-"] { border-radius: 12px !important; }
-[class*="shadow-"] { box-shadow: var(--sq-shadow-soft) !important; }
-.shadow-none { box-shadow: none !important; }
-[class*="text-[9px]"], [class*="text-[10px]"], [class*="text-[11px]"], .text-xs { font-size: 14px !important; }
-[class*="uppercase"], .uppercase { text-transform: lowercase !important; letter-spacing: normal !important; }
+/* Keep utility-level typography, radii, and shadows intact; theme tokens own color. */
 .sq-heat-cell { border: 1px solid var(--sq-border); }
 .sq-heat-0 { background: var(--sq-heat-0); }
 .sq-heat-1 { background: var(--sq-heat-1); }
@@ -223,7 +218,7 @@ button:not(:disabled) { cursor: pointer; }
   border-color: var(--sq-border) !important;
   background: var(--sq-surface) !important;
   color: var(--sq-text) !important;
-  border-radius: 12px !important;
+  border-radius: 18px !important;
   box-shadow: var(--sq-shadow-soft) !important;
 }
 .sq-grove-world { background: var(--sq-surface-subtle) !important; }
