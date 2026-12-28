@@ -336,7 +336,7 @@ export default function Dashboard() {
             </div>
           </div>
           <div className="mt-3 grid grid-cols-1 items-start gap-3 lg:grid-cols-2 lg:gap-4">
-            <DashboardActivity dailyActivity={progress.dailyActivity} isLoading={isLoading} error={error} />
+            <DashboardActivity dailyActivity={progress.dailyActivity} todayDate={todayDate} isLoading={isLoading} error={error} />
             <AchievementSummary progress={progress} isLoading={isLoading} error={error} />
           </div>
         </div>
