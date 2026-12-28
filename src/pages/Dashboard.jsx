@@ -185,8 +185,6 @@ export default function Dashboard() {
         if (!target.completed) {
           const result = await habitsApi.complete(habitId, actionDate);
           mutated = true;
-          if (!result.alreadyCompleted && result.growthPointsAwarded > 0) {
-          }
           if (!result.alreadyCompleted && result.coinLimitReached) {
             coinLimitReached = true;
           }
