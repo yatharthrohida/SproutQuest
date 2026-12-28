@@ -5,7 +5,7 @@ import Button from '../components/Button';
 import Card from '../components/Card';
 import { getLocalDateString, habitsApi } from '../services/api';
 
-const MILESTONES = [
+export const MILESTONES = [
   { id: 'first', name: 'First Bloom', description: 'Complete your first habit and give the grove its first spark of life.', category: 'Growth', icon: Flower2, target: 10, unit: 'growth points', value: (progress) => Number(progress.totalGrowthPoints) || 0, tone: 'sage' },
   { id: 'points50', name: 'Growing Strong', description: 'Gather 50 growth points through your daily rituals.', category: 'Growth', icon: Sprout, target: 50, unit: 'growth points', value: (progress) => Number(progress.totalGrowthPoints) || 0, tone: 'sage' },
   { id: 'points250', name: 'Garden Keeper', description: 'Build a reserve of 250 growth points.', category: 'Growth', icon: Leaf, target: 250, unit: 'growth points', value: (progress) => Number(progress.totalGrowthPoints) || 0, tone: 'gold' },
