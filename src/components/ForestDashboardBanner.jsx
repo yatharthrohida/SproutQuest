@@ -6,7 +6,7 @@ function formatDate(dateString) {
   }).format(new Date(dateString + 'T12:00:00'));
 }
 
-function Plant({ habit, index, width }) {
+function Plant({ habit, index }) {
   const x = 86 + index * 108;
   const bloom = Boolean(habit.completed);
   const petal = bloom ? '#F4C95D' : '#A9C0AE';
@@ -71,7 +71,7 @@ export default function ForestDashboardBanner({
           <g fill="#F4C95D">
             {Array.from({ length: Math.max(12, Math.ceil(sceneWidth / 80)) }, (_, i) => <circle key={i} cx={(i * 71 + 44) % sceneWidth} cy={88 + ((i * 29) % 58)} r={i % 3 === 0 ? 2.2 : 1.4} opacity={i % 2 ? ".85" : ".5"} />)}
           </g>
-          {habits.map((habit, index) => <Plant key={habit.id} habit={habit} index={index} width={sceneWidth} />)}
+          {habits.map((habit, index) => <Plant key={habit.id} habit={habit} index={index} />)}
         </svg>
       </div>
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0C1A14]/95 via-[#0C1A14]/75 to-transparent" />
