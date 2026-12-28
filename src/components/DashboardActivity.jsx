@@ -6,8 +6,8 @@ function shiftDate(date, offset) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset, 12);
 }
 
-export default function DashboardActivity({ dailyActivity = [], isLoading = false, error = '' }) {
-  const today = useMemo(() => new Date(getLocalDateString() + 'T12:00:00'), []);
+export default function DashboardActivity({ dailyActivity = [], todayDate, isLoading = false, error = '' }) {
+  const today = useMemo(() => new Date((todayDate || getLocalDateString()) + 'T12:00:00'), [todayDate]);
   const days = useMemo(() => {
     const activityMap = new Map((dailyActivity || []).map((item) => [item.date, Number(item.completed) || 0]));
     return Array.from({ length: 56 }, (_, index) => {
